@@ -18,9 +18,9 @@ protected:
 
   void prepare(const Scene& s) override {
     big_ = s.count == 4;
-    w_ = big_ ? 52 : 35; h_ = big_ ? (s.line ? 98 : 116) : 72; t_ = big_ ? 10.5f : 7.2f;
+    if (big_) shape_ = {52, s.line ? 100.f : 118.f, 9.2f, 1.6f}; else shape_ = {34, 70, 6.2f, 1.3f};
     cy_ = s.line ? (big_ ? 102 : 100) : H / 2.f;
-    slope_ = .07f; sep_ = s.sep;
+    slope_ = .08f; sep_ = s.sep;
   }
 
   float light(int m, float d, float x, float y) const override {

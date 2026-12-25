@@ -47,6 +47,11 @@ protected:
   // Leuchtender Text in das Licht des aktuellen Bildes
   void addText(const Font& f, int x, int y, const char* text, int bright, bool halo = true);
 
+  void addLight(int x, int y, int v) {
+    uint8_t& p = light_[y * W + x];
+    p = uint8_t(p + v > 255 ? 255 : p + v);
+  }
+
   const uint8_t* mask(int i) const { return mask_[i]; }
   int  maskW() const { return maskW_; }
 

@@ -1,45 +1,98 @@
-// LED mit 7 Segmenten: rot wie ein Radiowecker, dunkle Segmente schwach sichtbar
+// Rote LED-Anzeige mit 16 oder 7 Segmenten: Ziffernmodule mit schwarzer Front, milchige Segmente,
+// in denen der Leuchtkern etwas heller durchscheint. Wochentag und Datum in kleinen 16-Segment-Zeichen.
+#include <stdio.h>
+#include <string.h>
 #include "fonts.h"
 #include "segment.h"
 
 namespace rc {
 namespace {
 
-const Stop COLOR[5] = {{0, {0, 0, 0}}, {60, {56, 2, 2}}, {140, {160, 10, 6}}, {215, {244, 30, 18}}, {255, {255, 74, 48}}};
+const Stop COLOR[6] = {{0, {0, 0, 0}}, {60, {50, 0, 1}}, {140, {140, 4, 4}}, {200, {226, 14, 10}}, {228, {255, 40, 24}}, {255, {255, 104, 72}}};
+
+struct Letter { char c; uint16_t bits; };
+const Letter LETTERS[] = {
+  {'A', SA | SB | SC | SE | SF | SG}, {'D', SA | SB | SC | SD | SI | SL}, {'E', SA | SD | SE | SF | SG}, {'F', SA | SE | SF | SG1},
+  {'H', SB | SC | SE | SF | SG}, {'I', SA | SD | SI | SL}, {'M', SB | SC | SE | SF | SH | SJ}, {'N', SB | SC | SE | SF | SH | SM},
+  {'O', SA | SB | SC | SD | SE | SF}, {'P', SA | SB | SE | SF | SG}, {'R', SA | SB | SE | SF | SG | SM}, {'S', SA | SC | SD | SF | SG},
+  {'T', SA | SI | SL}, {'U', SB | SC | SD | SE | SF}, {'W', SB | SC | SE | SF | SK | SM}, {'-', SG},
+};
 
 class LedStyle : public SegmentStyle {
 protected:
-  Layout layout(const Scene& s) const override { return s.count == 4 ? Layout(4, 64, 6, 26) : Layout(6, 43, 4, 14); }
+  Layout layout(const Scene& s) const override { return s.count == 4 ? Layout(4, 68, 4, 22) : Layout(6, 46, 2, 14); }
   uint32_t fadeMs() const override { return 40; }
-  const Stop* stops(int& n) const override { n = 5; return COLOR; }
+  const Stop* stops(int& n) const override { n = 6; return COLOR; }
 
   void prepare(const Scene& s) override {
-    big_ = s.count == 4;
-    w_ = big_ ? 52 : 35; h_ = big_ ? (s.line ? 104 : 118) : 72; t_ = big_ ? 11 : 7.5f;
-    cy_ = s.line ? (big_ ? 102 : 100) : H / 2.f;
-    slope_ = .07f; sep_ = s.sep;
-    glow_.set(84, 3.5f, 40, 12);
+    big_ = s.count == 4; sixteen_ = s.seg16; round_ = true;
+    if (big_) shape_ = {53, s.line ? 100.f : 116.f, sixteen_ ? 8.2f : 10.f, 1.7f};
+    else      shape_ = {34, 66, sixteen_ ? 5.f : 6.4f, 1.3f};
+    cy_ = s.line ? (big_ ? 106 : 104) : H / 2.f;
+    slope_ = .09f; sep_ = s.sep;
+    glow_.set(70, 2.6f, 34, 11);
   }
 
   float light(int, float d, float x, float y) const override {
     (void)x; (void)y;
-    return glow_.at(d) * (d < -.5f ? .86f + .14f * clampf(-d / 3, 0, 1) : 1);    // zur Mitte hin etwas heller
+    if (d > -.5f) return glow_.at(d) * (d < .5f ? .82f : 1);
+    return 208 + 47 * clampf((-d - .5f) / (shape_.t * .42f), 0, 1);             // Leuchtkern in der Mitte des Segments
   }
 
   void buildBase(Canvas& c, const Scene& s, const Layout& l) override {
-    for (int y = 0; y < H; y++)                          // dunkelrote Filterscheibe
-      for (int x = 0; x < W; x++) {
-        const float shine = clampf(1 - fabsf(x + y * 1.4f - 120) / 80, 0, 1) * 4;
-        c.px[y * W + x] = packDither(x, y, int(13 + shine), int(3 + shine * .5f), int(4 + shine * .5f));
-      }
-    unlit(c, s, l, {46, 9, 9}, .9f);
+    for (int y = 0; y < H; y++)
+      for (int x = 0; x < W; x++) c.px[y * W + x] = packDither(x, y, 10, 4, 5);
+    const float hh = shape_.h / 2 + 9;
+    for (int i = 0; i < l.count; i++) {                  // Front der Module, oben mit feiner Lichtkante
+      c.roundRect(l.x[i], cy_ - hh, l.cellW, 2 * hh, 3, {34, 25, 27}, {17, 10, 12});
+      c.roundRect(l.x[i] + 1.f, cy_ - hh + 1, l.cellW - 2, 2 * hh - 2, 2.5f, {21, 13, 15}, {15, 8, 10});
+    }
+    unlit(c, s, l, {62, 27, 28}, .85f);
   }
 
   void labels(const Scene& s) override {
-    Canvas c(nullptr);
-    if (s.caption[0]) addText(FONT_M, (W - c.textWidth(FONT_M, s.caption)) / 2, 6, s.caption, 215);
-    if (s.ampm >= 0) addText(FONT_S, 6, s.line ? 9 : 4, s.ampm ? "PM" : "AM", 215);
+    char t[24];
+    const char* day = s.showDay && s.weekday >= 0 ? SHORT_DAYS[s.english][s.weekday] : "";
+    snprintf(t, sizeof(t), "%s%s%s", day, day[0] && s.shortDate[0] ? " " : "", s.shortDate);
+    if (strcmp(t, text_)) { memcpy(text_, t, sizeof(t)); buildText(); }
+    if (t[0]) for (int i = 0; i < W * TEXT_H; i++) if (line_[i]) addLight(i % W, TEXT_Y + i / W, line_[i]);
+    if (s.ampm >= 0) addText(FONT_S, 5, s.line ? 9 : 1, s.ampm ? "PM" : "AM", 205);
   }
+
+private:
+  static constexpr int TEXT_H = 38, TEXT_Y = 2;
+
+  static uint16_t bits(char ch) {
+    if (ch >= '0' && ch <= '9') return DIGITS16[ch - '0'];
+    for (const Letter& l : LETTERS) if (l.c == ch) return l.bits;
+    return 0;
+  }
+  static int advance(char ch) { return ch == '.' ? 8 : ch == ' ' ? 13 : ch == '/' ? 19 : 22; }
+
+  // Die Zeile ändert sich nur einmal am Tag, deshalb als fertige Maske aufheben
+  void buildText() {
+    const SegmentShape small = {15, 25, 2.5f, .8f};
+    memset(line_, 0, sizeof(line_));
+    int w = 0;
+    for (const char* p = text_; *p; p++) w += advance(*p);
+    float cx = (W - w) / 2.f;
+    for (const char* p = text_; *p; cx += advance(*p++)) {
+      const float mid = cx + advance(*p) / 2.f;
+      const uint16_t b = bits(*p);
+      if (!b && *p != '.' && *p != '/') continue;
+      for (int y = 0; y < TEXT_H; y++)
+        for (int x = int(mid) - 18; x < mid + 18; x++) {
+          if (x < 0 || x >= W) continue;
+          const float dy = y + .5f - TEXT_H / 2.f, dx = x + .5f - mid + dy * .09f;
+          const float d = *p == '.' ? hypotf(dx, dy - 11) - 1.9f : *p == '/' ? segmentDistance(dx, dy, -4, 11, 4, -11) - 1.2f : small.distance(b, dx, dy, true);
+          const int v = line_[y * W + x] + int(d < .5f ? 225 * clampf(.5f - d, 0, 1) + 60 * clampf(.5f + d, 0, 1) : 60 * expf(-d / 2.4f));
+          line_[y * W + x] = uint8_t(v > 238 ? 238 : v < 3 ? 0 : v);
+        }
+    }
+  }
+
+  char    text_[24] = "";
+  uint8_t line_[W * TEXT_H] = {};
 };
 
 }  // namespace

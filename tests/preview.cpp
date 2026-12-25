@@ -10,7 +10,8 @@ int main(int argc, char** argv) {
   for (int i = 1; i < 12; i++) a[i] = atoi(argv[i]);
   static rc::Clock clock;
   static uint16_t frame[rc::W * rc::H];
-  clock.set.set(rc::P_STYLE, a[1]);
+  clock.set.set(rc::P_STYLE, a[1] % 10);
+  clock.set.set(rc::P_SEG16, a[1] < 10);            // Stil 13: LED mit 7 Segmenten
   clock.set.set(rc::P_SECONDS, a[2]);
   clock.set.set(rc::P_WEEKDAY, a[3] & 1);
   clock.set.set(rc::P_DATE, a[3] >> 1);

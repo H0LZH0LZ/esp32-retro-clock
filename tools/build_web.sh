@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Baut alles für die Projektseite: Uhr als WebAssembly, Demo, Firmware und Manifest für ESP Web Tools.
+# Läuft in GitHub Actions und lokal.
+#
+#   pip install platformio==6.1.18 ziglang==0.15.2
+#   bash tools/build_web.sh [ausgabeordner]        Standard: site
+#
+# NO_FIRMWARE=1 lässt die Firmware weg (schnell, zum Ansehen der Seiten).
+# PIO / ZIG: eigene Aufrufe, z. B. PIO="$HOME/.platformio/penv/bin/pio" ZIG="zig"
+set -euo pipefail
+cd "$(dirname "$0")/.."
+PIO="${PIO:-pio}"
+ZIG="${ZIG:-python3 -m ziglang}"
+OUT="${1:-site}"
+mkdir -p "$OUT"
+
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+$ZIG c++ -target wasm32-wasi -O2 -std=c++17 -fno-exceptions -fno-rtti -mexec-model=reactor \
+  -Wall -Wl,--strip-all -o "$tmp/clock.wasm" emu/emu.cpp src/clock/*.cpp
+python3 tools/gen_pages.py site "$OUT" "$tmp/clock.wasm"
+
+if [ -z "${NO_FIRMWARE:-}" ]; then
+  # Vier Teile statt eines Gesamtimages, so bleiben gespeicherte Einstellungen bei Updates erhalten
+  $PIO run -e t-display-s3
+  build=.pio/build/t-display-s3
+  core="$($PIO system info --json-output | python3 -c 'import json,sys; print(json.load(sys.stdin)["core_dir"]["value"])')"
+  mkdir -p "$OUT/firmware"
+  cp "$build/bootloader.bin" "$build/partitions.bin" "$build/firmware.bin" "$OUT/firmware/"
+  cp "$core/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin" "$OUT/firmware/"
+fi
+version="$(sed -n 's/.*FIRMWARE_VERSION "\(.*\)".*/\1/p' src/config.h)"
+sed "s/__VERSION__/$version/" web/manifest.json > "$OUT/manifest.json"
+echo "Fertig: $OUT (Version $version)"

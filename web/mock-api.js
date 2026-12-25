@@ -12,13 +12,14 @@ window.DEMO = true;
     log = log.slice(-40);
   }
   note('Retro-Uhr Demo'); note('Verbinde mit "FRITZ!Box Demo"'); note('Verbunden: http://retro-clock.local, http://192.168.178.42'); note('Uhrzeit aus dem Internet erhalten');
-  view.ready.then(function () { view.set('lang', document.documentElement.lang === 'en' ? 1 : 0); }).catch(function () {
+  view.ready.catch(function () {
     document.querySelector('.cap').textContent = 'WebAssembly?';
   });
   // Zeitsprung für die Demo, Text in beiden Sprachen
   var b = document.getElementById('jumpBtn');
   window.demoText = function () {
     var en = document.documentElement.lang === 'en';
+    view.ready.then(function () { view.set('lang', en ? 1 : 0); });   // Display in der Sprache der Seite
     b.textContent = view.shifted() ? (en ? 'Back to the real time' : 'Zurück zur echten Uhrzeit') : (en ? 'Jump to just before the full hour' : 'Kurz vor die volle Stunde springen');
   };
   b.addEventListener('click', function () { if (view.shifted()) { view.real(); } else { view.jump(); } window.demoText(); });

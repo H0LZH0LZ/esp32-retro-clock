@@ -54,6 +54,7 @@ Scene Clock::scene() const {
   if (fmt == DATE_AUTO) fmt = en ? DATE_DMY_SLASH : DATE_DMY_DOT;
   const char dateSep = fmt == DATE_DMY_DOT ? '.' : fmt == DATE_ISO ? '-' : '/';
   s.english = en;
+  s.seg16 = set[P_SEG16] && set[P_STYLE] == STYLE_LED;
   s.count = set[P_SECONDS] || dateOn_ ? 6 : 4;
   s.weekday = time_.valid ? time_.weekday : -1;
   s.showDay = set[P_WEEKDAY] || dateOn_;

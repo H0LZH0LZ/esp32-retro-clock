@@ -2,8 +2,34 @@
 
 Uhr für das LILYGO T-Display-S3 mit umschaltbarem Retro-Stil: Klappen, Nixie, VFD und weitere.
 
-**Stand:** Nur Planung, noch kein Code. Der vollständige Auftrag steht in
-[`STARTAUFTRAG.md`](STARTAUFTRAG.md). Vor der Arbeit lesen und diesen Stand nach jedem Schritt aktualisieren.
+**Stand (2026-12-25):** Version 1.0.0 gebaut, dazu schon die Stile der Version 2. Tests, Demo und Seiten am PC
+geprüft, **noch nicht am Board getestet**. Der Auftrag steht in [`STARTAUFTRAG.md`](STARTAUFTRAG.md), spätere
+Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
+
+## Dieses Projekt
+
+### Entscheidungen nach dem Startauftrag
+- Je Stil **eine feste Farbe**, keine Farbauswahl: Klappen schwarz mit weißen Ziffern, Nixie dunkelorange, VFD blaugrün,
+  LED rot, LCD graugrün, Punktmatrix bernstein.
+- Nixie **ohne Glasröhren**.
+- LED umschaltbar zwischen 16 (Standard) und 7 Segmenten. Segmente sollen echt aussehen: Gehrung, schmale Fugen.
+- Sekunden, Wochentag und Datum einzeln über die Einstellungsseite. KEY kurz zeigt das Datum 6 s groß.
+- Offen (nur Ideen): Flip-Dot, Binäruhr, Wortuhr.
+
+### Aufbau
+| Pfad | Inhalt |
+|---|---|
+| `src/clock/` | Uhr ohne Hardware: `clock.*` (Inhalt, Tasten, Einblendungen), `style_*.cpp` (je Stil eine Datei), `light.*` (Lichtmasken für Nixie, VFD, LED, LCD), `segment.h` (7/16 Segmente), `settings.h` (alle Einstellungen mit Grenzen) |
+| `src/main.cpp`, `app.h` | Kern 1: Display, Tasten, Uhrzeit. Gemeinsamer Zustand nur mit `app::Lock` |
+| `src/net.*`, `src/web.*` | Kern 0: WLAN und Einstellungsseite, Schnittstelle in `web.h` beschrieben |
+| `web/index.html` | Einstellungsseite, zugleich Demo (mit `mock-api.js` und `clock-view.js`); `src/webpage.h` wird beim Bauen daraus erzeugt |
+| `web/project.html` | Projektseite |
+| `tools/build_web.sh` | baut alles nach `site/`, mit `NO_FIRMWARE=1` nur die Seiten |
+
+- **Neuer Stil:** Datei `style_x.cpp`, `makeX()` in `style.h`, `StyleId` in `settings.h`, `STYLE_NAMES` und `makeStyle()` in
+  `clock.cpp`, Auswahl in `web/index.html`, Kachel in `web/project.html`, Name in `tools/make_gif.py`.
+- **Compiler (GCC 8.4):** bricht bei Funktionen mit sehr vielen Gleitkommawerten mit „insn does not satisfy its
+  constraints“ ab. Dann die Funktion aufteilen oder vereinfachen. Nach Änderungen am Zeichencode immer `pio run`.
 
 ## Gemeinsamer Standard (gilt für alle meine ESP-Projekte)
 

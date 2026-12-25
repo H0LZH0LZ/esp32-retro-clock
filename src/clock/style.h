@@ -16,6 +16,7 @@ struct Scene {                 // was gerade anzuzeigen ist, ohne jede Gestaltun
   int8_t  ampm = -1;           // -1 = 24 Stunden, 0 AM, 1 PM
   int8_t  weekday = -1;        // 0 = Montag, -1 unbekannt
   bool    showDay = false;     // Wochentag gewünscht (auch wenn er noch unbekannt ist)
+  bool    seg16 = false;       // LED: 16 statt 7 Segmente
   bool    line = false;        // Platz für die Zeile mit Wochentag und Datum
   bool    english = false;
   char    caption[40] = "";    // Wochentag und Datum ausgeschrieben, z. B. "Freitag, 25. Dezember"
@@ -24,7 +25,7 @@ struct Scene {                 // was gerade anzuzeigen ist, ohne jede Gestaltun
 };
 
 // Gleiche Größe und Lage der Ziffern?
-inline bool sameGeometry(const Scene& a, const Scene& b) { return a.count == b.count && a.line == b.line; }
+inline bool sameGeometry(const Scene& a, const Scene& b) { return a.count == b.count && a.line == b.line && a.seg16 == b.seg16; }
 
 // Gilt der gebaute Untergrund noch, oder hat sich etwas Unbewegtes geändert?
 inline bool sameBase(const Scene& a, const Scene& b) {

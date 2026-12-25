@@ -127,7 +127,7 @@ static void testDraw() {
     uint32_t now = 0xFFFFF000u;                              // millis() läuft dabei über
     c.render(f.data(), now);
     for (int i = 0; i < 32; i++) {
-      c.set.set(P_SECONDS, i & 1); c.set.set(P_WEEKDAY, i >> 1 & 1); c.set.set(P_DATE, i >> 2 & 1);
+      c.set.set(P_SECONDS, i & 1); c.set.set(P_WEEKDAY, i >> 1 & 1); c.set.set(P_DATE, i >> 2 & 1); c.set.set(P_SEG16, i >> 3 & 1);
       if (i % 5 == 4) c.press(Key::Key, false, now);
       c.set.set(P_LANG, i >> 4 & 1); c.set.set(P_H24, i % 3 > 0); c.set.set(P_DATEFMT, i % 5);
       for (int k = 0; k < 12; k++) { now += 80; c.setTime(at(9 + k, 59 - k, k, k * 80)); c.render(f.data(), now); }

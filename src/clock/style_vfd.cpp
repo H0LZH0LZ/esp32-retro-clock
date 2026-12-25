@@ -19,7 +19,7 @@ protected:
 
   void prepare(const Scene& s) override {
     big_ = s.count == 4;
-    w_ = big_ ? 45 : 31; h_ = big_ ? 92 : 64; t_ = big_ ? 9.5f : 7;
+    if (big_) shape_ = {47, 94, 8.6f, 2}; else shape_ = {32, 66, 6.2f, 1.6f};
     cy_ = H / 2.f;           // Wochentage darüber, Datum darunter sep_ = s.sep;
     glow_.set(92, 3.2f, 44, 11);
   }
@@ -42,9 +42,9 @@ protected:
       }
     for (int i = 0; i < l.count; i++) {
       const float cx = l.x[i] + l.cellW / 2.f;
-      for (int y = int(cy_ - h_ / 2 - 7); y < cy_ + h_ / 2 + 7; y++)
-        for (int x = int(cx - w_ / 2 - 11); x < cx + w_ / 2 + 11; x++)
-          if (fabsf(slant(x + .5f - cx, y + .5f)) <= w_ / 2 + 4) c.blend(x, y, {44, 54, 56}, .10f * grid(x + .5f - cx, y + .5f));
+      for (int y = int(cy_ - shape_.h / 2 - 7); y < cy_ + shape_.h / 2 + 7; y++)
+        for (int x = int(cx - shape_.w / 2 - 11); x < cx + shape_.w / 2 + 11; x++)
+          if (fabsf(slant(x + .5f - cx, y + .5f)) <= shape_.w / 2 + 4) c.blend(x, y, {44, 54, 56}, .10f * grid(x + .5f - cx, y + .5f));
     }
     unlit(c, s, l, UNLIT, .9f);
     for (int y = 0; y < H; y++) if (wires(y + .5f) > 0) c.fill(0, y, W, 1, {92, 62, 50}, .42f * wires(y + .5f));

@@ -1,0 +1,62 @@
+# Prüft den Code, baut Firmware, Demo und Projektseite und veröffentlicht sie auf GitHub Pages.
+#
+# Einmalig nötig: Repo-Einstellungen -> Pages -> Source: "GitHub Actions".
+# Danach ist die Seite unter https://h0lzh0lz.github.io/esp32-retro-clock/ erreichbar.
+name: Bau und Projektseite
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: PlatformIO aus dem Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio/platforms
+            ~/.platformio/packages
+            ~/.platformio/dist
+          key: pio-${{ hashFiles('platformio.ini') }}
+
+      - name: Werkzeuge installieren
+        run: pip install platformio==6.1.18 ziglang==0.15.2
+
+      - name: Tests am PC
+        run: bash tests/run.sh
+
+      - name: Firmware, Demo und Projektseite bauen
+        run: bash tools/build_web.sh site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

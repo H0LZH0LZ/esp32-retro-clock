@@ -7,7 +7,7 @@
 namespace rc {
 
 enum Param : uint8_t {
-  P_STYLE, P_AUTO, P_SECONDS, P_WEEKDAY, P_DATE,
+  P_STYLE, P_AUTO, P_SECONDS, P_WEEKDAY, P_DATE, P_SEG16,
   P_H24, P_ZERO, P_BLINK, P_DATEFMT, P_LANG,
   P_BRIGHT, P_NIGHT, P_NFROM, P_NTO, P_NBRIGHT, P_ROT, P_TZ, PARAM_COUNT
 };
@@ -26,6 +26,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"seconds",  0, 1, 0},
   {"weekday",  0, 1, 1},
   {"date",     0, 1, 1},
+  {"seg16",    0, 1, 1},               // LED: 1 = 16 Segmente, 0 = 7
   {"h24",      0, 1, 1},
   {"zero",     0, 1, 1},               // führende Null bei der Stunde
   {"blink",    0, 1, 1},               // Doppelpunkt blinkt (nicht bei den Klappen)

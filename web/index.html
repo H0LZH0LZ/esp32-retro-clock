@@ -64,7 +64,7 @@ small,.hint{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:va
 .list{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2)}.list:empty{display:none}
 .list li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:4px 12px;border-bottom:1px solid var(--line)}.list li:last-child{border-bottom:0}
 .list li>span:first-child{min-width:0;overflow-wrap:anywhere}.list li.cur>span:first-child{font-weight:600}
-.list li button{width:auto;margin:0;min-height:36px;padding:0 12px;flex:none}.list li.msg{color:var(--mute)}
+.list li button{width:auto;margin:0;min-height:44px;padding:0 12px;flex:none}.list li.msg{color:var(--mute)}
 .list li.tap{cursor:pointer}.list li.tap:hover,.list li.tap:focus{background:var(--hov);outline:none}
 .list .bars{flex:none;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 small.first{margin:0 0 4px}
@@ -146,6 +146,8 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <section class="card">
 <span class="lbl" data-i="style">Anzeige wie</span>
 <div class="seg six" id="style"><input type="radio" name="style" id="style0" value="0"><label for="style0" data-i="st0">Klappen</label><input type="radio" name="style" id="style1" value="1"><label for="style1" data-i="st1">Nixie</label><input type="radio" name="style" id="style2" value="2"><label for="style2" data-i="st2">VFD</label><input type="radio" name="style" id="style3" value="3"><label for="style3" data-i="st3">LED</label><input type="radio" name="style" id="style4" value="4"><label for="style4" data-i="st4">LCD</label><input type="radio" name="style" id="style5" value="5"><label for="style5" data-i="st5">Punktmatrix</label></div>
+<div id="segbox"><span class="lbl" data-i="seg16">Segmente je Ziffer</span>
+<div class="seg" id="seg16"><input type="radio" name="seg16" id="seg161" value="1"><label for="seg161">16</label><input type="radio" name="seg16" id="seg160" value="0"><label for="seg160">7</label></div></div>
 <span class="lbl" data-i="auto">Stil von selbst wechseln</span>
 <div class="seg" id="auto"><input type="radio" name="auto" id="auto0" value="0"><label for="auto0" data-i="au0">Aus</label><input type="radio" name="auto" id="auto1" value="1"><label for="auto1" data-i="au1">Stündlich</label><input type="radio" name="auto" id="auto2" value="2"><label for="auto2" data-i="au2">Täglich</label></div>
 </section>
@@ -242,7 +244,7 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 const EN={title:'Retro Clock',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',
 s_style:'Style',s_show:'Display',s_light:'Brightness',s_time:'Time',s_wifi:'Wi-Fi',s_status:'Status',s_logt:'Log',s_reset:'Reset',
 kboot:'short: style · long: Wi-Fi',kkey:'short: date · long: brightness',cap:'Live picture of the display. The buttons work like those on the board.',
-style:'Look like',st0:'Split-flap',st5:'Dot matrix',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
+style:'Look like',st0:'Split-flap',st5:'Dot matrix',seg16:'Segments per digit',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
 seconds:'Seconds',weekday:'Weekday',date:'Date',h24:'Hours',h1:'24 hours',h0:'12 hours',zero:'Leading zero (08:15 instead of 8:15)',blink:'Blinking colon',h_blink:'Not on the split-flap board, there it is painted on.',
 datefmt:'Date format',lang:'Language on the display',rot:'Turn the display by 180°',
 bright:'Brightness',night:'Dim at night',nfrom:'From',nto:'To',nbright:'Brightness at night',
@@ -323,14 +325,14 @@ if(!window.DEMO)live();
  b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();down()}});
  b.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();up()}})});
 // ---- Einstellungen ----
-const RANGES=['bright','nbright'],CHECKS=['seconds','weekday','date','zero','blink','night','rot'],SEGS=['style','auto','h24','lang'],TIMES=['nfrom','nto'];
+const RANGES=['bright','nbright'],CHECKS=['seconds','weekday','date','zero','blink','night','rot'],SEGS=['style','seg16','auto','h24','lang'],TIMES=['nfrom','nto'];
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function label(k){$('v_'+k).textContent=$(k).value+' %'}
 function show(c){cfg=c;const act=document.activeElement;
  RANGES.forEach(k=>{const e=$(k),[v,min,max]=c.p[k];e.min=min;e.max=max;if(act!==e||!busy)e.value=v;label(k)});
  CHECKS.forEach(k=>$(k).checked=!!c.p[k][0]);SEGS.forEach(k=>$(k+c.p[k][0]).checked=true);
  TIMES.forEach(k=>{if(act!==$(k))$(k).value=hm(c.p[k][0])});
- $('nightbox').hidden=!c.p.night[0];$('datefmt').value=c.p.datefmt[0];
+ $('nightbox').hidden=!c.p.night[0];$('segbox').hidden=c.p.style[0]!==3;$('datefmt').value=c.p.datefmt[0];
  if($('tz').options.length!==c.zones.length)$('tz').replaceChildren(...c.zones.map((z,i)=>new Option(z.replace(/_/g,' '),i)));
  $('tz').value=c.p.tz[0];['ntp','host'].forEach(k=>{if(act!==$(k))$(k).value=c[k]});
  $('h_wifi').textContent=T('Im Heimnetz erreichst du diese Seite unter http://'+c.host+'.local. Das WLAN braucht die Uhr nur, um sich zu stellen.','In your home network this page is at http://'+c.host+'.local. The clock only needs Wi-Fi to set itself.')}
