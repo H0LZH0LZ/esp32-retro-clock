@@ -295,7 +295,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
       <figcaption data-l="de"><b>Punktmatrix</b>Leuchtpunkte in beliebiger Farbe, die Ziffern rollen durch</figcaption><figcaption data-l="en"><b>Dot matrix</b>Dots in any colour, the digits roll through</figcaption></figure>
     </div>
     <p class="msg warn" id="noClock" hidden></p>
-    <p class="go"><button type="button" class="demobtn sec" id="jump"></button><a class="demobtn" href="demo/" target="_blank" rel="noopener"><span data-l="de">Demo mit allen Einstellungen</span><span data-l="en">Demo with all settings</span> ↗</a></p>
+    <p class="go"><button type="button" class="demobtn sec" id="secs" aria-pressed="false"></button><button type="button" class="demobtn sec" id="jump"></button><a class="demobtn" href="demo/" target="_blank" rel="noopener"><span data-l="de">Demo mit allen Einstellungen</span><span data-l="en">Demo with all settings</span> ↗</a></p>
    </div>
   </section>
  </div>
@@ -716,10 +716,11 @@ window.addEventListener('afterprint', function () {
 
 /* ================= Laufende Anzeigen (Firmware-Code als WebAssembly, clock.js) ================= */
 (function () {
-  var views = [], jump = $('#jump');
+  var views = [], jump = $('#jump'), secs = $('#secs'), seconds = false;
   function text() {
     document.title = T('Retro-Uhr', 'Retro Clock');
     jump.textContent = views.length && views[0].shifted() ? T('Echte Uhrzeit', 'Real time') : T('Stundenwechsel zeigen', 'Show the hour change');
+    secs.textContent = seconds ? T('Sekunden ausblenden', 'Hide seconds') : T('Sekunden anzeigen', 'Show seconds');
     $('#noClock').textContent = T('Die Anzeigen können in diesem Browser nicht gestartet werden.', 'The displays cannot be started in this browser.');
     views.forEach(function (v) { v.set('lang', lang() === 'en' ? 1 : 0); });
   }
@@ -729,6 +730,12 @@ window.addEventListener('afterprint', function () {
     views.push(v);
     v.ready.then(function () { v.set('style', +cv.getAttribute('data-style')); v.set('bright', 100); v.set('lang', lang() === 'en' ? 1 : 0); })
       .catch(function () { $('#noClock').hidden = false; });
+  });
+  secs.addEventListener('click', function () {
+    seconds = !seconds;
+    secs.setAttribute('aria-pressed', seconds);
+    views.forEach(function (v) { v.set('seconds', seconds ? 1 : 0); });
+    text();
   });
   jump.addEventListener('click', function () {
     var back = views[0].shifted();
