@@ -1,0 +1,161 @@
+// Prüft Anzeige, Tasten und Zeichencode am PC. Aufruf: bash tests/run.sh
+#include <stdio.h>
+#include <string.h>
+#include <string>
+#include <vector>
+#include "../src/clock/clock.h"
+#include "../src/timezones.h"
+
+using namespace rc;
+static int failed = 0, checks = 0;
+#define CHECK(x) do { checks++; if (!(x)) { failed++; printf("FEHLER Zeile %d: %s\n", __LINE__, #x); } } while (0)
+
+static Time at(int h, int m, int s, int ms = 0) {
+  Time t;
+  t.year = 2026; t.month = 12; t.day = 5; t.weekday = 5; t.valid = true;
+  t.hour = int8_t(h); t.minute = int8_t(m); t.second = int8_t(s); t.ms = int16_t(ms);
+  return t;
+}
+static std::string digits(const Clock& c) {
+  const Scene s = c.scene();
+  std::string o;
+  for (int i = 0; i < s.count; i++) {
+    if (i && i % 2 == 0) o += s.sep;
+    o += s.digit[i] == BLANK ? '_' : s.digit[i] == DASH ? '~' : char('0' + s.digit[i]);
+  }
+  return o;
+}
+
+static void testContent() {
+  Clock c;
+  CHECK(digits(c) == "~~:~~");
+  CHECK(c.scene().weekday == -1);
+  c.setTime(at(0, 7, 9));
+  CHECK(digits(c) == "00:07");
+  c.set.set(P_ZERO, 0);
+  CHECK(digits(c) == "_0:07");
+  c.set.set(P_H24, 0);
+  CHECK(digits(c) == "12:07" && c.scene().ampm == 0);
+  c.setTime(at(12, 0, 0)); CHECK(digits(c) == "12:00" && c.scene().ampm == 1);
+  c.setTime(at(13, 5, 0)); CHECK(digits(c) == "_1:05" && c.scene().ampm == 1);
+  c.set.set(P_ZERO, 1);    CHECK(digits(c) == "01:05");
+  c.set.set(P_H24, 1);     CHECK(digits(c) == "13:05" && c.scene().ampm == -1);
+
+  c.set.set(P_VIEW, VIEW_SECONDS);
+  c.setTime(at(23, 59, 58));
+  CHECK(digits(c) == "23:59:58");
+  CHECK(!strcmp(c.scene().caption, "Samstag, 5. Dezember"));
+  c.set.set(P_LANG, 1);    CHECK(!strcmp(c.scene().caption, "Saturday, 5 December"));
+  c.set.set(P_DATEFMT, DATE_MDY); CHECK(!strcmp(c.scene().caption, "Saturday, December 5"));
+
+  c.set.set(P_VIEW, VIEW_DATE);
+  CHECK(digits(c) == "12/05/26");
+  c.set.set(P_DATEFMT, DATE_AUTO);      CHECK(digits(c) == "05/12/26");
+  c.set.set(P_LANG, 0);                 CHECK(digits(c) == "05.12.26");
+  c.set.set(P_DATEFMT, DATE_ISO);       CHECK(digits(c) == "26-12-05");
+  c.set.set(P_DATEFMT, DATE_DMY_SLASH); CHECK(digits(c) == "05/12/26");
+  c.set.set(P_ZERO, 0);                 CHECK(digits(c) == "05/12/26");   // gilt nur für die Stunde
+
+  c.set.set(P_VIEW, VIEW_TIME);
+  c.setTime(at(8, 0, 0, 200)); CHECK(c.scene().sepOn);
+  c.setTime(at(8, 0, 0, 700)); CHECK(!c.scene().sepOn);
+  c.set.set(P_BLINK, 0);       CHECK(c.scene().sepOn);
+}
+
+static void testNight() {
+  Clock c;
+  c.set.set(P_NIGHT, 1);                       // 22:00 bis 06:00
+  CHECK(!c.night());                           // Uhrzeit unbekannt
+  c.setTime(at(21, 59, 59)); CHECK(!c.night() && c.backlight() == 80);
+  c.setTime(at(22, 0, 0));   CHECK(c.night() && c.backlight() == 10);
+  c.setTime(at(3, 0, 0));    CHECK(c.night());
+  c.setTime(at(6, 0, 0));    CHECK(!c.night());
+  c.set.set(P_NFROM, 13 * 60); c.set.set(P_NTO, 14 * 60);
+  c.setTime(at(13, 30, 0));  CHECK(c.night());
+  CHECK(c.press(Key::Key, true, 0) == P_NBRIGHT && c.set[P_NBRIGHT] == 25 && c.set[P_BRIGHT] == 80);
+  c.setTime(at(14, 0, 0));   CHECK(!c.night());
+  c.set.set(P_NTO, 13 * 60);
+  c.setTime(at(13, 0, 0));   CHECK(!c.night());   // von = bis: aus
+}
+
+static void testAuto() {
+  Clock c;
+  c.setTime(at(11, 59, 59));
+  c.setTime(at(12, 0, 0));  CHECK(c.set[P_STYLE] == 0);
+  c.set.set(P_AUTO, AUTO_HOURLY);
+  c.setTime(at(12, 59, 59)); c.setTime(at(13, 0, 0)); CHECK(c.set[P_STYLE] == 1);
+  c.setTime(at(13, 0, 1));   CHECK(c.set[P_STYLE] == 1);
+  c.setTime(at(17, 30, 0));  CHECK(c.set[P_STYLE] == 1);   // Uhr gestellt: kein Wechsel
+  c.set.set(P_AUTO, AUTO_DAILY);
+  c.setTime(at(17, 59, 59)); c.setTime(at(18, 0, 0)); CHECK(c.set[P_STYLE] == 1);
+  c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == 2);
+  c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == 0);
+}
+
+static void testKeys() {
+  Clock c;
+  CHECK(c.press(Key::Boot, false, 0) == P_STYLE && c.set[P_STYLE] == 1);
+  CHECK(c.press(Key::Key, false, 0) == P_VIEW && c.set[P_VIEW] == 1);
+  c.press(Key::Key, false, 0); c.press(Key::Key, false, 0); CHECK(c.set[P_VIEW] == 0);
+  CHECK(c.press(Key::Key, true, 0) == P_BRIGHT && c.set[P_BRIGHT] == 100);
+  c.press(Key::Key, true, 0); CHECK(c.set[P_BRIGHT] == 5);
+  CHECK(c.press(Key::Boot, true, 0) == -1 && c.infoOn());
+  CHECK(c.press(Key::Boot, false, 0) == -1 && !c.infoOn() && c.set[P_STYLE] == 1);
+  Settings s;
+  s.set(P_BRIGHT, 9999); CHECK(s[P_BRIGHT] == 100);
+  s.set(P_BRIGHT, -5);   CHECK(s[P_BRIGHT] == 5);
+}
+
+// Alle Stile, Ansichten und Farben zeichnen; AddressSanitizer meldet Zugriffe neben das Bild
+static void testDraw() {
+  std::vector<uint16_t> f(W * H), g(W * H);
+  for (int style = 0; style < STYLE_COUNT; style++) {
+    Clock c;
+    c.set.set(P_STYLE, style);
+    uint32_t now = 0xFFFFF000u;                              // millis() läuft dabei über
+    c.render(f.data(), now);
+    for (int i = 0; i < VIEW_COUNT * COLORS * 2; i++) {
+      c.set.set(P_VIEW, i % VIEW_COUNT);
+      c.set.set(P_COL_FLAP + style, i / VIEW_COUNT % COLORS);
+      c.set.set(P_LANG, i & 1); c.set.set(P_H24, i >> 1 & 1); c.set.set(P_DATEFMT, i % 5);
+      for (int k = 0; k < 12; k++) { now += 80; c.setTime(at(9 + k, 59 - k, k, k * 80)); c.render(f.data(), now); }
+    }
+    // Ruhe: die Klappen stehen still, dann ist auch nichts zu zeichnen
+    c.set.set(P_VIEW, VIEW_TIME); c.set.set(P_BLINK, 0); c.setTime(at(12, 34, 0));
+    for (int k = 0; k < 40; k++) { now += 50; c.render(f.data(), now); }
+    if (style != STYLE_NIXIE) CHECK(!c.render(f.data(), now + 20));
+    // Nach einer Einblendung muss das Bild wieder genau wie vorher sein
+    if (style != STYLE_NIXIE) {
+      g = f;
+      c.press(Key::Key, true, now); c.render(f.data(), now + 20); CHECK(f != g);
+      c.render(f.data(), now + 3000); CHECK(f == g);
+      c.press(Key::Boot, true, now); c.render(f.data(), now + 3020); CHECK(f != g);
+      c.press(Key::Boot, false, now); c.render(f.data(), now + 3040); CHECK(f == g);
+    }
+  }
+}
+
+// Nur geänderte Ziffern klappen: die ersten drei Tafeln bleiben Punkt für Punkt gleich
+static void testOnlyChanged() {
+  Clock c;
+  std::vector<uint16_t> f(W * H), g;
+  uint32_t now = 1000;
+  c.setTime(at(12, 34, 59));
+  for (int k = 0; k < 60; k++) c.render(f.data(), now += 50);
+  g = f;
+  c.setTime(at(12, 35, 0));
+  bool left = true, right = false;
+  for (int k = 0; k < 60; k++) {
+    c.render(f.data(), now += 20);
+    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (f[y * W + x] != g[y * W + x]) (x < 240 ? left : right) = x >= 240;
+  }
+  CHECK(left);
+  CHECK(right);
+}
+
+int main() {
+  testContent(); testNight(); testAuto(); testKeys(); testDraw(); testOnlyChanged();
+  for (int i = 0; i < TZ_COUNT; i++) CHECK(TIMEZONES[i].name && TIMEZONES[i].posix && strlen(TIMEZONES[i].posix) < 48);
+  printf("%d Prüfungen, %d Fehler\n", checks, failed);
+  return failed ? 1 : 0;
+}
