@@ -17,6 +17,7 @@ struct Scene {                 // was gerade anzuzeigen ist, ohne jede Gestaltun
   int8_t  weekday = -1;        // 0 = Montag, -1 unbekannt
   bool    showDay = false;     // Wochentag gewünscht (auch wenn er noch unbekannt ist)
   bool    seg16 = false;       // LED: 16 statt 7 Segmente
+  Rgb     dots = {255, 166, 26};   // Punktmatrix: Farbe der Leuchtpunkte
   bool    line = false;        // Platz für die Zeile mit Wochentag und Datum
   bool    english = false;
   char    caption[40] = "";    // Wochentag und Datum ausgeschrieben, z. B. "Freitag, 25. Dezember"

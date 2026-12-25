@@ -19,7 +19,7 @@ Clock for the **LILYGO T-Display-S3** that switches between six vintage display 
 ## Features
 
 - time with or without seconds, 12 or 24 hours, weekday and date switchable separately
-- style by button, in the browser or automatically (hourly, daily), LED with 16 or 7 segments
+- style by button, in the browser or automatically (hourly, daily), LED with 16 or 7 segments, dot matrix in any colour
 - sets itself over the internet, including daylight saving time; without internet it takes the time from your phone
 - brightness and night dimming
 - settings page with live picture, status and log, in German and English

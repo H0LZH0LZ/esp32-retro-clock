@@ -1,4 +1,4 @@
-// Punktmatrix: 64x34 bernsteinfarbene Leuchtpunkte. Ändert sich eine Ziffer, rollt die neue
+// Punktmatrix: 64x34 Leuchtpunkte in frei wählbarer Farbe. Ändert sich eine Ziffer, rollt die neue
 // von unten herein. Gezeichnet werden nur Punkte, die ihren Zustand geändert haben.
 #include "style.h"
 
@@ -29,6 +29,7 @@ class MatrixStyle : public Style {
 public:
   bool draw(Canvas& c, const Scene& s, uint32_t now, bool full) override {
     if (!count_ || !sameGeometry(s, last_) || (s.ampm < 0) != (last_.ampm < 0)) for (Cell& k : cell_) k = Cell();
+    if (!count_ || s.dots.r != last_.dots.r || s.dots.g != last_.dots.g || s.dots.b != last_.dots.b) { colors(s.dots); full = true; }
     count_ = s.count;
     last_ = s;
     for (auto& row : next_) for (bool& p : row) p = false;
@@ -125,19 +126,28 @@ private:
     }
   }
 
-  static void lamp(Canvas& c, int q, int r, bool on) {
+  // Farbstufen eines Punktes vom Rand zur Mitte; ausgeschaltet schimmert die Farbe nur schwach durch
+  void colors(Rgb c) {
+    static const float LIT[6] = {.13f, .36f, 0, .92f, 1, 1}, DIM[6] = {.01f, .02f, 0, .07f, .09f, .11f};
+    for (int i = 0; i < 6; i++) {
+      on_[i]  = mix({0, 0, 0}, c, LIT[i]);
+      off_[i] = mix({6, 6, 6}, c, DIM[i]);
+    }
+    on_[5] = mix(c, {255, 255, 255}, .3f);                // heller Kern
+  }
+
+  void lamp(Canvas& c, int q, int r, bool on) {
     static const uint8_t SHAPE[PITCH][PITCH] = {{0, 1, 1, 1, 0}, {1, 3, 4, 3, 1}, {1, 4, 5, 4, 1}, {1, 3, 4, 3, 1}, {0, 1, 1, 1, 0}};
-    static const Rgb ON[6]  = {{34, 14, 0}, {92, 42, 0}, {0, 0, 0}, {240, 132, 8}, {255, 166, 26}, {255, 206, 88}};
-    static const Rgb OFF[6] = {{7, 6, 6}, {9, 8, 7}, {0, 0, 0}, {26, 19, 12}, {31, 23, 14}, {36, 26, 16}};
     for (int j = 0; j < PITCH; j++)
       for (int i = 0; i < PITCH; i++) {
-        const Rgb& p = (on ? ON : OFF)[SHAPE[j][i]];
+        const Rgb& p = (on ? on_ : off_)[SHAPE[j][i]];
         c.px[(r * PITCH + j) * W + q * PITCH + i] = pack(p.r, p.g, p.b);
       }
   }
 
   int   count_ = 0, dw_ = 12, dh_ = 22;
   Scene last_;
+  Rgb   on_[6], off_[6];
   Cell  cell_[6];
   bool  now_[ROWS][COLS] = {}, next_[ROWS][COLS] = {};
 };

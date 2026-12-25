@@ -123,6 +123,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 .demo button{margin-top:10px}
 input[type=time],.card select{width:100%;min-height:44px;padding:8px 12px;font-size:17px;font-weight:400;border:1px solid var(--line);border-bottom-color:var(--mute);border-radius:var(--rad);background:var(--card2);color:var(--fg)}
 .seg.six{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}.seg.six label{background:var(--card2);border:0!important}.seg.six input:checked+label{background:var(--acc)}
+input[type=color]{height:44px;padding:4px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);cursor:pointer}
 #log{max-height:300px;overflow:auto;margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);font:12.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 </style></head><body>
@@ -146,6 +147,8 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <section class="card">
 <span class="lbl" data-i="style">Anzeige wie</span>
 <div class="seg six" id="style"><input type="radio" name="style" id="style0" value="0"><label for="style0" data-i="st0">Klappen</label><input type="radio" name="style" id="style1" value="1"><label for="style1" data-i="st1">Nixie</label><input type="radio" name="style" id="style2" value="2"><label for="style2" data-i="st2">VFD</label><input type="radio" name="style" id="style3" value="3"><label for="style3" data-i="st3">LED</label><input type="radio" name="style" id="style4" value="4"><label for="style4" data-i="st4">LCD</label><input type="radio" name="style" id="style5" value="5"><label for="style5" data-i="st5">Punktmatrix</label></div>
+<div id="dotbox"><label for="dots" data-i="dots">Farbe der Leuchtpunkte</label>
+<div class="inl"><input type="color" id="dots"><button type="button" class="sec" id="dotDef" data-i="dotdef">Bernstein</button></div></div>
 <div id="segbox"><span class="lbl" data-i="seg16">Segmente je Ziffer</span>
 <div class="seg" id="seg16"><input type="radio" name="seg16" id="seg161" value="1"><label for="seg161">16</label><input type="radio" name="seg16" id="seg160" value="0"><label for="seg160">7</label></div></div>
 <span class="lbl" data-i="auto">Stil von selbst wechseln</span>
@@ -244,7 +247,7 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 const EN={title:'Retro Clock',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',
 s_style:'Style',s_show:'Display',s_light:'Brightness',s_time:'Time',s_wifi:'Wi-Fi',s_status:'Status',s_logt:'Log',s_reset:'Reset',
 kboot:'short: style · long: Wi-Fi',kkey:'short: date · long: brightness',cap:'Live picture of the display. The buttons work like those on the board.',
-style:'Look like',st0:'Split-flap',st5:'Dot matrix',seg16:'Segments per digit',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
+style:'Look like',st0:'Split-flap',st5:'Dot matrix',seg16:'Segments per digit',dots:'Colour of the dots',dotdef:'Amber',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
 seconds:'Seconds',weekday:'Weekday',date:'Date',h24:'Hours',h1:'24 hours',h0:'12 hours',zero:'Leading zero (08:15 instead of 8:15)',blink:'Blinking colon',h_blink:'Not on the split-flap board, there it is painted on.',
 datefmt:'Date format',lang:'Language on the display',rot:'Turn the display by 180°',
 bright:'Brightness',night:'Dim at night',nfrom:'From',nto:'To',nbright:'Brightness at night',
@@ -326,13 +329,15 @@ if(!window.DEMO)live();
  b.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();up()}})});
 // ---- Einstellungen ----
 const RANGES=['bright','nbright'],CHECKS=['seconds','weekday','date','zero','blink','night','rot'],SEGS=['style','seg16','auto','h24','lang'],TIMES=['nfrom','nto'];
+const DOTS=['dotr','dotg','dotb'],rgb=h=>Object.fromEntries(DOTS.map((k,i)=>[k,parseInt(h.substr(1+2*i,2),16)]));
+let picking=false;   // solange die Farbauswahl offen ist, nicht dazwischenfunken
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function label(k){$('v_'+k).textContent=$(k).value+' %'}
 function show(c){cfg=c;const act=document.activeElement;
  RANGES.forEach(k=>{const e=$(k),[v,min,max]=c.p[k];e.min=min;e.max=max;if(act!==e||!busy)e.value=v;label(k)});
  CHECKS.forEach(k=>$(k).checked=!!c.p[k][0]);SEGS.forEach(k=>$(k+c.p[k][0]).checked=true);
  TIMES.forEach(k=>{if(act!==$(k))$(k).value=hm(c.p[k][0])});
- $('nightbox').hidden=!c.p.night[0];$('segbox').hidden=c.p.style[0]!==3;$('datefmt').value=c.p.datefmt[0];
+ $('nightbox').hidden=!c.p.night[0];$('dotbox').hidden=c.p.style[0]!==5;if(!busy&&!picking)$('dots').value='#'+DOTS.map(k=>c.p[k][0].toString(16).padStart(2,'0')).join('');$('segbox').hidden=c.p.style[0]!==3;$('datefmt').value=c.p.datefmt[0];
  if($('tz').options.length!==c.zones.length)$('tz').replaceChildren(...c.zones.map((z,i)=>new Option(z.replace(/_/g,' '),i)));
  $('tz').value=c.p.tz[0];['ntp','host'].forEach(k=>{if(act!==$(k))$(k).value=c[k]});
  $('h_wifi').textContent=T('Im Heimnetz erreichst du diese Seite unter http://'+c.host+'.local. Das WLAN braucht die Uhr nur, um sich zu stellen.','In your home network this page is at http://'+c.host+'.local. The clock only needs Wi-Fi to set itself.')}
@@ -350,6 +355,9 @@ async function send(d,quiet){
  if(c.bad)note(false,c.bad==='host'?T('Nur Buchstaben, Ziffern und Bindestrich','Letters, digits and hyphens only'):T('Kein gültiger Servername','Not a valid server name'));
  else if(!quiet)note(true,T('Gespeichert ✓','Saved ✓'))}
 RANGES.forEach(k=>{const e=$(k);e.addEventListener('input',()=>{label(k);send({[k]:e.value},true)});e.addEventListener('change',()=>send({[k]:e.value}))});
+$('dots').addEventListener('input',()=>{picking=true;send(rgb($('dots').value),true)});
+$('dots').addEventListener('change',()=>{picking=false;send(rgb($('dots').value))});
+$('dotDef').addEventListener('click',()=>send(Object.fromEntries(DOTS.map(k=>[k,cfg.p[k][3]]))));
 CHECKS.forEach(k=>$(k).addEventListener('change',()=>send({[k]:$(k).checked?1:0})));
 SEGS.forEach(k=>$(k).querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>send({[k]:r.value}))));
 ['datefmt','tz'].forEach(k=>$(k).addEventListener('change',()=>send({[k]:$(k).value})));

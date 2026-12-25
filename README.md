@@ -19,7 +19,7 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sechs alten Te
 ## Was sie kann
 
 - Uhrzeit mit oder ohne Sekunden, 12 oder 24 Stunden, Wochentag und Datum einzeln schaltbar
-- Stil per Taste, im Browser oder von selbst (stündlich, täglich), LED mit 16 oder 7 Segmenten
+- Stil per Taste, im Browser oder von selbst (stündlich, täglich), LED mit 16 oder 7 Segmenten, Punktmatrix in beliebiger Farbe
 - stellt sich über das Internet, samt Sommerzeit; ohne Internet übernimmt sie die Uhrzeit vom Handy
 - Helligkeit und Nachtabsenkung
 - Einstellungsseite mit Live-Bild, Status und Protokoll, deutsch und englisch

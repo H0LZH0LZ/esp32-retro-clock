@@ -2,15 +2,15 @@
 
 Uhr für das LILYGO T-Display-S3 mit umschaltbarem Retro-Stil: Klappen, Nixie, VFD und weitere.
 
-**Stand (2026-12-25):** Version 1.0.0 gebaut, dazu schon die Stile der Version 2. Tests, Demo und Seiten am PC
+**Stand (2026-12-25):** Version 1.1.0 gebaut, dazu schon die Stile der Version 2. Tests, Demo und Seiten am PC
 geprüft, **noch nicht am Board getestet**. Der Auftrag steht in [`STARTAUFTRAG.md`](STARTAUFTRAG.md), spätere
 Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 
 ## Dieses Projekt
 
 ### Entscheidungen nach dem Startauftrag
-- Je Stil **eine feste Farbe**, keine Farbauswahl: Klappen schwarz mit weißen Ziffern, Nixie dunkelorange, VFD blaugrün,
-  LED rot, LCD graugrün, Punktmatrix bernstein.
+- Je Stil **eine feste Farbe**, keine Farbauswahl (Ausnahme Punktmatrix): Klappen schwarz mit weißen Ziffern, Nixie dunkelorange, VFD blaugrün,
+  LED rot, LCD graugrün, Punktmatrix frei wählbar, Standard Bernstein.
 - Nixie **ohne Glasröhren**.
 - LED umschaltbar zwischen 16 (Standard) und 7 Segmenten. Segmente sollen echt aussehen: Gehrung, schmale Fugen.
 - Sekunden, Wochentag und Datum einzeln über die Einstellungsseite. KEY kurz zeigt das Datum 6 s groß.

@@ -147,6 +147,20 @@ static void testDraw() {
   }
 }
 
+// Punktmatrix: eine neue Farbe wirkt sofort und färbt das ganze Bild
+static void testDotColor() {
+  Clock c;
+  std::vector<uint16_t> f(W * H);
+  c.set.set(P_STYLE, STYLE_MATRIX);
+  c.setTime(at(12, 34, 0));
+  for (int k = 0; k < 20; k++) c.render(f.data(), 1000 + k * 50);
+  c.set.set(P_DOT_R, 0); c.set.set(P_DOT_G, 0); c.set.set(P_DOT_B, 255);
+  CHECK(c.render(f.data(), 2100));
+  int blue = 0, other = 0;
+  for (uint16_t p : f) { const Rgb x = unpack(p); blue += x.b > 200; other += x.r > 100; }
+  CHECK(blue > 500 && other == 0);
+}
+
 // Nur geänderte Ziffern klappen: die ersten drei Tafeln bleiben Punkt für Punkt gleich
 static void testOnlyChanged() {
   Clock c;
@@ -166,7 +180,7 @@ static void testOnlyChanged() {
 }
 
 int main() {
-  testContent(); testNight(); testAuto(); testKeys(); testDraw(); testOnlyChanged();
+  testContent(); testNight(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor();
   for (int i = 0; i < TZ_COUNT; i++) CHECK(TIMEZONES[i].name && TIMEZONES[i].posix && strlen(TIMEZONES[i].posix) < 48);
   printf("%d Prüfungen, %d Fehler\n", checks, failed);
   return failed ? 1 : 0;
