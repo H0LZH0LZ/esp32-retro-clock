@@ -28,15 +28,15 @@ protected:
   static constexpr int SEP = 11;
   static constexpr int MARGIN = 16;        // Leuchthof seitlich der Ziffer
 
-  virtual Layout layout(int count) const = 0;
+  virtual Layout layout(const Scene& s) const = 0;
   virtual void   buildBase(Canvas& c, const Scene& s, const Layout& l) = 0;   // alles, was nicht leuchtet
   // Abstand eines Punktes zum Rand der leuchtenden Form, innen negativ; x ab Mitte der Ziffer.
   // Fern der Form wird er nur grob gerastert abgefragt und gemittelt, das spart viel Rechenzeit.
   virtual float  distance(int mask, float x, float y) const = 0;
   // Daraus das Licht 0..255
   virtual float  light(int mask, float d, float x, float y) const = 0;
-  virtual void   prepare(int count, const Scene& s) = 0;                       // Strichzüge anlegen
-  virtual const Stop* stops(const Scene& s, int& n) const = 0;
+  virtual void   prepare(const Scene& s) = 0;                                  // Maße, Strichzüge anlegen
+  virtual const Stop* stops(int& n) const = 0;
   virtual uint32_t fadeMs() const = 0;
   virtual int    flicker(int cell, uint32_t now) const { (void)cell; (void)now; return 256; }
   virtual uint32_t flickerMs() const { return 0; }                             // 0 = brennt ruhig
@@ -58,7 +58,7 @@ private:
   uint16_t* base_ = nullptr;
   uint8_t*  light_ = nullptr;
   uint8_t*  mask_[MASKS] = {};
-  int       maskW_ = 0, count_ = 0;
+  int       maskW_ = 0;
   bool      failed_ = false;
   Cell      cell_[6];
   Scene     last_;

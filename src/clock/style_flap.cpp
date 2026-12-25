@@ -7,12 +7,7 @@ namespace rc {
 namespace {
 
 struct Colors { Rgb topA, topB, botA, botB, ink; };
-const Colors COLOR[4] = {
-  {{54, 54, 58}, {38, 38, 41}, {31, 31, 34}, {44, 44, 48}, {244, 242, 234}},       // schwarz
-  {{250, 248, 240}, {228, 226, 218}, {214, 212, 204}, {238, 236, 228}, {24, 24, 28}},   // weiß
-  {{30, 66, 140}, {20, 48, 110}, {16, 40, 94}, {24, 56, 122}, {250, 250, 250}},    // blau
-  {{54, 54, 58}, {38, 38, 41}, {31, 31, 34}, {44, 44, 48}, {255, 208, 40}},        // gelbe Ziffern
-};
+const Colors COLOR = {{54, 54, 58}, {38, 38, 41}, {31, 31, 34}, {44, 44, 48}, {244, 244, 240}};
 const Rgb BACK_TOP = {17, 17, 20}, BACK_BOTTOM = {8, 8, 10};
 
 constexpr float FALL_MS = 380, BOUNCE_MS = 260, STAGGER_MS = 45, PI_F = 3.14159265f;
@@ -27,8 +22,9 @@ struct Flap {
 class FlapStyle : public Style {
 public:
   bool draw(Canvas& c, const Scene& s, uint32_t now, bool full) override {
-    if (s.count != count_) {                  // andere Ansicht: alle Klappen beginnen leer
+    if (!count_ || !sameGeometry(s, last_)) {   // andere Aufteilung: alle Klappen beginnen leer
       count_ = s.count;
+      line_ = s.line;
       for (Flap& f : flap_) f = Flap();
     }
     full |= !sameBase(s, last_) || s.ampm != last_.ampm;
@@ -42,7 +38,7 @@ public:
       if (f.moving && int32_t(now - f.start) >= int32_t(FALL_MS + BOUNCE_MS)) {
         f.moving = false;
         f.from = f.to;
-        cell(c, s, l.x[i], f, 0);
+        cell(c, l.x[i], f, 0);
         changed = true;
       }
       if (!f.moving && f.to != s.digit[i]) {
@@ -53,7 +49,7 @@ public:
       }
       if (f.moving || full) {
         const int32_t t = int32_t(now - f.start);
-        cell(c, s, l.x[i], f, f.moving && t > 0 ? angle(float(t)) : 0);
+        cell(c, l.x[i], f, f.moving && t > 0 ? angle(float(t)) : 0);
         changed = true;
       }
     }
@@ -62,8 +58,9 @@ public:
 
 private:
   Layout layout() const { return count_ == 4 ? Layout(4, 68, 5, 24) : Layout(6, 45, 4, 14); }
-  int top() const { return count_ == 4 ? 18 : 60; }
-  int height() const { return count_ == 4 ? 134 : 92; }
+  int top() const { return line_ ? (count_ == 4 ? 50 : 60) : (H - height()) / 2; }
+  int height() const { return count_ == 6 ? 92 : line_ ? 110 : 134; }
+  const Font& font() const { return count_ == 6 ? FLAP_S : line_ ? FLAP_M : FLAP_L; }
 
   // Öffnungswinkel 0..180°: beschleunigt fallend, danach zweimal kurz angehoben
   static float angle(float t) {
@@ -80,9 +77,9 @@ private:
       for (int x = 0; x < W; x++) c.px[y * W + x] = packDither(x, y, b.r, b.g, b.b);
     }
     const Layout l = layout();
-    const Colors& k = COLOR[s.color & 3];
-    const Rgb mark = s.color == 3 ? k.ink : Rgb{214, 212, 204};
-    const float mid = top() + height() / 2.f, d = count_ == 4 ? 1.f : .62f;
+    const Colors& k = COLOR;
+    const Rgb mark = {214, 212, 204};
+    const float mid = top() + height() / 2.f, d = count_ == 4 ? height() / 134.f : .62f;
     for (int i = 0; i < count_ / 2 - 1; i++) {
       const float x = l.sepX[i];
       if (s.sep == ':') { c.disc(x, mid - 24 * d, 5.5f * d, mark); c.disc(x, mid + 24 * d, 5.5f * d, mark); }
@@ -90,24 +87,22 @@ private:
       else if (s.sep == '/') c.line(x - 3, mid + 20, x + 3, mid - 20, 2.4f, mark);
       else c.line(x - 3, mid, x + 3, mid, 2.6f, mark);
     }
-    if (s.ampm >= 0 && count_ == 4) c.text(FONT_S, l.x[0] + 2, -1, s.ampm ? "PM" : "AM", {190, 190, 196});
-    if (count_ == 6 && s.caption[0]) {        // Schild über den Klappen
-      const int w = l.x[5] + l.cellW - l.x[0];
-      c.roundRect(l.x[0], 14, w, 36, 5, k.topA, k.botA);
-      c.text(FONT_M, (W - c.textWidth(FONT_M, s.caption)) / 2, 32 - FONT_M.height / 2, s.caption, k.ink);
-      if (s.ampm >= 0) c.text(FONT_S, l.x[0] + 10, 32 - FONT_S.height / 2, s.ampm ? "PM" : "AM", k.ink, .8f);
-    }
+    const char* half = s.ampm < 0 ? "" : s.ampm ? "PM" : "AM";
+    if (!line_) { c.text(FONT_S, l.x[0] + 2, top() - 19, half, {190, 190, 196}); return; }
+    const int w = l.x[count_ - 1] + l.cellW - l.x[0], y = top() - 26;       // Schild über den Klappen
+    c.roundRect(l.x[0], y - 17, w, 34, 5, k.topA, k.botA);
+    c.text(FONT_M, (W - c.textWidth(FONT_M, s.caption)) / 2, y - FONT_M.height / 2, s.caption, k.ink);
+    c.text(FONT_S, l.x[0] + 8, y - FONT_S.height / 2, half, k.ink, .8f);
   }
 
   // Deckung der Ziffer an einem Punkt der Tafel, zwischen den Rasterpunkten gemittelt
   float ink(int8_t digit, float x, float y) const {
-    const bool big = count_ == 4;
     if (digit == BLANK) return 0;
     if (digit == DASH) {
-      const float w = layout().cellW, dx = fabsf(x - w / 2) - w * .2f, dy = fabsf(y - height() * .5f) - (big ? 9 : 6);
+      const float w = layout().cellW, dx = fabsf(x - w / 2) - w * .2f, dy = fabsf(y - height() * .5f) - (count_ == 4 ? 9 : 6);
       return clampf(.5f - (dx > dy ? dx : dy), 0, 1);
     }
-    const Font& f = big ? FLAP_L : FLAP_S;
+    const Font& f = font();
     const Glyph& g = f.glyphs[digit];
     const float gx = x - (layout().cellW - g.w) / 2 - .5f, gy = y - (height() - g.h) / 2 - .5f;
     if (gx < -1 || gy < -1 || gx > g.w || gy > g.h) return 0;
@@ -120,8 +115,8 @@ private:
 
   // Eine Tafelhälfte, um das Scharnier auf den Anteil k gestaucht. stand 0..1: wie weit sie dem
   // Betrachter entgegensteht (dann wirkt sie etwas breiter)
-  void half(Canvas& c, const Scene& s, int x0, int8_t digit, bool upper, float k, float stand, float light) {
-    const Colors& col = COLOR[s.color & 3];
+  void half(Canvas& c, int x0, int8_t digit, bool upper, float k, float stand, float light) {
+    const Colors& col = COLOR;
     const int h2 = height() / 2, w = layout().cellW, mid = top() + h2;
     const float len = (h2 - 1) * k;           // 1 Punkt Spalt je Hälfte
     const Rgb a = upper ? col.topA : col.botA, b = upper ? col.topB : col.botB;
@@ -165,7 +160,7 @@ private:
       const Rgb m = mix(face, inkColor, i / 15.f);
       step[i] = {uint8_t(m.r * light), uint8_t(m.g * light), uint8_t(m.b * light)};
     }
-    const Font& f = count_ == 4 ? FLAP_L : FLAP_S;
+    const Font& f = font();
     const Glyph* g = digit >= 0 ? &f.glyphs[digit] : nullptr;
     const int w = layout().cellW, gx = g ? (w - g->w) / 2 : 0, gy = g ? sy - (height() - g->h) / 2 : 0;
     for (int i = 0; i < w; i++) {
@@ -174,7 +169,7 @@ private:
     }
   }
 
-  void cell(Canvas& c, const Scene& s, int x0, const Flap& f, float deg) {
+  void cell(Canvas& c, int x0, const Flap& f, float deg) {
     const int w = layout().cellW, mid = top() + height() / 2;
     const int xa = x0 - OVERHANG < 0 ? 0 : x0 - OVERHANG, xb = x0 + w + OVERHANG > W ? W : x0 + w + OVERHANG;
     // Hintergrund nur so breit, wie die Klappe ragt, damit Trennzeichen und Nachbarn stehen bleiben
@@ -188,18 +183,18 @@ private:
     // Neue Ziffer oben, noch im Schatten der fallenden Klappe
     const int8_t rest = f.moving ? f.to : f.from;
     if (deg > 0) {
-      half(c, s, x0, f.to, true, 1, 0, deg < 90 ? .45f + .55f * deg / 90 : 1);
+      half(c, x0, f.to, true, 1, 0, deg < 90 ? .45f + .55f * deg / 90 : 1);
       if (deg < 90) {
-        half(c, s, x0, f.from, false, 1, 0, 1 - .25f * stand);
-        if (turn > .02f) half(c, s, x0, f.from, true, turn, stand, 1 - .5f * stand);
+        half(c, x0, f.from, false, 1, 0, 1 - .25f * stand);
+        if (turn > .02f) half(c, x0, f.from, true, turn, stand, 1 - .5f * stand);
       } else {
-        half(c, s, x0, f.from, false, 1, 0, 1 - .55f * (1 - stand * .55f));
-        if (turn > .02f) half(c, s, x0, f.to, false, turn, stand, 1 + .18f * stand);
+        half(c, x0, f.from, false, 1, 0, 1 - .55f * (1 - stand * .55f));
+        if (turn > .02f) half(c, x0, f.to, false, turn, stand, 1 + .18f * stand);
       }
     } else {
       const int8_t still = f.moving ? f.from : rest;   // wartet noch auf ihren Einsatz
-      half(c, s, x0, still, true, 1, 0, 1);
-      half(c, s, x0, still, false, 1, 0, 1);
+      half(c, x0, still, true, 1, 0, 1);
+      half(c, x0, still, false, 1, 0, 1);
     }
     // Scharniere links und rechts im Mittelspalt
     for (int side = 0; side < 2; side++)
@@ -207,6 +202,7 @@ private:
   }
 
   int   count_ = 0;
+  bool  line_ = false;
   Scene last_;
   Flap flap_[6];
 };

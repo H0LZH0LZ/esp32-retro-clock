@@ -1,6 +1,7 @@
 // Gemeinsame Schnittstelle aller Anzeigestile. Ein neuer Stil braucht nur eine Klasse, die
 // draw() umsetzt, und einen Eintrag in makeStyle() (clock.cpp) sowie in STYLE_NAMES.
 #pragma once
+#include <string.h>
 #include "canvas.h"
 
 namespace rc {
@@ -14,19 +15,21 @@ struct Scene {                 // was gerade anzuzeigen ist, ohne jede Gestaltun
   bool    sepOn = true;        // blinkender Doppelpunkt
   int8_t  ampm = -1;           // -1 = 24 Stunden, 0 AM, 1 PM
   int8_t  weekday = -1;        // 0 = Montag, -1 unbekannt
-  uint8_t color = 0;
+  bool    showDay = false;     // Wochentag gewünscht (auch wenn er noch unbekannt ist)
+  bool    line = false;        // Platz für die Zeile mit Wochentag und Datum
+  bool    tube = false;        // Nixie: mit Glasröhren
   bool    english = false;
-  char    caption[40] = "";    // Wochentag oder ausgeschriebenes Datum, leer bei der Uhrzeit
+  char    caption[40] = "";    // Wochentag und Datum ausgeschrieben, z. B. "Freitag, 25. Dezember"
+  char    date[12] = "";       // Datum in Ziffern, leer = nicht anzeigen
 };
+
+// Gleiche Größe und Lage der Ziffern?
+inline bool sameGeometry(const Scene& a, const Scene& b) { return a.count == b.count && a.line == b.line && a.tube == b.tube; }
 
 // Gilt der gebaute Untergrund noch, oder hat sich etwas Unbewegtes geändert?
 inline bool sameBase(const Scene& a, const Scene& b) {
-  if (a.count != b.count || a.sep != b.sep || a.color != b.color || a.english != b.english || (a.ampm < 0) != (b.ampm < 0)) return false;
-  for (int i = 0; i < int(sizeof(a.caption)); i++) {
-    if (a.caption[i] != b.caption[i]) return false;
-    if (!a.caption[i]) break;
-  }
-  return true;
+  if (!sameGeometry(a, b) || a.sep != b.sep || a.showDay != b.showDay || a.english != b.english || (a.ampm < 0) != (b.ampm < 0)) return false;
+  return !strcmp(a.caption, b.caption);
 }
 
 struct Layout {                // Lage der Ziffern, paarweise mit Trennzeichen dazwischen

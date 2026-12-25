@@ -19,7 +19,7 @@ STYLES = ["klappen", "nixie", "vfd"]
 
 
 def frames(exe, *args):
-    """Stil, Ansicht, Farbe, Sprache, h24, Stunde, Minute, Sekunde, ab ms, Schritt ms, Bilder"""
+    """Stil, Sekunden, Zeile, Röhren, Sprache, h24, Stunde, Minute, Sekunde, ab ms, Schritt ms, Bilder"""
     data = subprocess.run([exe, *map(str, args)], capture_output=True, check=True).stdout
     size = HEAD + W * H * 3
     return [Image.frombytes("RGB", (W, H), data[i + HEAD:i + size]) for i in range(0, len(data), size)]
@@ -33,10 +33,10 @@ def main():
         subprocess.run([os.environ.get("CXX", "g++"), "-std=c++17", "-O2", "-o", exe, str(ROOT / "tests/preview.cpp"), *sources], check=True)
         film = []
         for i, name in enumerate(STYLES):
-            for view, suffix in enumerate(["", "-sekunden", "-datum"]):
-                img = frames(exe, i, view, 0, 0, 1, 20, 48, 37, 200, 10, 1)[0]
+            for suffix, seconds, line in (("", 0, 3), ("-sekunden", 1, 3), ("-pur", 0, 0)):
+                img = frames(exe, i, seconds, line, 0, 0, 1, 20, 48, 37, 200, 10, 1)[0]
                 img.resize((W * 2, H * 2), Image.NEAREST).save(OUT / f"{name}{suffix}.png", optimize=True)
-            film += frames(exe, i, 0, 0, 0, 1, 19, 59, 58, 1000, 40, 70)    # Wechsel auf 20:00
+            film += frames(exe, i, 0, 3, 0, 0, 1, 19, 59, 58, 1000, 40, 70)    # Wechsel auf 20:00
         # Eine Farbtabelle je Bild und keine zusätzliche Rasterung, das hält die Datei klein
         film = [f.quantize(128, dither=Image.Dither.NONE) for f in film]
         film[0].save(OUT / "retro-clock.gif", save_all=True, append_images=film[1:], duration=40, loop=0, optimize=False)

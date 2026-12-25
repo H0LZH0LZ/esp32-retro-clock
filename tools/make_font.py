@@ -16,6 +16,7 @@ SETS = [  # Name, Schriftdatei, Größe, Zeichen
     ("FONT_S", "BarlowSemiCondensed-Medium", 17, TEXT),
     ("FONT_M", "BarlowSemiCondensed-Medium", 25, TEXT),
     ("FLAP_L", "BarlowCondensed-SemiBold", 138, list("0123456789")),
+    ("FLAP_M", "BarlowCondensed-SemiBold", 114, list("0123456789")),
     ("FLAP_S", "BarlowCondensed-SemiBold", 92, list("0123456789")),
 ]
 

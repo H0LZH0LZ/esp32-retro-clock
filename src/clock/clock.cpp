@@ -14,7 +14,7 @@ const char* const MONTHS[2][12] = {
   {"Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"},
   {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"}};
 
-constexpr uint32_t TOAST_MS = 1400;
+constexpr uint32_t TOAST_MS = 1400, DATE_MS = 6000;
 constexpr int BRIGHT_STEPS[] = {5, 10, 25, 50, 75, 100};
 
 Style* makeStyle(int id) {
@@ -43,21 +43,23 @@ void Clock::setTime(const Time& t) {
 
 Scene Clock::scene() const {
   Scene s;
-  const int  view = set[P_VIEW];
   const bool en = set[P_LANG] == 1;
   int fmt = set[P_DATEFMT];
   if (fmt == DATE_AUTO) fmt = en ? DATE_DMY_SLASH : DATE_DMY_DOT;
+  const char dateSep = fmt == DATE_DMY_DOT ? '.' : fmt == DATE_ISO ? '-' : '/';
   s.english = en;
-  s.count = view == VIEW_TIME ? 4 : 6;
-  s.color = uint8_t(set[P_COL_FLAP + set[P_STYLE]]);
+  s.tube = set[P_TUBE] && set[P_STYLE] == STYLE_NIXIE;
+  s.count = set[P_SECONDS] || dateOn_ ? 6 : 4;
   s.weekday = time_.valid ? time_.weekday : -1;
+  s.showDay = set[P_WEEKDAY] || dateOn_;
+  s.line = s.showDay || set[P_DATE];
 
   int v[3];
-  if (view == VIEW_DATE) {
+  if (dateOn_) {                                         // Datum groß, darüber der Wochentag
     v[0] = time_.day; v[1] = time_.month; v[2] = time_.year % 100;
     if (fmt == DATE_MDY) { v[0] = time_.month; v[1] = time_.day; }
     if (fmt == DATE_ISO) { v[0] = time_.year % 100; v[2] = time_.day; }
-    s.sep = fmt == DATE_DMY_DOT ? '.' : fmt == DATE_ISO ? '-' : '/';
+    s.sep = dateSep;
     if (time_.valid) copy(s.caption, sizeof(s.caption), DAYS[en][time_.weekday]);
   } else {
     v[0] = time_.hour; v[1] = time_.minute; v[2] = time_.second;
@@ -66,18 +68,25 @@ Scene Clock::scene() const {
       v[0] = v[0] % 12 ? v[0] % 12 : 12;
     }
     s.sepOn = !set[P_BLINK] || time_.ms < 500;
-    if (view == VIEW_SECONDS && time_.valid) {
-      const char *day = DAYS[en][time_.weekday], *mon = MONTHS[en][time_.month - 1];
-      if (!en) snprintf(s.caption, sizeof(s.caption), "%s, %d. %s", day, time_.day, mon);
-      else if (fmt == DATE_MDY) snprintf(s.caption, sizeof(s.caption), "%s, %s %d", day, mon, time_.day);
-      else snprintf(s.caption, sizeof(s.caption), "%s, %d %s", day, time_.day, mon);
+    if (time_.valid) {
+      const char *mon = MONTHS[en][time_.month - 1];
+      char date[24] = "";
+      if (set[P_DATE]) {
+        if (!en) snprintf(date, sizeof(date), "%d. %s", time_.day, mon);
+        else if (fmt == DATE_MDY) snprintf(date, sizeof(date), "%s %d", mon, time_.day);
+        else snprintf(date, sizeof(date), "%d %s", time_.day, mon);
+        const int y = time_.year, m = time_.month, d = time_.day;
+        if (fmt == DATE_ISO) snprintf(s.date, sizeof(s.date), "%04u-%02u-%02u", y % 10000u, m % 100u, d % 100u);
+        else snprintf(s.date, sizeof(s.date), "%02u%c%02u%c%04u", (fmt == DATE_MDY ? m : d) % 100u, dateSep, (fmt == DATE_MDY ? d : m) % 100u, dateSep, y % 10000u);
+      }
+      snprintf(s.caption, sizeof(s.caption), "%s%s%s", set[P_WEEKDAY] ? DAYS[en][time_.weekday] : "", set[P_WEEKDAY] && set[P_DATE] ? ", " : "", date);
     }
   }
   for (int i = 0; i < s.count; i++) {
     const int n = v[i / 2];
     s.digit[i] = time_.valid ? int8_t(i % 2 ? n % 10 : n / 10) : DASH;
   }
-  if (view != VIEW_DATE && !set[P_ZERO] && s.digit[0] == 0) s.digit[0] = BLANK;
+  if (!dateOn_ && !set[P_ZERO] && s.digit[0] == 0) s.digit[0] = BLANK;
   return s;
 }
 
@@ -100,8 +109,9 @@ int Clock::press(Key key, bool longPress, uint32_t now) {
   }
   if (!longPress) {
     if (infoOn_) { hideInfo(); return -1; }
-    set.set(P_VIEW, (set[P_VIEW] + 1) % VIEW_COUNT);
-    return P_VIEW;
+    dateOn_ = !dateOn_;
+    dateUntil_ = now + DATE_MS;
+    return -1;
   }
   // Helligkeit: nächste Stufe, ganz oben wieder von vorn; nachts die der Nachtabsenkung
   const int p = night() ? P_NBRIGHT : P_BRIGHT;
@@ -168,6 +178,7 @@ bool Clock::render(uint16_t* frame, uint32_t now) {
     drawInfo(c);
     return true;
   }
+  if (dateOn_ && int32_t(now - dateUntil_) >= 0) dateOn_ = false;
   if (toastOn_ && int32_t(now - toastUntil_) >= 0) { toastOn_ = false; full_ = true; }
   if (shown_ != set[P_STYLE]) {
     delete style_;                                       // zuerst freigeben, die Masken brauchen Platz

@@ -41,7 +41,7 @@ float roundRectDistance(float px, float py, float x, float y, float w, float h, 
 void Canvas::blend(int x, int y, Rgb c, float a) {
   if (x < 0 || y < 0 || x >= W || y >= H || a <= 0) return;
   uint16_t& p = px[y * W + x];
-  if (a >= 1) { p = pack(c.r, c.g, c.b); return; }
+  if (a >= 1) { p = packDither(x, y, c.r, c.g, c.b); return; }
   const Rgb m = mix(unpack(p), c, a);
   p = pack(m.r, m.g, m.b);
 }

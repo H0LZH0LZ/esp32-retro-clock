@@ -6,13 +6,8 @@
 namespace rc {
 namespace {
 
-const Stop COLOR[4][5] = {
-  {{0, {0, 0, 0}}, {60, {0, 40, 36}}, {140, {6, 128, 112}}, {215, {40, 226, 196}}, {255, {172, 255, 236}}},     // blaugrün
-  {{0, {0, 0, 0}}, {60, {2, 44, 10}}, {140, {16, 140, 34}}, {215, {76, 238, 84}}, {255, {200, 255, 190}}},      // grün
-  {{0, {0, 0, 0}}, {60, {4, 20, 56}}, {140, {20, 76, 180}}, {215, {70, 150, 255}}, {255, {190, 222, 255}}},     // blau
-  {{0, {0, 0, 0}}, {60, {48, 24, 0}}, {140, {150, 80, 4}}, {215, {248, 158, 26}}, {255, {255, 224, 140}}},      // bernstein
-};
-const Rgb UNLIT[4] = {{14, 30, 29}, {14, 30, 16}, {13, 20, 34}, {32, 23, 10}};
+const Stop COLOR[5] = {{0, {0, 0, 0}}, {60, {0, 40, 36}}, {140, {6, 128, 112}}, {215, {40, 226, 196}}, {255, {172, 255, 236}}};   // blaugrün
+const Rgb  UNLIT = {14, 30, 29};
 
 //                        a b c d e f g
 const uint8_t SEGMENTS[11] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F, 0x40};
@@ -20,15 +15,15 @@ const char* const DAYS[2][7] = {{"MO", "DI", "MI", "DO", "FR", "SA", "SO"}, {"MO
 
 class VfdStyle : public LightStyle {
 protected:
-  Layout layout(int n) const override { return n == 4 ? Layout(4, 58, 10, 26) : Layout(6, 41, 5, 17); }
+  Layout layout(const Scene& s) const override { return s.count == 4 ? Layout(4, 58, 10, 26) : Layout(6, 41, 5, 17); }
   uint32_t fadeMs() const override { return 90; }
 
-  const Stop* stops(const Scene& s, int& n) const override { n = 5; return COLOR[s.color & 3]; }
+  const Stop* stops(int& n) const override { n = 5; return COLOR; }
 
-  void prepare(int count, const Scene& s) override {
-    big_ = count == 4;
+  void prepare(const Scene& s) override {
+    big_ = s.count == 4;
     w_ = big_ ? 45 : 31; h_ = big_ ? 92 : 64; t_ = big_ ? 9.5f : 7;
-    cy_ = big_ ? 98 : 96; sep_ = s.sep;
+    cy_ = H / 2.f;           // Wochentage darüber, Datum darunter sep_ = s.sep;
     glow_.set(92, 3.2f, 44, 11);
   }
 
@@ -74,7 +69,7 @@ protected:
   }
 
   void buildBase(Canvas& c, const Scene& s, const Layout& l) override {
-    const Rgb unlit = UNLIT[s.color & 3];
+    const Rgb unlit = UNLIT;
     for (int y = 0; y < H; y++)
       for (int x = 0; x < W; x++) {
         const float shine = clampf(1 - fabsf(x + y * 1.3f - 150) / 95, 0, 1) * 5;      // Glasscheibe
@@ -98,19 +93,20 @@ protected:
         for (int y = 0; y < H; y++) for (int x = l.sepX[i] - 14; x < l.sepX[i] + 14; x++)
           c.blend(x, y, unlit, clampf(.5f - separator(slant(x + .5f - l.sepX[i], y + .5f), y + .5f), 0, 1) * .9f);
     for (int y = 0; y < H; y++) if (wires(y + .5f) > 0) c.fill(0, y, W, 1, {92, 62, 50}, .42f * wires(y + .5f));
-    for (int i = 0; i < 7; i++) c.text(FONT_S, dayX(c, s, i), DAY_Y, DAYS[s.english][i], unlit);
+    if (s.showDay) for (int i = 0; i < 7; i++) c.text(FONT_S, dayX(c, s, i), DAY_Y, DAYS[s.english][i], unlit);
     if (s.ampm >= 0) for (int i = 0; i < 2; i++) c.text(FONT_S, 4, ampmY(i), i ? "PM" : "AM", unlit);
   }
 
   void labels(const Scene& s) override {
     Canvas c(nullptr);
-    if (s.weekday >= 0) addText(FONT_S, dayX(c, s, s.weekday), DAY_Y, DAYS[s.english][s.weekday], 255);
+    if (s.showDay && s.weekday >= 0) addText(FONT_S, dayX(c, s, s.weekday), DAY_Y, DAYS[s.english][s.weekday], 255);
+    if (s.date[0]) addText(FONT_S, (W - c.textWidth(FONT_S, s.date)) / 2, DATE_Y, s.date, 255);
     if (s.ampm >= 0) addText(FONT_S, 4, ampmY(s.ampm), s.ampm ? "PM" : "AM", 255);
   }
 
 private:
-  static constexpr int DAY_Y = 12;
-  int ampmY(int i) const { return big_ ? (i ? 72 : 52) : (i ? 142 : 40); }
+  static constexpr int DAY_Y = 6, DATE_Y = 143;
+  int ampmY(int i) const { return big_ ? (i ? 60 : 40) : (i ? 143 : 123); }
   static int dayX(const Canvas& c, const Scene& s, int i) {
     const int step = 41, x = (W - 7 * step) / 2 + i * step;
     return x + (step - c.textWidth(FONT_S, DAYS[s.english][i])) / 2;

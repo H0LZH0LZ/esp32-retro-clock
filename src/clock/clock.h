@@ -28,7 +28,8 @@ public:
   void setTime(const Time& t);
   const Time& time() const { return time_; }
 
-  // Rückgabe: geänderte Einstellung (Param) oder -1. Die WLAN-Info (BOOT lang) öffnet sich hier,
+  // BOOT kurz: nächster Stil, lang: WLAN-Info. KEY kurz: Datum für einige Sekunden groß,
+  // lang: Helligkeit. Rückgabe: geänderte Einstellung (Param) oder -1. Die WLAN-Info (BOOT lang) öffnet sich hier,
   // das Setup-WLAN dazu muss die Firmware öffnen.
   int press(Key key, bool longPress, uint32_t now);
 
@@ -42,6 +43,7 @@ public:
   int  backlight() const;                     // Beleuchtung in % für die aktuelle Uhrzeit
 
   Scene scene() const;                        // für die Tests offen
+  bool  dateShown() const { return dateOn_; } // KEY kurz: Datum groß
 
 private:
   void toast(const char* text, int bar, uint32_t now);
@@ -56,6 +58,8 @@ private:
   int      toastBar_ = -1;                    // Balken in %, -1 = keiner
   uint32_t toastUntil_ = 0;
   bool     toastOn_ = false, toastNew_ = false;
+  bool     dateOn_ = false;
+  uint32_t dateUntil_ = 0;
   bool     infoOn_ = false, infoNew_ = false;
   uint32_t infoUntil_ = 0;
   char     title_[40] = "";

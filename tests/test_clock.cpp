@@ -41,22 +41,32 @@ static void testContent() {
   c.set.set(P_ZERO, 1);    CHECK(digits(c) == "01:05");
   c.set.set(P_H24, 1);     CHECK(digits(c) == "13:05" && c.scene().ampm == -1);
 
-  c.set.set(P_VIEW, VIEW_SECONDS);
+  c.set.set(P_SECONDS, 1);
   c.setTime(at(23, 59, 58));
   CHECK(digits(c) == "23:59:58");
-  CHECK(!strcmp(c.scene().caption, "Samstag, 5. Dezember"));
+  CHECK(!strcmp(c.scene().caption, "Samstag, 5. Dezember") && !strcmp(c.scene().date, "05.12.2026"));
+  c.set.set(P_WEEKDAY, 0); CHECK(!strcmp(c.scene().caption, "5. Dezember") && c.scene().line && !c.scene().showDay);
+  c.set.set(P_DATE, 0);    CHECK(!c.scene().caption[0] && !c.scene().line && !c.scene().date[0]);
+  c.set.set(P_WEEKDAY, 1); CHECK(!strcmp(c.scene().caption, "Samstag") && c.scene().line && !c.scene().date[0]);
+  c.set.set(P_DATE, 1);
   c.set.set(P_LANG, 1);    CHECK(!strcmp(c.scene().caption, "Saturday, 5 December"));
-  c.set.set(P_DATEFMT, DATE_MDY); CHECK(!strcmp(c.scene().caption, "Saturday, December 5"));
+  c.set.set(P_DATEFMT, DATE_MDY); CHECK(!strcmp(c.scene().caption, "Saturday, December 5") && !strcmp(c.scene().date, "12/05/2026"));
+  c.set.set(P_DATEFMT, DATE_ISO); CHECK(!strcmp(c.scene().date, "2026-12-05"));
 
-  c.set.set(P_VIEW, VIEW_DATE);
-  CHECK(digits(c) == "12/05/26");
+  // KEY kurz: Datum groß, geht nach einigen Sekunden von selbst zurück
+  std::vector<uint16_t> f(W * H);
+  c.set.set(P_DATEFMT, DATE_MDY);
+  CHECK(c.press(Key::Key, false, 1000) == -1);
+  CHECK(digits(c) == "12/05/26" && !strcmp(c.scene().caption, "Saturday"));
   c.set.set(P_DATEFMT, DATE_AUTO);      CHECK(digits(c) == "05/12/26");
   c.set.set(P_LANG, 0);                 CHECK(digits(c) == "05.12.26");
   c.set.set(P_DATEFMT, DATE_ISO);       CHECK(digits(c) == "26-12-05");
   c.set.set(P_DATEFMT, DATE_DMY_SLASH); CHECK(digits(c) == "05/12/26");
   c.set.set(P_ZERO, 0);                 CHECK(digits(c) == "05/12/26");   // gilt nur für die Stunde
+  c.render(f.data(), 6900); CHECK(c.dateShown());
+  c.render(f.data(), 7000); CHECK(!c.dateShown() && digits(c) == "23:59:58");
 
-  c.set.set(P_VIEW, VIEW_TIME);
+  c.set.set(P_SECONDS, 0);
   c.setTime(at(8, 0, 0, 200)); CHECK(c.scene().sepOn);
   c.setTime(at(8, 0, 0, 700)); CHECK(!c.scene().sepOn);
   c.set.set(P_BLINK, 0);       CHECK(c.scene().sepOn);
@@ -95,8 +105,8 @@ static void testAuto() {
 static void testKeys() {
   Clock c;
   CHECK(c.press(Key::Boot, false, 0) == P_STYLE && c.set[P_STYLE] == 1);
-  CHECK(c.press(Key::Key, false, 0) == P_VIEW && c.set[P_VIEW] == 1);
-  c.press(Key::Key, false, 0); c.press(Key::Key, false, 0); CHECK(c.set[P_VIEW] == 0);
+  CHECK(c.press(Key::Key, false, 0) == -1 && c.dateShown());
+  c.press(Key::Key, false, 0); CHECK(!c.dateShown());
   CHECK(c.press(Key::Key, true, 0) == P_BRIGHT && c.set[P_BRIGHT] == 100);
   c.press(Key::Key, true, 0); CHECK(c.set[P_BRIGHT] == 5);
   CHECK(c.press(Key::Boot, true, 0) == -1 && c.infoOn());
@@ -106,7 +116,7 @@ static void testKeys() {
   s.set(P_BRIGHT, -5);   CHECK(s[P_BRIGHT] == 5);
 }
 
-// Alle Stile, Ansichten und Farben zeichnen; AddressSanitizer meldet Zugriffe neben das Bild
+// Alle Stile in allen Aufteilungen zeichnen; AddressSanitizer meldet Zugriffe neben das Bild
 static void testDraw() {
   std::vector<uint16_t> f(W * H), g(W * H);
   for (int style = 0; style < STYLE_COUNT; style++) {
@@ -114,15 +124,15 @@ static void testDraw() {
     c.set.set(P_STYLE, style);
     uint32_t now = 0xFFFFF000u;                              // millis() läuft dabei über
     c.render(f.data(), now);
-    for (int i = 0; i < VIEW_COUNT * COLORS * 2; i++) {
-      c.set.set(P_VIEW, i % VIEW_COUNT);
-      c.set.set(P_COL_FLAP + style, i / VIEW_COUNT % COLORS);
-      c.set.set(P_LANG, i & 1); c.set.set(P_H24, i >> 1 & 1); c.set.set(P_DATEFMT, i % 5);
+    for (int i = 0; i < 32; i++) {
+      c.set.set(P_SECONDS, i & 1); c.set.set(P_WEEKDAY, i >> 1 & 1); c.set.set(P_DATE, i >> 2 & 1); c.set.set(P_TUBE, i >> 3 & 1);
+      if (i % 5 == 4) c.press(Key::Key, false, now);
+      c.set.set(P_LANG, i >> 4 & 1); c.set.set(P_H24, i % 3 > 0); c.set.set(P_DATEFMT, i % 5);
       for (int k = 0; k < 12; k++) { now += 80; c.setTime(at(9 + k, 59 - k, k, k * 80)); c.render(f.data(), now); }
     }
     // Ruhe: die Klappen stehen still, dann ist auch nichts zu zeichnen
-    c.set.set(P_VIEW, VIEW_TIME); c.set.set(P_BLINK, 0); c.setTime(at(12, 34, 0));
-    for (int k = 0; k < 40; k++) { now += 50; c.render(f.data(), now); }
+    c.set.set(P_SECONDS, 0); c.set.set(P_BLINK, 0); c.setTime(at(12, 34, 0));
+    for (int k = 0; k < 200; k++) { now += 50; c.render(f.data(), now); }
     if (style != STYLE_NIXIE) CHECK(!c.render(f.data(), now + 20));
     // Nach einer Einblendung muss das Bild wieder genau wie vorher sein
     if (style != STYLE_NIXIE) {

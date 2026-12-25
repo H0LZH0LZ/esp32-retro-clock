@@ -24,17 +24,17 @@ void LightStyle::release() {
 
 bool LightStyle::build(const Scene& s, const Layout& l) {
   const int w = l.cellW + 2 * MARGIN;
-  if (count_ != s.count || !mask_[0]) {
+  if (!mask_[0] || !sameGeometry(s, last_)) {
     release();
     maskW_ = w;
     base_  = static_cast<uint16_t*>(malloc(size_t(W) * H * 2));
     light_ = static_cast<uint8_t*>(malloc(size_t(W) * H));
     if (!base_ || !light_) return false;
     for (uint8_t*& m : mask_) if (!(m = static_cast<uint8_t*>(malloc(size_t(w) * H)))) return false;
-    prepare(s.count, s);
+    prepare(s);
     for (int i = 0; i < SEP; i++) buildMask(i);
   }
-  prepare(s.count, s);                      // das Trennzeichen hängt von Ansicht und Datumsformat ab
+  prepare(s);                      // das Trennzeichen hängt von Ansicht und Datumsformat ab
   buildMask(SEP);
   Canvas b(base_);
   buildBase(b, s, l);
@@ -94,15 +94,14 @@ void LightStyle::addText(const Font& f, int x, int y, const char* text, int brig
 
 bool LightStyle::draw(Canvas& c, const Scene& s, uint32_t now, bool full) {
   if (failed_) return false;
-  const Layout l = layout(s.count);
+  const Layout l = layout(s);
   if (!base_ || !sameBase(s, last_)) {
-    const bool fresh = s.count != count_;
+    const bool fresh = !base_ || !sameGeometry(s, last_);
     if (!build(s, l)) { release(); failed_ = true; return false; }
-    count_ = s.count;
     if (fresh) for (Cell& k : cell_) k = Cell();
     full = true;
   }
-  bool dirty = full || s.sepOn != last_.sepOn || s.weekday != last_.weekday || s.ampm != last_.ampm;
+  bool dirty = full || s.sepOn != last_.sepOn || s.weekday != last_.weekday || strcmp(s.date, last_.date) || s.ampm != last_.ampm;
   for (int i = 0; i < s.count; i++) {
     Cell& k = cell_[i];
     if (k.to != s.digit[i]) {
@@ -134,7 +133,7 @@ bool LightStyle::draw(Canvas& c, const Scene& s, uint32_t now, bool full) {
 
   Rgb ramp[256];
   int n = 0;
-  const Stop* st = stops(s, n);
+  const Stop* st = stops(n);
   for (int i = 0, k = 0; i < 256; i++) {
     while (k + 2 < n && i > st[k + 1].at) k++;
     ramp[i] = mix(st[k].c, st[k + 1].c, clampf(float(i - st[k].at) / (st[k + 1].at - st[k].at), 0, 1));
