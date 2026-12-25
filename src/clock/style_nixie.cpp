@@ -1,4 +1,5 @@
-// Nixie: glühende Ziffern in Glasröhren. Alles ist gerechnet, es gibt keine Bilddateien.
+// Nixie: dunkelorange glühende Drähte hinter einem feinen Gitter, die übrigen Ziffern schwach
+// sichtbar dahinter. Alles ist gerechnet, es gibt keine Bilddateien.
 #include "fonts.h"
 #include "light.h"
 
@@ -6,6 +7,8 @@ namespace rc {
 namespace {
 
 const Stop COLOR[5] = {{0, {0, 0, 0}}, {70, {62, 11, 0}}, {150, {184, 48, 0}}, {215, {246, 90, 8}}, {255, {255, 158, 58}}};   // dunkles Orange
+
+const Rgb TEXT = {196, 116, 58};
 
 // Ziffern als Strichzüge im Einheitsfeld, wie die Drähte in einer echten Röhre
 void digitPath(int d, Path& p) {
@@ -25,13 +28,11 @@ void digitPath(int d, Path& p) {
 
 class NixieStyle : public LightStyle {
 protected:
-  Layout layout(const Scene& s) const override {
-    return s.count == 4 ? Layout(4, 70, 3, 22) : s.tube ? Layout(6, 47, 1, 14) : Layout(6, 44, 2, 16);
-  }
+  Layout layout(const Scene& s) const override { return s.count == 4 ? Layout(4, 70, 3, 22) : Layout(6, 44, 2, 16); }
   uint32_t fadeMs() const override { return 420; }
   uint32_t flickerMs() const override { return 60; }
 
-  // Neon brennt nie ganz ruhig: jede Röhre schwankt langsam um wenige Prozent
+  // Neon brennt nie ganz ruhig: jede Ziffer schwankt langsam um wenige Prozent
   int flicker(int cell, uint32_t now) const override {
     const float t = now * .001f, p = cell * 1.7f;
     return int(248 + 5 * sinf(t * 2.1f + p) + 4 * sinf(t * 7.3f + p * 2.3f));
@@ -41,15 +42,9 @@ protected:
 
   void prepare(const Scene& s) override {
     big_ = s.count == 4;
-    tube_ = s.tube;
-    dw_ = big_ ? 38 : 26; dh_ = big_ ? 76 : 54;
-    cy_ = s.line && big_ ? 90 : big_ ? 84 : 86; glassW_ = big_ ? 68 : 46;
-    top_ = s.line ? (big_ ? 22 : 30) : big_ ? 10 : 22; stroke_ = big_ ? 1.65f : 1.25f;
-    if (!tube_) {                           // ohne Röhren ist Platz für größere Ziffern
-      dw_ = big_ ? 52 : 32; dh_ = big_ ? (s.line ? 104 : 118) : 72;
-      cy_ = s.line ? (big_ ? 98 : 96) : H / 2.f;
-      stroke_ = big_ ? 2.1f : 1.5f;
-    }
+    dw_ = big_ ? 52 : 32; dh_ = big_ ? (s.line ? 104 : 118) : 72;
+    cy_ = s.line ? (big_ ? 98 : 96) : H / 2.f;
+    stroke_ = big_ ? 2.1f : 1.5f;
     sep_ = s.sep;
     glow_.set(110, big_ ? 3.4f : 2.6f, 62, big_ ? 13.f : 9.f);
     lamp_.set(90, 3, 30, 8);
@@ -85,49 +80,33 @@ protected:
   }
 
   float light(int m, float d, float x, float y) const override {
-    if (m == DASH) return 0;                // ohne Uhrzeit bleiben die Röhren dunkel
+    if (m == DASH) return 0;                // ohne Uhrzeit bleibt alles dunkel
     if (m == SEP) return lamp_.at(d);
-    float v = glow_.at(d) * (.8f + .2f * mesh(x, y));
-    if (!tube_) return v;
-    const float half = glassW_ / 2.f;
-    if (fabsf(x) > half) v *= .35f * expf(-(fabsf(x) - half) / 5);          // nur wenig Licht verlässt das Glas
-    // Spiegelung an der Glaswand und auf der Tischplatte
-    const float wall = half - 3.5f - fabsf(x);
-    if (y > top_ + 16 && y < FLOOR - 6) v += 34 * expf(-wall * wall / 2.2f) * expf(-fabsf(y - cy_) / (dh_ * .45f));
-    if (y > FLOOR) v += 46 * expf(-(x * x) / (half * half * .55f)) * expf(-(y - FLOOR) / 9);
-    return v;
+    return glow_.at(d) * (.8f + .2f * mesh(x, y));
   }
 
   void buildBase(Canvas& c, const Scene& s, const Layout& l) override {
     for (int y = 0; y < H; y++) {
-      const bool table = tube_ && y >= FLOOR;
-      const Rgb b = table ? mix({40, 25, 17}, {13, 8, 6}, float(y - FLOOR) / (H - FLOOR)) : mix({9, 8, 10}, {18, 13, 12}, float(y) / H);
+      const Rgb b = mix({9, 8, 10}, {18, 13, 12}, float(y) / H);
       for (int x = 0; x < W; x++) {
-        const float v = 1 - .5f * powf(fabsf(x - W / 2.f) / (W / 2.f), 2);
-        const float grain = table ? 2.5f * sinf(x * .06f + 3 * sinf(y * .9f)) : 0;
-        c.px[y * W + x] = packDither(x, y, clampi(int(b.r * v + grain), 0, 255), clampi(int(b.g * v + grain * .6f), 0, 255), int(b.b * v));
+        const float u = (x - W / 2.f) / (W / 2.f), v = 1 - .5f * u * u;
+        c.px[y * W + x] = packDither(x, y, int(b.r * v), int(b.g * v), int(b.b * v));
       }
     }
-    for (int i = 0; i < l.count; i++) if (tube_) tube(c, l.x[i] + l.cellW / 2.f); else wires(c, l.x[i] + l.cellW / 2);
-    for (int i = 0; i < l.count / 2 - 1; i++) {          // Träger der Glimmlampen
+    for (int i = 0; i < l.count; i++) wires(c, l.x[i] + l.cellW / 2);
+    for (int i = 0; i < l.count / 2 - 1; i++) {          // Fassungen der Glimmlampen
       const float x = l.sepX[i], o = lampGap(), r = big_ ? 5.5f : 4.2f;
-      if (tube_) c.line(x, cy_ - o, x, FLOOR + 2, 1.6f, {70, 58, 44});
-      c.disc(x, cy_ + o, r, {52, 40, 34}, .8f); c.disc(x, cy_ + o, r - 1.4f, {22, 15, 13});
-      if (s.sep == ':') { c.disc(x, cy_ - o, r, {52, 40, 34}, .8f); c.disc(x, cy_ - o, r - 1.4f, {22, 15, 13}); }
+      for (int k = s.sep == ':' ? -1 : 1; k < 2; k += 2) { c.disc(x, cy_ + k * o, r, {52, 40, 34}, .8f); c.disc(x, cy_ + k * o, r - 1.4f, {22, 15, 13}); }
     }
-    if (s.ampm >= 0) c.text(FONT_S, 6, big_ && tube_ ? 0 : 4, s.ampm ? "PM" : "AM", TEXT);
-    if (!s.line) return;
-    const Font& f = tube_ ? FONT_S : FONT_M;   // mit Röhren ist oben nur wenig Platz
-    c.text(f, (W - c.textWidth(f, s.caption)) / 2, tube_ && big_ ? -2 : 4, s.caption, TEXT);
+    if (s.ampm >= 0) c.text(FONT_S, 6, 4, s.ampm ? "PM" : "AM", TEXT);
+    c.text(FONT_M, (W - c.textWidth(FONT_M, s.caption)) / 2, 4, s.caption, TEXT);
   }
 
 private:
-  static constexpr int FLOOR = 150;
-  static constexpr Rgb TEXT = {196, 116, 58};
 
-  float lampGap() const { return tube_ ? (big_ ? 19 : 14) : dh_ * .2f; }
+  float lampGap() const { return dh_ * .2f; }
 
-  // Ohne Röhren: nur die dunklen Drähte der übrigen Ziffern und das Gitter davor
+  // Die dunklen Drähte der übrigen Ziffern und das Gitter davor
   void wires(Canvas& c, int cx) {
     for (int y = int(cy_ - dh_ / 2 - 6); y < cy_ + dh_ / 2 + 6; y++)
       for (int x = int(cx - dw_ / 2 - 5); x < cx + dw_ / 2 + 5; x++) {
@@ -137,43 +116,8 @@ private:
       }
   }
 
-  void tube(Canvas& c, float cx) {
-    const float half = glassW_ / 2.f, x0 = cx - half, h = FLOOR - 4 - top_, radius = half * .8f;
-    const int xa = int(x0) - 2, xb = int(x0 + glassW_) + 3;
-    c.disc(cx, top_ - .5f, 2.4f, {46, 44, 50});           // abgeschmolzene Spitze
-    for (int y = int(top_) - 1; y < FLOOR + 3; y++)
-      for (int x = xa; x < xb; x++) {
-        const float px = x + .5f, py = y + .5f;
-        const float d = roundRectDistance(px, py, x0, top_, glassW_, h + radius, radius);
-        if (d > .5f || y >= FLOOR - 3) continue;
-        const float in = clampf(.5f - d, 0, 1), u = (px - cx) / half;
-        // Rückwand, Glasrand und zwei Lichtstreifen
-        float r = 15, g = 13, b = 15;
-        const float rim = expf(d / 2.2f);
-        r += 62 * rim; g += 62 * rim; b += 74 * rim;
-        const float low = clampf((FLOOR - 8 - py) / 30, 0, 1), up = clampf((py - top_ - radius * .45f) / 14, 0, 1);
-        const float s1 = expf(-powf((u + .68f) / .075f, 2)) * low * up, s2 = expf(-powf((u - .8f) / .04f, 2)) * low * up;
-        r += 40 * s1 + 22 * s2; g += 42 * s1 + 23 * s2; b += 50 * s1 + 28 * s2;
-        // Nicht aktive Ziffern: schwach sichtbare Drähte, davor das Gitter
-        const float rx = px - cx;
-        if (fabsf(rx) < dw_ * .5f + 6 && fabsf(py - cy_) < dh_ * .5f + 8) {
-          float wire = 0;
-          const int mx = x - int(cx - maskW() / 2.f);
-          for (int k = 0; k < 10; k++) wire += clampf((mask(k)[y * maskW() + mx] - 176) / 28.f, 0, 1);
-          wire = clampf(wire * .45f, 0, 1);
-          const float net = 1 - mesh(rx, py);
-          r += 34 * wire + 13 * net; g += 23 * wire + 12 * net; b += 19 * wire + 12 * net;
-        }
-        c.blend(x, y, {uint8_t(clampf(r, 0, 255)), uint8_t(clampf(g, 0, 255)), uint8_t(clampf(b, 0, 255))}, in);
-      }
-    // Sockel mit Messingring
-    c.roundRect(x0 + 2, FLOOR - 12, glassW_ - 4, 13, 3, {58, 48, 44}, {20, 16, 15});
-    c.roundRect(x0, FLOOR - 4, glassW_, 6, 2, {196, 146, 78}, {92, 60, 28});
-    c.fill(int(x0) + 3, FLOOR - 3, int(glassW_) - 6, 1, {240, 204, 140}, .55f);
-  }
-
-  bool  big_ = true, tube_ = false;
-  float dw_ = 0, dh_ = 0, cy_ = 0, glassW_ = 0, top_ = 0, stroke_ = 1;
+  bool  big_ = true;
+  float dw_ = 0, dh_ = 0, cy_ = 0, stroke_ = 1;
   char  sep_ = ':';
   Path  path_[10];
   Glow  glow_, lamp_;

@@ -6,7 +6,8 @@
 namespace rc {
 namespace {
 
-const char* const STYLE_NAMES[STYLE_COUNT][2] = {{"Klappen", "Split-flap"}, {"Nixie", "Nixie"}, {"VFD", "VFD"}};
+const char* const STYLE_NAMES[STYLE_COUNT][2] = {{"Klappen", "Split-flap"}, {"Nixie", "Nixie"}, {"VFD", "VFD"},
+                                                 {"LED", "LED"}, {"LCD", "LCD"}, {"Punktmatrix", "Dot matrix"}};
 const char* const DAYS[2][7] = {
   {"Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"},
   {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}};
@@ -21,6 +22,9 @@ Style* makeStyle(int id) {
   switch (id) {
     case STYLE_NIXIE: return makeNixie();
     case STYLE_VFD:   return makeVfd();
+    case STYLE_LED:   return makeLed();
+    case STYLE_LCD:   return makeLcd();
+    case STYLE_MATRIX: return makeMatrix();
     default:          return makeFlap();
   }
 }
@@ -28,6 +32,8 @@ Style* makeStyle(int id) {
 void copy(char* to, size_t size, const char* from) { snprintf(to, size, "%s", from); }
 
 }  // namespace
+
+const char* const SHORT_DAYS[2][7] = {{"MO", "DI", "MI", "DO", "FR", "SA", "SO"}, {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"}};
 
 const char* styleName(int style, bool english) { return STYLE_NAMES[clampi(style, 0, STYLE_COUNT - 1)][english]; }
 
@@ -48,7 +54,6 @@ Scene Clock::scene() const {
   if (fmt == DATE_AUTO) fmt = en ? DATE_DMY_SLASH : DATE_DMY_DOT;
   const char dateSep = fmt == DATE_DMY_DOT ? '.' : fmt == DATE_ISO ? '-' : '/';
   s.english = en;
-  s.tube = set[P_TUBE] && set[P_STYLE] == STYLE_NIXIE;
   s.count = set[P_SECONDS] || dateOn_ ? 6 : 4;
   s.weekday = time_.valid ? time_.weekday : -1;
   s.showDay = set[P_WEEKDAY] || dateOn_;
@@ -78,6 +83,9 @@ Scene Clock::scene() const {
         const int y = time_.year, m = time_.month, d = time_.day;
         if (fmt == DATE_ISO) snprintf(s.date, sizeof(s.date), "%04u-%02u-%02u", y % 10000u, m % 100u, d % 100u);
         else snprintf(s.date, sizeof(s.date), "%02u%c%02u%c%04u", (fmt == DATE_MDY ? m : d) % 100u, dateSep, (fmt == DATE_MDY ? d : m) % 100u, dateSep, y % 10000u);
+        // Jahrhundert weglassen: "25.12.2026" -> "25.12.26", "2026-12-25" -> "26-12-25"
+        if (fmt == DATE_ISO) copy(s.shortDate, sizeof(s.shortDate), s.date + 2);
+        else snprintf(s.shortDate, sizeof(s.shortDate), "%.6s%.2s", s.date, s.date + 8);
       }
       snprintf(s.caption, sizeof(s.caption), "%s%s%s", set[P_WEEKDAY] ? DAYS[en][time_.weekday] : "", set[P_WEEKDAY] && set[P_DATE] ? ", " : "", date);
     }

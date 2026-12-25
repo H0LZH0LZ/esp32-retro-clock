@@ -1,4 +1,4 @@
-// Basis für leuchtende Stile (Nixie, VFD, später LED): Jede Ziffer ist eine Lichtmaske mit
+// Basis für leuchtende Stile (Nixie, VFD, LED, LCD): Jede Ziffer ist eine Lichtmaske mit
 // Leuchthof, einmal beim Einschalten des Stils aus Strecken berechnet. Pro Bild werden die
 // Masken nur noch addiert und über eine Farbtabelle auf den Untergrund gelegt.
 #pragma once
@@ -42,8 +42,10 @@ protected:
   virtual uint32_t flickerMs() const { return 0; }                             // 0 = brennt ruhig
   virtual void   labels(const Scene& s) { (void)s; }                           // weitere Lichter, mit addText
 
+  virtual bool   dark(Rgb& ink) const { (void)ink; return false; }             // LCD: Maske deckt mit dieser Farbe ab, statt zu leuchten
+
   // Leuchtender Text in das Licht des aktuellen Bildes
-  void addText(const Font& f, int x, int y, const char* text, int bright);
+  void addText(const Font& f, int x, int y, const char* text, int bright, bool halo = true);
 
   const uint8_t* mask(int i) const { return mask_[i]; }
   int  maskW() const { return maskW_; }

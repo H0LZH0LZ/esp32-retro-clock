@@ -75,7 +75,7 @@ void LightStyle::add(const uint8_t* m, int x, int gain) {
   }
 }
 
-void LightStyle::addText(const Font& f, int x, int y, const char* text, int bright) {
+void LightStyle::addText(const Font& f, int x, int y, const char* text, int bright, bool glow) {
   while (*text) {
     const Glyph* g = f.find(nextUtf8(text));
     if (!g) continue;
@@ -84,8 +84,8 @@ void LightStyle::addText(const Font& f, int x, int y, const char* text, int brig
         const int px = x + g->x + i, py = y + g->y + j;
         if (px < 0 || py < 0 || px >= W || py >= H) continue;
         int halo = 0;                       // grob verwischt: genügt für kleine Schrift
-        for (int b = -3; b <= 3; b += 2) for (int a = -3; a <= 3; a += 2) halo += f.alpha(*g, i + a, j + b);
-        const int v = light_[py * W + px] + (f.alpha(*g, i, j) * 14 + halo * 5 / 8) * bright / 255;
+        if (glow) for (int b = -3; b <= 3; b += 2) for (int a = -3; a <= 3; a += 2) halo += f.alpha(*g, i + a, j + b);
+        const int v = light_[py * W + px] + (f.alpha(*g, i, j) * (glow ? 14 : 17) + halo * 5 / 8) * bright / 255;
         light_[py * W + px] = uint8_t(v > 255 ? 255 : v);
       }
     x += g->advance;
@@ -138,6 +138,8 @@ bool LightStyle::draw(Canvas& c, const Scene& s, uint32_t now, bool full) {
     while (k + 2 < n && i > st[k + 1].at) k++;
     ramp[i] = mix(st[k].c, st[k + 1].c, clampf(float(i - st[k].at) / (st[k + 1].at - st[k].at), 0, 1));
   }
+  Rgb ink = {0, 0, 0};
+  const bool absorb = dark(ink);
   const uint8_t* q = light_;
   const uint16_t* b = base_;
   uint16_t* d = c.px;
@@ -145,6 +147,11 @@ bool LightStyle::draw(Canvas& c, const Scene& s, uint32_t now, bool full) {
     for (int x = 0; x < W; x++, q++, b++, d++) {
       if (!*q) { *d = *b; continue; }
       const Rgb u = unpack(*b), &r = ramp[*q];
+      if (absorb) {
+        const int k = *q;
+        *d = packDither(x, y, u.r + (ink.r - u.r) * k / 255, u.g + (ink.g - u.g) * k / 255, u.b + (ink.b - u.b) * k / 255);
+        continue;
+      }
       *d = packDither(x, y, u.r + r.r, u.g + r.g, u.b + r.b);
     }
   return true;

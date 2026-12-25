@@ -17,20 +17,23 @@ struct Scene {                 // was gerade anzuzeigen ist, ohne jede Gestaltun
   int8_t  weekday = -1;        // 0 = Montag, -1 unbekannt
   bool    showDay = false;     // Wochentag gewünscht (auch wenn er noch unbekannt ist)
   bool    line = false;        // Platz für die Zeile mit Wochentag und Datum
-  bool    tube = false;        // Nixie: mit Glasröhren
   bool    english = false;
   char    caption[40] = "";    // Wochentag und Datum ausgeschrieben, z. B. "Freitag, 25. Dezember"
   char    date[12] = "";       // Datum in Ziffern, leer = nicht anzeigen
+  char    shortDate[10] = "";  // ... mit zweistelligem Jahr
 };
 
 // Gleiche Größe und Lage der Ziffern?
-inline bool sameGeometry(const Scene& a, const Scene& b) { return a.count == b.count && a.line == b.line && a.tube == b.tube; }
+inline bool sameGeometry(const Scene& a, const Scene& b) { return a.count == b.count && a.line == b.line; }
 
 // Gilt der gebaute Untergrund noch, oder hat sich etwas Unbewegtes geändert?
 inline bool sameBase(const Scene& a, const Scene& b) {
   if (!sameGeometry(a, b) || a.sep != b.sep || a.showDay != b.showDay || a.english != b.english || (a.ampm < 0) != (b.ampm < 0)) return false;
   return !strcmp(a.caption, b.caption);
 }
+
+// Wochentage kurz, 0 = Montag, [0] deutsch, [1] englisch
+extern const char* const SHORT_DAYS[2][7];
 
 struct Layout {                // Lage der Ziffern, paarweise mit Trennzeichen dazwischen
   int count, cellW;
@@ -59,5 +62,8 @@ public:
 Style* makeFlap();
 Style* makeNixie();
 Style* makeVfd();
+Style* makeLed();
+Style* makeLcd();
+Style* makeMatrix();
 
 }  // namespace rc

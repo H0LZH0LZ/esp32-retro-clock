@@ -122,6 +122,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 .demo{max-width:520px;margin:12px auto 0;padding:10px 12px;border-left:3px solid var(--acc);border-radius:var(--rad);background:var(--card);font-size:14px}
 .demo button{margin-top:10px}
 input[type=time],.card select{width:100%;min-height:44px;padding:8px 12px;font-size:17px;font-weight:400;border:1px solid var(--line);border-bottom-color:var(--mute);border-radius:var(--rad);background:var(--card2);color:var(--fg)}
+.seg.six{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}.seg.six label{background:var(--card2);border:0!important}.seg.six input:checked+label{background:var(--acc)}
 #log{max-height:300px;overflow:auto;margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);font:12.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 </style></head><body>
@@ -144,8 +145,7 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <h2 id="s_style" data-i="s_style">Stil</h2>
 <section class="card">
 <span class="lbl" data-i="style">Anzeige wie</span>
-<div class="seg" id="style"><input type="radio" name="style" id="style0" value="0"><label for="style0" data-i="st0">Klappen</label><input type="radio" name="style" id="style1" value="1"><label for="style1" data-i="st1">Nixie</label><input type="radio" name="style" id="style2" value="2"><label for="style2" data-i="st2">VFD</label></div>
-<div id="tubebox"><div class="chk"><input type="checkbox" id="tube"><label for="tube" data-i="tube">Glasröhren um die Ziffern</label></div></div>
+<div class="seg six" id="style"><input type="radio" name="style" id="style0" value="0"><label for="style0" data-i="st0">Klappen</label><input type="radio" name="style" id="style1" value="1"><label for="style1" data-i="st1">Nixie</label><input type="radio" name="style" id="style2" value="2"><label for="style2" data-i="st2">VFD</label><input type="radio" name="style" id="style3" value="3"><label for="style3" data-i="st3">LED</label><input type="radio" name="style" id="style4" value="4"><label for="style4" data-i="st4">LCD</label><input type="radio" name="style" id="style5" value="5"><label for="style5" data-i="st5">Punktmatrix</label></div>
 <span class="lbl" data-i="auto">Stil von selbst wechseln</span>
 <div class="seg" id="auto"><input type="radio" name="auto" id="auto0" value="0"><label for="auto0" data-i="au0">Aus</label><input type="radio" name="auto" id="auto1" value="1"><label for="auto1" data-i="au1">Stündlich</label><input type="radio" name="auto" id="auto2" value="2"><label for="auto2" data-i="au2">Täglich</label></div>
 </section>
@@ -159,7 +159,7 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <div class="seg" id="h24"><input type="radio" name="h24" id="h241" value="1"><label for="h241" data-i="h1">24 Stunden</label><input type="radio" name="h24" id="h240" value="0"><label for="h240" data-i="h0">12 Stunden</label></div>
 <div class="chk"><input type="checkbox" id="zero"><label for="zero" data-i="zero">Führende Null (08:15 statt 8:15)</label></div>
 <div class="chk"><input type="checkbox" id="blink"><label for="blink" data-i="blink">Doppelpunkt blinkt</label></div>
-<small data-i="h_blink">Nur bei Nixie und VFD. An einer Klapptafel ist er aufgemalt.</small>
+<small data-i="h_blink">Nicht bei den Klappen, dort ist er aufgemalt.</small>
 <label for="datefmt" data-i="datefmt">Datumsformat</label>
 <select id="datefmt"><option value="0"></option><option value="1">25.12.26</option><option value="2">25/12/26</option><option value="3">12/25/26</option><option value="4">26-12-25</option></select>
 <span class="lbl" data-i="lang">Sprache auf dem Display</span>
@@ -242,8 +242,8 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 const EN={title:'Retro Clock',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',
 s_style:'Style',s_show:'Display',s_light:'Brightness',s_time:'Time',s_wifi:'Wi-Fi',s_status:'Status',s_logt:'Log',s_reset:'Reset',
 kboot:'short: style · long: Wi-Fi',kkey:'short: date · long: brightness',cap:'Live picture of the display. The buttons work like those on the board.',
-style:'Look like',st0:'Split-flap',tube:'Glass tubes around the digits',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
-seconds:'Seconds',weekday:'Weekday',date:'Date',h24:'Hours',h1:'24 hours',h0:'12 hours',zero:'Leading zero (08:15 instead of 8:15)',blink:'Blinking colon',h_blink:'Nixie and VFD only. On a split-flap board it is painted on.',
+style:'Look like',st0:'Split-flap',st5:'Dot matrix',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
+seconds:'Seconds',weekday:'Weekday',date:'Date',h24:'Hours',h1:'24 hours',h0:'12 hours',zero:'Leading zero (08:15 instead of 8:15)',blink:'Blinking colon',h_blink:'Not on the split-flap board, there it is painted on.',
 datefmt:'Date format',lang:'Language on the display',rot:'Turn the display by 180°',
 bright:'Brightness',night:'Dim at night',nfrom:'From',nto:'To',nbright:'Brightness at night',
 tz:'Time zone',h_tz:'Daylight saving time changes by itself.',ntp:'Time server (NTP)',phone:'Take the time from this device',h_phone:'For use without internet. Without power the board forgets the time.',
@@ -323,14 +323,14 @@ if(!window.DEMO)live();
  b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();down()}});
  b.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();up()}})});
 // ---- Einstellungen ----
-const RANGES=['bright','nbright'],CHECKS=['seconds','weekday','date','tube','zero','blink','night','rot'],SEGS=['style','auto','h24','lang'],TIMES=['nfrom','nto'];
+const RANGES=['bright','nbright'],CHECKS=['seconds','weekday','date','zero','blink','night','rot'],SEGS=['style','auto','h24','lang'],TIMES=['nfrom','nto'];
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function label(k){$('v_'+k).textContent=$(k).value+' %'}
 function show(c){cfg=c;const act=document.activeElement;
  RANGES.forEach(k=>{const e=$(k),[v,min,max]=c.p[k];e.min=min;e.max=max;if(act!==e||!busy)e.value=v;label(k)});
  CHECKS.forEach(k=>$(k).checked=!!c.p[k][0]);SEGS.forEach(k=>$(k+c.p[k][0]).checked=true);
  TIMES.forEach(k=>{if(act!==$(k))$(k).value=hm(c.p[k][0])});
- $('nightbox').hidden=!c.p.night[0];$('tubebox').hidden=c.p.style[0]!==1;$('datefmt').value=c.p.datefmt[0];
+ $('nightbox').hidden=!c.p.night[0];$('datefmt').value=c.p.datefmt[0];
  if($('tz').options.length!==c.zones.length)$('tz').replaceChildren(...c.zones.map((z,i)=>new Option(z.replace(/_/g,' '),i)));
  $('tz').value=c.p.tz[0];['ntp','host'].forEach(k=>{if(act!==$(k))$(k).value=c[k]});
  $('h_wifi').textContent=T('Im Heimnetz erreichst du diese Seite unter http://'+c.host+'.local. Das WLAN braucht die Uhr nur, um sich zu stellen.','In your home network this page is at http://'+c.host+'.local. The clock only needs Wi-Fi to set itself.')}

@@ -44,14 +44,14 @@ static void testContent() {
   c.set.set(P_SECONDS, 1);
   c.setTime(at(23, 59, 58));
   CHECK(digits(c) == "23:59:58");
-  CHECK(!strcmp(c.scene().caption, "Samstag, 5. Dezember") && !strcmp(c.scene().date, "05.12.2026"));
+  CHECK(!strcmp(c.scene().caption, "Samstag, 5. Dezember") && !strcmp(c.scene().date, "05.12.2026") && !strcmp(c.scene().shortDate, "05.12.26"));
   c.set.set(P_WEEKDAY, 0); CHECK(!strcmp(c.scene().caption, "5. Dezember") && c.scene().line && !c.scene().showDay);
   c.set.set(P_DATE, 0);    CHECK(!c.scene().caption[0] && !c.scene().line && !c.scene().date[0]);
   c.set.set(P_WEEKDAY, 1); CHECK(!strcmp(c.scene().caption, "Samstag") && c.scene().line && !c.scene().date[0]);
   c.set.set(P_DATE, 1);
   c.set.set(P_LANG, 1);    CHECK(!strcmp(c.scene().caption, "Saturday, 5 December"));
   c.set.set(P_DATEFMT, DATE_MDY); CHECK(!strcmp(c.scene().caption, "Saturday, December 5") && !strcmp(c.scene().date, "12/05/2026"));
-  c.set.set(P_DATEFMT, DATE_ISO); CHECK(!strcmp(c.scene().date, "2026-12-05"));
+  c.set.set(P_DATEFMT, DATE_ISO); CHECK(!strcmp(c.scene().date, "2026-12-05") && !strcmp(c.scene().shortDate, "26-12-05"));
 
   // KEY kurz: Datum groß, geht nach einigen Sekunden von selbst zurück
   std::vector<uint16_t> f(W * H);
@@ -99,6 +99,8 @@ static void testAuto() {
   c.set.set(P_AUTO, AUTO_DAILY);
   c.setTime(at(17, 59, 59)); c.setTime(at(18, 0, 0)); CHECK(c.set[P_STYLE] == 1);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == 2);
+  c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == 3);
+  c.set.set(P_STYLE, STYLE_COUNT - 1);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == 0);
 }
 
@@ -125,7 +127,7 @@ static void testDraw() {
     uint32_t now = 0xFFFFF000u;                              // millis() läuft dabei über
     c.render(f.data(), now);
     for (int i = 0; i < 32; i++) {
-      c.set.set(P_SECONDS, i & 1); c.set.set(P_WEEKDAY, i >> 1 & 1); c.set.set(P_DATE, i >> 2 & 1); c.set.set(P_TUBE, i >> 3 & 1);
+      c.set.set(P_SECONDS, i & 1); c.set.set(P_WEEKDAY, i >> 1 & 1); c.set.set(P_DATE, i >> 2 & 1);
       if (i % 5 == 4) c.press(Key::Key, false, now);
       c.set.set(P_LANG, i >> 4 & 1); c.set.set(P_H24, i % 3 > 0); c.set.set(P_DATEFMT, i % 5);
       for (int k = 0; k < 12; k++) { now += 80; c.setTime(at(9 + k, 59 - k, k, k * 80)); c.render(f.data(), now); }
