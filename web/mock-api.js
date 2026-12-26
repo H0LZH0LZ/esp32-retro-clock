@@ -11,7 +11,7 @@ window.DEMO = true;
     log.push(z(d.getDate()) + '.' + z(d.getMonth() + 1) + '. ' + d.toTimeString().slice(0, 8) + '  ' + t);
     log = log.slice(-40);
   }
-  note('Retro-Uhr Demo'); note('Verbinde mit "FRITZ!Box Demo"'); note('Verbunden: http://retro-clock.local, http://192.168.178.42'); note('Uhrzeit aus dem Internet erhalten');
+  note('Retro-Uhr Demo'); note('Verbinde mit "FRITZ!Box Demo"'); note('Verbunden: http://retro-clock-1.local, http://192.168.178.42'); note('Uhrzeit aus dem Internet erhalten');
   view.ready.catch(function () {
     document.querySelector('.cap').textContent = 'WebAssembly?';
   });
@@ -31,7 +31,7 @@ window.DEMO = true;
     if (path === '/api/config') {
       for (k in p) { if (d.has(k)) { view.set(k, +d.get(k)); } }
       if (d.has('tz')) { view.zone(view.zones()[+d.get('tz')]); }
-      if (d.has('host')) { if (!/^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$/i.test(d.get('host'))) { return config('host'); } host = d.get('host'); note('Name im Netz: ' + host + '.local'); }
+      if (d.has('host')) { if (!/^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$/i.test(d.get('host'))) { return config('host'); } host = d.get('host').toLowerCase(); note('Name im Netz: ' + host + '.local'); }
       if (d.has('ntp')) { if (!/^[a-z0-9.:-]+$/i.test(d.get('ntp'))) { return config('ntp'); } ntp = d.get('ntp'); }
       return config();
     }
@@ -41,7 +41,7 @@ window.DEMO = true;
     if (path === '/api/reset' || path === '/api/restart') { t0 = Date.now(); note('Retro-Uhr Demo'); return { r: 'ok' }; }
     if (path === '/api/status') {
       var on = nets.length > 0;
-      return { online: +on, ssid: nets[0] || '', ip: on ? '192.168.178.42' : '', rssi: on ? -52 : 0, ap: +!on, appass: appass, fps: view.fps || 0,
+      return { base: host, host: host + '-1', boards: [], online: +on, ssid: nets[0] || '', ip: on ? '192.168.178.42' : '', rssi: on ? -52 : 0, ap: +!on, appass: appass, fps: view.fps || 0,
                heap: 96, psram: 7900, up: Math.round((Date.now() - t0) / 1000), night: 0, src: src, sync: src === 2 ? Math.round((Date.now() - syncAt) / 1000) : -1,
                v: 'Demo', time: stamp(), nets: nets };
     }

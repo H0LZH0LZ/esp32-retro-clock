@@ -57,7 +57,7 @@ Handy mit dem WLAN `Retro-Clock` verbinden, `http://192.168.4.1` öffnen, eigene
 
 ### Einstellungen im Browser
 
-Im Heimnetz unter `http://retro-clock.local`, im Setup-WLAN unter `http://192.168.4.1`. Ohne Board kannst du alles in der [Demo](https://h0lzh0lz.github.io/esp32-retro-clock/demo/?lang=de) ausprobieren.
+Im Heimnetz unter `http://retro-clock.local`, im Setup-WLAN unter `http://192.168.4.1`. Ohne Board kannst du alles in der [Demo](https://h0lzh0lz.github.io/esp32-retro-clock/demo/?lang=de) ausprobieren. Mehrere Boards im selben Netz nummerieren sich selbst: Das erste heißt `retro-clock-1.local`, das zweite `retro-clock-2.local`. Auf `retro-clock.local` hört das erste.
 
 | Einstellung | Bedeutung | Standard |
 |---|---|---|

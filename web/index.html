@@ -221,7 +221,7 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <form id="f_host" autocomplete="off">
 <label for="host" data-i="host">Name im Netz</label>
 <div class="inl"><input type="text" id="host" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="submit" class="sec" data-i="save">Speichern</button></div>
-<small data-i="h_host">Buchstaben, Ziffern und Bindestrich. Dahinter gehört immer .local.</small>
+<small data-i="h_host">Buchstaben, Ziffern und Bindestrich. Mehrere Boards im selben Netz nummerieren sich selbst: Das erste heißt …-1.local, das nächste -2. Auf den Namen ohne Nummer hört das erste.</small>
 </form>
 </section>
 
@@ -255,7 +255,7 @@ bright:'Brightness',night:'Dim at night',nfrom:'From',nto:'To',nbright:'Brightne
 tz:'Time zone',h_tz:'Daylight saving time changes by itself.',ntp:'Time server (NTP)',phone:'Take the time from this device',h_phone:'For use without internet. Without power the board forgets the time.',
 nets:'Saved networks',ssid:'Network name (SSID)',npw:'Password',h_npw:'Leave empty for open networks. Up to 8 networks, the board picks the strongest.',netsave:'Save network and connect',
 appw:'Password of the setup Wi-Fi',save:'Save',h_appw:'8–63 characters, save empty = open. Applies the next time it opens. Forgotten? Long-press BOOT, the display shows it.',
-host:'Name in the network',h_host:'Letters, digits and hyphens. It is always followed by .local.',loading:'Loading …',
+host:'Name in the network',h_host:'Letters, digits and hyphens. Several boards on the same network number themselves: the first is called …-1.local, the next -2. The first one also answers to the name without a number.',loading:'Loading …',
 defs:'Settings to defaults',h_defs:'Wi-Fi, network name and time server stay.',rst:'Restart',fac:'Delete everything, including Wi-Fi',
 demo:'<b>Demo:</b> this is the page your board serves. The clock runs with the code of the firmware, everything else is simulated.'};
 const $=id=>document.getElementById(id),doc=document.documentElement;
@@ -402,7 +402,7 @@ function status(s){st=s;nets(s);const R=[],row=(k,v,c)=>R.push('<div class="srow
  row(T('Uhrzeit','Time'),s.time?esc(s.time):T('noch unbekannt','not known yet'),s.time?'':'warn');
  row(T('Quelle der Uhrzeit','Source of the time'),s.src===2?T('Internet','Internet')+(s.sync>=0?T(', vor ',', ')+dur(s.sync)+T('',' ago'):''):s.src===1?T('Browser','Browser'):T('keine','none'));
  row(T('Heimnetz','Home network'),s.online?esc(s.ssid)+' ('+String(s.rssi).replace('-','−')+' dBm, '+bars(s.rssi)+')':T('nicht verbunden','not connected'),s.online?'ok':s.nets.length?'warn':'');
- if(s.online)row(T('Adresse','Address'),esc(host)+'.local<br>'+esc(s.ip));
+ if(s.online)row(T('Adresse','Address'),esc(s.host)+'.local<br>'+esc(s.ip));if(s.boards.length)row(T('Weitere Boards','Other boards'),s.boards.map(b=>'<a href="http://'+esc(b[1])+'/">'+esc(b[0])+'</a>').join('<br>'));
  row(T('Setup-WLAN „Retro-Clock“','Setup Wi-Fi “Retro-Clock”'),s.ap?T('an','on')+', 192.168.4.1':T('aus','off'));
  row(T('Nachtabsenkung','Night dimming'),s.night?T('aktiv','active'):T('nicht aktiv','not active'));
  row(T('Gezeichnete Bilder','Pictures drawn'),Math.round(s.fps)+T(' pro Sekunde',' per second'));row(T('Freier Speicher','Free memory'),s.heap+' KB + '+s.psram+' KB PSRAM');row(T('Laufzeit','Uptime'),dur(s.up));row('Firmware',esc(s.v));
