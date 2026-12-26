@@ -1,4 +1,4 @@
-# ESP32 Retro Clock
+# Retro Clock
 
 🇩🇪 [Deutsch](README.md) · 🇬🇧 **English**
 
@@ -8,13 +8,7 @@ Clock for the **LILYGO T-Display-S3** that switches between six vintage display 
 
 **[Project page with browser installation](https://h0lzh0lz.github.io/esp32-retro-clock/?lang=en)** · **[Demo](https://h0lzh0lz.github.io/esp32-retro-clock/demo/?lang=en)**
 
-> **Status:** firmware built, drawing code and web pages checked on a PC. Not tested on a real board yet.
-
-| Split-flap | Nixie | VFD |
-|---|---|---|
-| ![Klappen](docs/img/klappen.png) | ![Nixie](docs/img/nixie.png) | ![VFD](docs/img/vfd.png) |
-| **LED** | **LCD** | **Dot matrix** |
-| ![LED](docs/img/led.png) | ![LCD](docs/img/lcd.png) | ![Punktmatrix](docs/img/punktmatrix.png) |
+> **Status:** firmware built, drawing code and web pages checked on a PC, but not yet tested on the board.
 
 ## Features
 
@@ -24,14 +18,23 @@ Clock for the **LILYGO T-Display-S3** that switches between six vintage display 
 - brightness and night dimming
 - settings page with live picture, status and log, in German and English
 
+| Split-flap | Nixie | VFD |
+|---|---|---|
+| ![Klappen](docs/img/klappen.png) | ![Nixie](docs/img/nixie.png) | ![VFD](docs/img/vfd.png) |
+| **LED** | **LCD** | **Dot matrix** |
+| ![LED](docs/img/led.png) | ![LCD](docs/img/lcd.png) | ![Punktmatrix](docs/img/punktmatrix.png) |
+
+## Installation
+
+1. Open the [project page](https://h0lzh0lz.github.io/esp32-retro-clock/?lang=en#installation) in Chrome or Edge on a PC, connect the board, “Install firmware”.
+2. **Setting up Wi-Fi:** connect your phone to the Wi-Fi `Retro-Clock`, open `http://192.168.4.1` and choose your network. The page is then at `http://retro-clock.local`.
+
 ## Operation
 
 | Button | short | long (0.7 s) |
 |---|---|---|
 | BOOT | next style | show Wi-Fi info, open setup Wi-Fi |
 | KEY | date large for a few seconds | brightness |
-
-**Setting up Wi-Fi:** connect your phone to the Wi-Fi `Retro-Clock`, open `http://192.168.4.1` and choose your network. The page is then at `http://retro-clock.local`.
 
 ## Building it yourself
 

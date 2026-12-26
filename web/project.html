@@ -116,6 +116,7 @@ main>h1 .ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Gruppen */
 .grp>h2{display:flex;align-items:center;gap:10px;min-height:52px;margin:0;padding:0 2px;font-size:18px;font-weight:700;
  scroll-margin-top:calc(var(--hh) + var(--sat))}
+h1 .ver{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);font-size:12px;font-weight:600;letter-spacing:.02em;vertical-align:2px}
 .grp>h2 .num{color:var(--mute);font-weight:600;min-width:18px}
 .grp>section{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);margin:0 0 20px;padding:6px 16px}
 h2.coll{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:var(--rad)}
@@ -134,9 +135,10 @@ h2.coll::after{content:"";margin-left:auto;margin-right:12px;width:8px;height:8p
 .intro{padding:0!important}
 .hero{padding:24px;border-top:4px solid var(--acc)}
 .hero p{margin:0 0 10px}
+.hero .lead{margin-top:18px}
 .hero .ht{font-size:26px;font-weight:700;line-height:1.2;text-wrap:balance}
 /* Bühne: eine Anzeige groß, die übrigen liegen seitlich daneben; Wischen, Pfeile und Punkte wie bei der Oszilloskop-Uhr */
-.shows{display:grid;max-width:620px;margin:20px auto 0;overflow:hidden;border-radius:12px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.shows{display:grid;max-width:620px;margin:0 auto;overflow:hidden;border-radius:12px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .shows.drag{cursor:grabbing}
 .shows figure{grid-area:1/1;margin:0;text-align:center;transition:transform .32s cubic-bezier(.25,.7,.3,1)}
 .shows.drag figure,.shows figure.jump{transition:none}
@@ -279,7 +281,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 </nav>
 
 <main>
- <h1><span class="ttl"><span data-l="de">Retro-Uhr</span><span data-l="en">Retro Clock</span></span></h1>
+ <h1><span class="ttl"><span data-l="de">Retro-Uhr</span><span data-l="en">Retro Clock</span><span class="ver">v__VERSION__</span></span></h1>
 
  <div class="grp" id="g-projekt">
   <h2 id="projekt"><span data-l="de">Projekt</span><span data-l="en">Project</span>
@@ -287,9 +289,6 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   </h2>
   <section class="intro">
    <div class="hero">
-    <p class="ht"><span data-l="de">Eine Uhr, sechs alte Anzeigetechniken</span><span data-l="en">One clock, six vintage display technologies</span></p>
-    <p data-l="de">Klappen wie am Bahnhof, glühende Nixie-Ziffern oder das Blaugrün des alten Videorekorders: Auf dem LILYGO T-Display-S3 schaltest du den Stil per Taste um. Wische durch die sechs Anzeigen: Sie laufen mit demselben Zeichencode wie das Board und zeigen deine Uhrzeit.</p>
-    <p data-l="en">Split-flaps like at the station, glowing Nixie digits or the blue-green of the old VCR: on the LILYGO T-Display-S3 a button switches the style. Swipe through the six displays: they run the same drawing code as the board and show your time.</p>
     <div class="shows" id="shows" tabindex="0" role="group">
      <figure><canvas data-style="0" width="320" height="170" role="img" aria-label="Klappen / Split-flap"></canvas>
       <figcaption data-l="de"><b>Klappen</b>Nur geänderte Ziffern klappen um, mit kurzem Nachfedern</figcaption><figcaption data-l="en"><b>Split-flap</b>Only changed digits flip, with a short bounce</figcaption></figure>
@@ -306,6 +305,11 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
     </div>
     <div class="dots" id="dots"><button type="button" id="prev">‹</button><button type="button" id="next">›</button></div>
     <p class="msg warn" id="noClock" hidden></p>
+    <div class="lead">
+    <p class="ht"><span data-l="de">Eine Uhr, sechs alte Anzeigetechniken</span><span data-l="en">One clock, six vintage display technologies</span></p>
+    <p data-l="de">Klappen wie am Bahnhof, glühende Nixie-Ziffern oder das Blaugrün des alten Videorekorders: Auf dem LILYGO T-Display-S3 schaltest du den Stil per Taste um. Wische durch die sechs Anzeigen: Sie laufen mit demselben Zeichencode wie das Board und zeigen deine Uhrzeit.</p>
+    <p data-l="en">Split-flaps like at the station, glowing Nixie digits or the blue-green of the old VCR: on the LILYGO T-Display-S3 a button switches the style. Swipe through the six displays: they run the same drawing code as the board and show your time.</p>
+    </div>
     <p class="go"><button type="button" class="demobtn sec" id="secs" aria-pressed="false"></button><a class="demobtn" href="demo/" target="_blank" rel="noopener"><span data-l="de">Demo mit allen Einstellungen</span><span data-l="en">Demo with all settings</span> ↗</a></p>
    </div>
   </section>

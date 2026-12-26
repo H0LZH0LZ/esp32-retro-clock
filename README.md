@@ -1,4 +1,4 @@
-# ESP32 Retro-Uhr
+# Retro-Uhr
 
 🇩🇪 **Deutsch** · 🇬🇧 [English](README.en.md)
 
@@ -6,17 +6,11 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sechs alten Te
 
 ![Alle Stile beim Wechsel auf 20:00](docs/img/retro-clock.gif)
 
-**[Projektseite mit Installation im Browser](https://h0lzh0lz.github.io/esp32-retro-clock/)** · **[Demo](https://h0lzh0lz.github.io/esp32-retro-clock/demo/)**
+**[Projektseite mit Installation im Browser](https://h0lzh0lz.github.io/esp32-retro-clock/?lang=de)** · **[Demo](https://h0lzh0lz.github.io/esp32-retro-clock/demo/?lang=de)**
 
-> **Stand:** Firmware gebaut, Zeichencode und Webseiten am PC geprüft. Auf einem echten Board noch nicht getestet.
+> **Stand:** Firmware gebaut, Zeichencode und Webseiten am PC geprüft, aber noch nicht am Board getestet.
 
-| Klappen | Nixie | VFD |
-|---|---|---|
-| ![Klappen](docs/img/klappen.png) | ![Nixie](docs/img/nixie.png) | ![VFD](docs/img/vfd.png) |
-| **LED** | **LCD** | **Punktmatrix** |
-| ![LED](docs/img/led.png) | ![LCD](docs/img/lcd.png) | ![Punktmatrix](docs/img/punktmatrix.png) |
-
-## Was sie kann
+## Funktionen
 
 - Uhrzeit mit oder ohne Sekunden, 12 oder 24 Stunden, Wochentag und Datum einzeln schaltbar
 - Stil per Taste, im Browser oder von selbst (stündlich, täglich), LED mit 16 oder 7 Segmenten, Punktmatrix in beliebiger Farbe
@@ -24,14 +18,23 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sechs alten Te
 - Helligkeit und Nachtabsenkung
 - Einstellungsseite mit Live-Bild, Status und Protokoll, deutsch und englisch
 
+| Klappen | Nixie | VFD |
+|---|---|---|
+| ![Klappen](docs/img/klappen.png) | ![Nixie](docs/img/nixie.png) | ![VFD](docs/img/vfd.png) |
+| **LED** | **LCD** | **Punktmatrix** |
+| ![LED](docs/img/led.png) | ![LCD](docs/img/lcd.png) | ![Punktmatrix](docs/img/punktmatrix.png) |
+
+## Installation
+
+1. [Projektseite](https://h0lzh0lz.github.io/esp32-retro-clock/?lang=de#installation) in Chrome oder Edge am PC öffnen, Board anschließen, „Firmware installieren“.
+2. **WLAN einrichten:** Handy mit dem WLAN `Retro-Clock` verbinden, `http://192.168.4.1` öffnen, eigenes Netz wählen. Danach liegt die Seite unter `http://retro-clock.local`.
+
 ## Bedienung
 
 | Taste | kurz | lang (0,7 s) |
 |---|---|---|
 | BOOT | nächster Stil | WLAN-Info anzeigen, Setup-WLAN öffnen |
 | KEY | Datum einige Sekunden groß | Helligkeit |
-
-**WLAN einrichten:** Handy mit dem WLAN `Retro-Clock` verbinden, `http://192.168.4.1` öffnen, eigenes Netz wählen. Danach liegt die Seite unter `http://retro-clock.local`.
 
 ## Selbst bauen
 

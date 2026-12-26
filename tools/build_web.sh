@@ -30,4 +30,5 @@ if [ -z "${NO_FIRMWARE:-}" ]; then
 fi
 version="$(sed -n 's/.*FIRMWARE_VERSION "\(.*\)".*/\1/p' src/config.h)"
 sed "s/__VERSION__/$version/" web/manifest.json > "$OUT/manifest.json"
+sed -i.bak "s/__VERSION__/$version/" "$OUT/index.html" && rm "$OUT/index.html.bak"
 echo "Fertig: $OUT (Version $version)"
