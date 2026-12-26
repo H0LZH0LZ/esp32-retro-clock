@@ -4,7 +4,7 @@
 
 Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sechs alten Techniken umschalten lässt.
 
-<img src="docs/img/retro-clock.gif" width="320" alt="Alle Stile beim Wechsel auf 20:00">
+<img src="docs/readme/retro-clock.gif" width="400" alt="Alle Stile beim Wechsel auf 20:00">
 
 **[Projektseite mit Installation im Browser](https://h0lzh0lz.github.io/esp32-retro-clock/?lang=de)** · **[Demo](https://h0lzh0lz.github.io/esp32-retro-clock/demo/?lang=de)**
 
@@ -21,16 +21,16 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sechs alten Te
 <!-- Feste Spaltenbreite: In einer Markdown-Tabelle werden die Bilder am Handy verschieden groß -->
 <table>
 <tr>
-<td align="center" width="50%"><b>Klappen</b><br><img src="docs/img/klappen.png" width="320" alt="Klappen"></td>
-<td align="center" width="50%"><b>Nixie</b><br><img src="docs/img/nixie.png" width="320" alt="Nixie"></td>
+<td align="center" width="50%"><b>Klappen</b><br><img src="docs/readme/klappen.png" width="400" alt="Klappen"></td>
+<td align="center" width="50%"><b>Nixie</b><br><img src="docs/readme/nixie.png" width="400" alt="Nixie"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>VFD</b><br><img src="docs/img/vfd.png" width="320" alt="VFD"></td>
-<td align="center" width="50%"><b>LED</b><br><img src="docs/img/led.png" width="320" alt="LED"></td>
+<td align="center" width="50%"><b>VFD</b><br><img src="docs/readme/vfd.png" width="400" alt="VFD"></td>
+<td align="center" width="50%"><b>LED</b><br><img src="docs/readme/led.png" width="400" alt="LED"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>LCD</b><br><img src="docs/img/lcd.png" width="320" alt="LCD"></td>
-<td align="center" width="50%"><b>Punktmatrix</b><br><img src="docs/img/punktmatrix.png" width="320" alt="Punktmatrix"></td>
+<td align="center" width="50%"><b>LCD</b><br><img src="docs/readme/lcd.png" width="400" alt="LCD"></td>
+<td align="center" width="50%"><b>Punktmatrix</b><br><img src="docs/readme/punktmatrix.png" width="400" alt="Punktmatrix"></td>
 </tr>
 </table>
 
