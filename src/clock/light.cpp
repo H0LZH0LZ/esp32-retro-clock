@@ -139,7 +139,7 @@ bool LightStyle::draw(Canvas& c, const Scene& s, uint32_t now, bool full) {
     ramp[i] = mix(st[k].c, st[k + 1].c, clampf(float(i - st[k].at) / (st[k + 1].at - st[k].at), 0, 1));
   }
   Rgb ink = {0, 0, 0};
-  const bool absorb = dark(ink);
+  const bool absorb = dark(ink), cover = covers();
   const uint8_t* q = light_;
   const uint16_t* b = base_;
   uint16_t* d = c.px;
@@ -150,6 +150,11 @@ bool LightStyle::draw(Canvas& c, const Scene& s, uint32_t now, bool full) {
       if (absorb) {
         const int k = *q;
         *d = packDither(x, y, u.r + (ink.r - u.r) * k / 255, u.g + (ink.g - u.g) * k / 255, u.b + (ink.b - u.b) * k / 255);
+        continue;
+      }
+      if (cover) {                          // helle Segmentfläche verschwindet unter dem Licht
+        const int k = *q >= 200 ? 0 : 200 - *q;
+        *d = packDither(x, y, u.r * k / 200 + r.r, u.g * k / 200 + r.g, u.b * k / 200 + r.b);
         continue;
       }
       *d = packDither(x, y, u.r + r.r, u.g + r.g, u.b + r.b);

@@ -23,7 +23,7 @@ constexpr uint16_t DIGITS16[11] = {DIGITS7[0], SJ | SB | SC, DIGITS7[2], SA | SB
 
 // Maße einer Ziffer; Koordinaten ab ihrer Mitte
 struct SegmentShape {
-  float w, h, t, gap;                       // Breite, Höhe, Strichstärke, Fuge
+  float w, h, t, gap, cut;                  // Breite, Höhe, Strichstärke, Fuge, Abschrägung der Außenecken (Anteil von t)
 
   // Abstand zum Rand der Segmente in bits, innen negativ. split: waagerechte in der Mitte geteilt
   float distance(uint16_t bits, float x, float y, bool split) const {
@@ -45,7 +45,7 @@ private:
     static const int8_t DOWN[16]  = {-1, -1, -1, 1, 1, 1, 1, -1, 1, 1, -1, -1, -1, 1, 1, 1};
     constexpr float K = .70711f;
     const float X = x * RIGHT[i], Y = y * DOWN[i], u = w / 2 - X, v = h / 2 - Y, g = gap / 2;   // u, v ab Außenkante
-    const float corner = (t * .45f - u - v) * K;                                                // Außenecke leicht gebrochen
+    const float corner = (t * cut - u - v) * K;
     switch (i) {
       case 0: case 1: case 4: case 5:       // oben und unten
         return hi(hi(hi(-v, v - t), hi((v - u) * K + g, corner)), split ? g - X : -X - t);
