@@ -159,6 +159,7 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <section class="card">
 <div class="chk"><input type="checkbox" id="seconds"><label for="seconds" data-i="seconds">Sekunden</label></div>
 <div class="chk"><input type="checkbox" id="weekday"><label for="weekday" data-i="weekday">Wochentag</label></div>
+<small data-i="h_weekday">Nicht bei der LED, sie zeigt nur Ziffern.</small>
 <div class="chk"><input type="checkbox" id="date"><label for="date" data-i="date">Datum</label></div>
 <span class="lbl" data-i="h24">Stunden</span>
 <div class="seg" id="h24"><input type="radio" name="h24" id="h241" value="1"><label for="h241" data-i="h1">24 Stunden</label><input type="radio" name="h24" id="h240" value="0"><label for="h240" data-i="h0">12 Stunden</label></div>
@@ -248,7 +249,7 @@ const EN={title:'Retro Clock',appear:'Appearance',secs:'Sections',help:'Help',pr
 s_style:'Style',s_show:'Display',s_light:'Brightness',s_time:'Time',s_wifi:'Wi-Fi',s_status:'Status',s_logt:'Log',s_reset:'Reset',
 kboot:'short: style · long: Wi-Fi',kkey:'short: date · long: brightness',cap:'Live picture of the display. The buttons work like those on the board.',
 style:'Look like',st0:'Split-flap',st5:'Dot matrix',seg16:'Segments per digit',dots:'Colour of the dots',dotdef:'Amber',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
-seconds:'Seconds',weekday:'Weekday',date:'Date',h24:'Hours',h1:'24 hours',h0:'12 hours',zero:'Leading zero (08:15 instead of 8:15)',blink:'Blinking colon',h_blink:'Not on the split-flap board, there it is painted on.',
+seconds:'Seconds',weekday:'Weekday',h_weekday:'Not with the LED, it only shows digits.',date:'Date',h24:'Hours',h1:'24 hours',h0:'12 hours',zero:'Leading zero (08:15 instead of 8:15)',blink:'Blinking colon',h_blink:'Not on the split-flap board, there it is painted on.',
 datefmt:'Date format',lang:'Language on the display',rot:'Turn the display by 180°',
 bright:'Brightness',night:'Dim at night',nfrom:'From',nto:'To',nbright:'Brightness at night',
 tz:'Time zone',h_tz:'Daylight saving time changes by itself.',ntp:'Time server (NTP)',phone:'Take the time from this device',h_phone:'For use without internet. Without power the board forgets the time.',

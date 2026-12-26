@@ -66,7 +66,7 @@ Im Heimnetz unter `http://retro-clock.local`, im Setup-WLAN unter `http://192.16
 | Farbe der Leuchtpunkte | nur Punktmatrix: beliebige Farbe | Bernstein |
 | Stil von selbst wechseln | aus, stündlich oder täglich | aus |
 | Sekunden | ein oder aus | aus |
-| Wochentag | ein oder aus | ein |
+| Wochentag | ein oder aus, nicht bei der LED | ein |
 | Datum | ein oder aus | ein |
 | Stunden | 24 oder 12 Stunden | 24 |
 | Führende Null | 08:15 statt 8:15 | ein |
