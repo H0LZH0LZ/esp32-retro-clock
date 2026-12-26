@@ -15,6 +15,7 @@
 #include "config.h"
 #include "lgfx_config.h"
 #include "log.h"
+#include "names.h"
 #include "net.h"
 #include "timezones.h"
 #include "web.h"
@@ -27,7 +28,7 @@ static uint16_t*         picture = nullptr;
 static uint32_t          pictureNumber = 1;
 static uint32_t          unsaved = 0, changedAt = 0;      // ein Bit je Param
 static float             rate = 0;
-static String            hostName, ntpServer;             // nur vom Netzwerk-Kern benutzt
+static String            ntpServer;             // nur vom Netzwerk-Kern benutzt
 static char              ntpBuffer[64];                   // SNTP merkt sich nur den Zeiger
 static std::atomic<uint8_t>  source{0};
 static std::atomic<uint32_t> syncedAt{0};
@@ -68,7 +69,7 @@ void saveSoon(uint32_t now) {
   p.end();
 }
 
-String host() { return hostName; }
+String host() { return names::base(); }
 String ntp()  { return ntpServer; }
 
 static void putString(const char* key, const String& value) {
@@ -78,11 +79,11 @@ static void putString(const char* key, const String& value) {
   p.end();
 }
 
-static bool validName(const String& s, size_t max, bool dots) {
+static bool validName(const String& s, size_t max) {
   if (!s.length() || s.length() > max || s[0] == '-' || s[s.length() - 1] == '-') return false;
   for (size_t i = 0; i < s.length(); i++) {
     const char c = s[i];
-    if (!isalnum(uint8_t(c)) && c != '-' && !(dots && (c == '.' || c == ':'))) return false;
+    if (!isalnum(uint8_t(c)) && c != '-' && c != '.' && c != ':') return false;
   }
   return true;
 }
@@ -105,15 +106,13 @@ static void startNtp() {
 }
 
 bool setHost(const String& name) {
-  if (!validName(name, 32, false)) return false;
-  hostName = name;
-  putString("host", name);
-  net::setHost(name);
+  if (!names::set(name)) return false;
+  logbook::add("Name im Netz: %s.local", names::base().c_str());
   return true;
 }
 
 bool setNtp(const String& server) {
-  if (!validName(server, sizeof(ntpBuffer) - 1, true)) return false;
+  if (!validName(server, sizeof(ntpBuffer) - 1)) return false;
   ntpServer = server;
   putString("ntp", server);
   startNtp();
@@ -137,6 +136,7 @@ void factoryReset() {
     p.clear();
     p.end();
   }
+  names::erase();
   ESP.restart();
 }
 }  // namespace app
@@ -149,7 +149,7 @@ static void onNtp(timeval* tv) {
 
 // WLAN und Weboberfläche auf Kern 0: Auch eine langsame Abfrage bremst die Animation nicht
 static void networkTask(void*) {
-  net::begin(hostName);
+  net::begin(HOST_DEFAULT);
   sntp_set_time_sync_notification_cb(onNtp);
   app::startNtp();
   web::begin();
@@ -202,7 +202,6 @@ void setup() {
   Preferences p;
   p.begin("rc-set");
   for (int i = 0; i < rc::PARAM_COUNT; i++) uhr.set.set(i, p.getShort(rc::PARAMS[i].key, rc::PARAMS[i].def));
-  hostName  = p.getString("host", HOST_DEFAULT);
   ntpServer = p.getString("ntp", NTP_DEFAULT);
   p.end();
 

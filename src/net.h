@@ -8,7 +8,6 @@ namespace net {
 constexpr int MAX_NETS = 8;
 
 void begin(const String& host);
-void setHost(const String& host);  // Name im Netz, wirkt sofort
 void loop(uint32_t now);
 
 bool   online();                 // im Heimnetz
