@@ -18,6 +18,7 @@ struct Scene {                 // was gerade anzuzeigen ist, ohne jede Gestaltun
   bool    showDay = false;     // Wochentag gewünscht (auch wenn er noch unbekannt ist)
   bool    seg16 = false;       // LED: 16 statt 7 Segmente
   Rgb     dots = {255, 166, 26};   // Punktmatrix: Farbe der Leuchtpunkte
+  bool    showDate = false;    // Datum gewünscht
   bool    line = false;        // Platz für die Zeile mit Wochentag und Datum
   bool    english = false;
   char    caption[40] = "";    // Wochentag und Datum ausgeschrieben, z. B. "Freitag, 25. Dezember"
@@ -26,11 +27,14 @@ struct Scene {                 // was gerade anzuzeigen ist, ohne jede Gestaltun
 };
 
 // Gleiche Größe und Lage der Ziffern?
-inline bool sameGeometry(const Scene& a, const Scene& b) { return a.count == b.count && a.line == b.line && a.seg16 == b.seg16; }
+inline bool sameGeometry(const Scene& a, const Scene& b) {
+  return a.count == b.count && a.line == b.line && a.seg16 == b.seg16 &&
+         a.showDay == b.showDay && a.showDate == b.showDate;
+}
 
 // Gilt der gebaute Untergrund noch, oder hat sich etwas Unbewegtes geändert?
 inline bool sameBase(const Scene& a, const Scene& b) {
-  if (!sameGeometry(a, b) || a.sep != b.sep || a.showDay != b.showDay || a.english != b.english || (a.ampm < 0) != (b.ampm < 0)) return false;
+  if (!sameGeometry(a, b) || a.sep != b.sep || a.english != b.english || (a.ampm < 0) != (b.ampm < 0)) return false;
   return !strcmp(a.caption, b.caption);
 }
 
@@ -51,6 +55,11 @@ struct Layout {                // Lage der Ziffern, paarweise mit Trennzeichen d
     }
   }
 };
+
+// Gleiche Abstände oben, zwischen den Zeilen und unten: Höhe aller Zeilen zusammen, Anzahl
+inline float evenGap(float heights, int rows) { return (H - heights) / (rows + 1); }
+// Großbuchstaben in FONT_M und FONT_S: Abstand von der Textoberkante und Höhe
+constexpr int CAP_M_TOP = 7, CAP_M = 18, CAP_S_TOP = 5, CAP_S = 12;
 
 class Style {
 public:

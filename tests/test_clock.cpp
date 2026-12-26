@@ -1,5 +1,6 @@
 // Prüft Anzeige, Tasten und Zeichencode am PC. Aufruf: bash tests/run.sh
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <string>
 #include <vector>
@@ -179,8 +180,37 @@ static void testOnlyChanged() {
   CHECK(right);
 }
 
+// Ziffern stehen mittig: Ränder links und rechts gleich, ohne Datumszeile auch oben und unten
+static void testCentered() {
+  for (int style = 0; style < STYLE_COUNT; style++)
+    for (int mode = 0; mode < 8; mode++) {
+      Clock c;
+      std::vector<uint16_t> f(W * H);
+      const bool line = mode & 2;
+      c.set.set(P_STYLE, style); c.set.set(P_SECONDS, mode & 1); c.set.set(P_WEEKDAY, line); c.set.set(P_DATE, line);
+      c.set.set(P_SEG16, mode >> 2); c.set.set(P_BLINK, 0);
+      c.setTime(at(8, 8, 8));
+      for (int k = 0; k < 40; k++) c.render(f.data(), 1000 + k * 50);
+      int x0 = W, x1 = 0, y0 = H, y1 = 0;
+      for (int y = 8; y < H - 8; y++)          // LCD: der Rand der Anzeige ist dunkler. Die Datumszeile ist schmaler als die Ziffern
+        for (int x = 5; x < W - 5; x++) {
+          const Rgb p = unpack(f[y * W + x]);
+          const int v = p.r > p.g ? (p.r > p.b ? p.r : p.b) : (p.g > p.b ? p.g : p.b);
+          if (style == STYLE_LCD ? v >= 70 : v <= 150) continue;
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      const int dx = x0 - (W - 1 - x1), dy = y0 - (H - 1 - y1);
+      if (abs(dx) > 2 || (!line && abs(dy) > 1)) printf("Stil %d, Fall %d: %d Punkte seitlich, %d senkrecht versetzt\n", style, mode, dx, dy);
+      CHECK(abs(dx) <= 2);
+      CHECK(line || abs(dy) <= 1);
+    }
+}
+
 int main() {
-  testContent(); testNight(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor();
+  testContent(); testNight(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
   for (int i = 0; i < TZ_COUNT; i++) CHECK(TIMEZONES[i].name && TIMEZONES[i].posix && strlen(TIMEZONES[i].posix) < 48);
   printf("%d Prüfungen, %d Fehler\n", checks, failed);
   return failed ? 1 : 0;

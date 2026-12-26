@@ -43,8 +43,10 @@ protected:
   void prepare(const Scene& s) override {
     big_ = s.count == 4;
     dw_ = big_ ? 52 : 32; dh_ = big_ ? (s.line ? 104 : 118) : 72;
-    cy_ = s.line ? (big_ ? 98 : 96) : H / 2.f;
     stroke_ = big_ ? 2.1f : 1.5f;
+    const float high = dh_ + 2 * stroke_, gap = evenGap(high + CAP_M, 2);
+    cy_ = s.line ? H - gap - high / 2 : H / 2.f;
+    captionY_ = int(gap + .5f) - CAP_M_TOP;
     sep_ = s.sep;
     glow_.set(110, big_ ? 3.4f : 2.6f, 62, big_ ? 13.f : 9.f);
     lamp_.set(90, 3, 30, 8);
@@ -98,8 +100,8 @@ protected:
       const float x = l.sepX[i], o = lampGap(), r = big_ ? 5.5f : 4.2f;
       for (int k = s.sep == ':' ? -1 : 1; k < 2; k += 2) { c.disc(x, cy_ + k * o, r, {52, 40, 34}, .8f); c.disc(x, cy_ + k * o, r - 1.4f, {22, 15, 13}); }
     }
-    if (s.ampm >= 0) c.text(FONT_S, 6, 4, s.ampm ? "PM" : "AM", TEXT);
-    c.text(FONT_M, (W - c.textWidth(FONT_M, s.caption)) / 2, 4, s.caption, TEXT);
+    if (s.ampm >= 0) c.text(FONT_S, 6, s.line ? captionY_ + CAP_M_TOP + CAP_M - CAP_S - CAP_S_TOP : 4, s.ampm ? "PM" : "AM", TEXT);
+    c.text(FONT_M, (W - c.textWidth(FONT_M, s.caption)) / 2, captionY_, s.caption, TEXT);
   }
 
 private:
@@ -119,6 +121,7 @@ private:
   bool  big_ = true;
   float dw_ = 0, dh_ = 0, cy_ = 0, stroke_ = 1;
   char  sep_ = ':';
+  int   captionY_ = 4;
   Path  path_[10];
   Glow  glow_, lamp_;
 };

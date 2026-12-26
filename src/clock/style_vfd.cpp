@@ -12,7 +12,7 @@ const Rgb  UNLIT = {14, 30, 29};
 
 class VfdStyle : public SegmentStyle {
 protected:
-  Layout layout(const Scene& s) const override { return s.count == 4 ? Layout(4, 58, 10, 26) : Layout(6, 41, 5, 17); }
+  Layout layout(const Scene& s) const override { return s.count == 4 ? Layout(4, 58, 7, 32) : Layout(6, 41, 4, 22); }
   uint32_t fadeMs() const override { return 90; }
 
   const Stop* stops(int& n) const override { n = 5; return COLOR; }
@@ -20,7 +20,15 @@ protected:
   void prepare(const Scene& s) override {
     big_ = s.count == 4;
     if (big_) shape_ = {47, 94, 8.6f, 2}; else shape_ = {32, 66, 6.2f, 1.6f};
-    cy_ = H / 2.f;           // Wochentage darüber, Datum darunter sep_ = s.sep;
+    
+    const int rows = s.showDay + s.showDate;               // Wochentage darüber, Datum darunter
+    const float gap = evenGap(shape_.h + rows * CAP_S, rows + 1);
+    const float top = gap + (s.showDay ? CAP_S + gap : 0);
+    cy_ = top + shape_.h / 2;
+    dayY_ = int(gap + .5f) - CAP_S_TOP;
+    dateY_ = int(H - gap - CAP_S + .5f) - CAP_S_TOP;
+    halfY_ = s.showDate ? dateY_ : int(top + shape_.h + (H - top - shape_.h - CAP_S) / 2) - CAP_S_TOP;
+    sep_ = s.sep;
     glow_.set(92, 3.2f, 44, 11);
   }
 
@@ -48,20 +56,21 @@ protected:
     }
     unlit(c, s, l, UNLIT, .9f);
     for (int y = 0; y < H; y++) if (wires(y + .5f) > 0) c.fill(0, y, W, 1, {92, 62, 50}, .42f * wires(y + .5f));
-    if (s.showDay) for (int i = 0; i < 7; i++) c.text(FONT_S, dayX(c, s, i), DAY_Y, SHORT_DAYS[s.english][i], UNLIT);
-    if (s.ampm >= 0) for (int i = 0; i < 2; i++) c.text(FONT_S, 4, ampmY(i), i ? "PM" : "AM", UNLIT);
+    if (s.showDay) for (int i = 0; i < 7; i++) c.text(FONT_S, dayX(c, s, i), dayY_, SHORT_DAYS[s.english][i], UNLIT);
+    if (s.ampm >= 0) for (int i = 0; i < 2; i++) c.text(FONT_S, ampmX(i), ampmY(i), i ? "PM" : "AM", UNLIT);
   }
 
   void labels(const Scene& s) override {
     Canvas c(nullptr);
-    if (s.showDay && s.weekday >= 0) addText(FONT_S, dayX(c, s, s.weekday), DAY_Y, SHORT_DAYS[s.english][s.weekday], 255);
-    if (s.date[0]) addText(FONT_S, (W - c.textWidth(FONT_S, s.date)) / 2, DATE_Y, s.date, 255);
-    if (s.ampm >= 0) addText(FONT_S, 4, ampmY(s.ampm), s.ampm ? "PM" : "AM", 255);
+    if (s.showDay && s.weekday >= 0) addText(FONT_S, dayX(c, s, s.weekday), dayY_, SHORT_DAYS[s.english][s.weekday], 255);
+    if (s.date[0]) addText(FONT_S, (W - c.textWidth(FONT_S, s.date)) / 2, dateY_, s.date, 255);
+    if (s.ampm >= 0) addText(FONT_S, ampmX(s.ampm), ampmY(s.ampm), s.ampm ? "PM" : "AM", 255);
   }
 
 private:
-  static constexpr int DAY_Y = 6, DATE_Y = 143;
-  int ampmY(int i) const { return big_ ? (i ? 60 : 40) : (i ? 143 : 123); }
+  int dayY_ = 0, dateY_ = 0, halfY_ = 0;                  // Oberkanten; halfY_: AM/PM bei sechs Ziffern
+  int ampmY(int i) const { return big_ ? int(cy_) + (i ? -25 : -45) : halfY_; }
+  int ampmX(int i) const { return big_ ? 3 : i ? 40 : 14; }
   static int dayX(const Canvas& c, const Scene& s, int i) {
     const int step = 41, x = (W - 7 * step) / 2 + i * step;
     return x + (step - c.textWidth(FONT_S, SHORT_DAYS[s.english][i])) / 2;

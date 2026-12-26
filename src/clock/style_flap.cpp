@@ -11,6 +11,7 @@ const Colors COLOR = {{54, 54, 58}, {38, 38, 41}, {31, 31, 34}, {44, 44, 48}, {2
 const Rgb BACK_TOP = {17, 17, 20}, BACK_BOTTOM = {8, 8, 10};
 
 constexpr float FALL_MS = 380, BOUNCE_MS = 260, STAGGER_MS = 45, PI_F = 3.14159265f;
+constexpr int   PLATE = 33;                    // Höhe des Schilds
 constexpr int   OVERHANG = 3;                 // so weit ragt die Klappe beim Fallen seitlich hinaus
 
 struct Flap {
@@ -57,9 +58,10 @@ public:
   }
 
 private:
-  Layout layout() const { return count_ == 4 ? Layout(4, 68, 5, 24) : Layout(6, 45, 4, 14); }
-  int top() const { return line_ ? (count_ == 4 ? 50 : 60) : (H - height()) / 2; }
+  Layout layout() const { return count_ == 4 ? Layout(4, 68, 5, 20) : Layout(6, 45, 4, 14); }
+  int top() const { return line_ ? H - gap() - height() : (H - height()) / 2; }
   int height() const { return count_ == 6 ? 92 : line_ ? 110 : 134; }
+  int gap() const { return (H - PLATE - height()) / 3; }       // Rand oben, zwischen Schild und Klappen, unten
   const Font& font() const { return count_ == 6 ? FLAP_S : line_ ? FLAP_M : FLAP_L; }
 
   // Öffnungswinkel 0..180°: beschleunigt fallend, danach zweimal kurz angehoben
@@ -89,8 +91,8 @@ private:
     }
     const char* half = s.ampm < 0 ? "" : s.ampm ? "PM" : "AM";
     if (!line_) { c.text(FONT_S, l.x[0] + 2, top() - 19, half, {190, 190, 196}); return; }
-    const int w = l.x[count_ - 1] + l.cellW - l.x[0], y = top() - 26;       // Schild über den Klappen
-    c.roundRect(l.x[0], y - 17, w, 34, 5, k.topA, k.botA);
+    const int w = l.x[count_ - 1] + l.cellW - l.x[0], y = gap() + PLATE / 2;   // Schild über den Klappen
+    c.roundRect(l.x[0], gap(), w, PLATE, 5, k.topA, k.botA);
     c.text(FONT_M, (W - c.textWidth(FONT_M, s.caption)) / 2, y - FONT_M.height / 2, s.caption, k.ink);
     c.text(FONT_S, l.x[0] + 8, y - FONT_S.height / 2, half, k.ink, .8f);
   }

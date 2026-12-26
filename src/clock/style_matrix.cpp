@@ -17,7 +17,7 @@ const Letter LETTERS[] = {                                            // eigene 
   {'I', 5, {14, 4, 4, 4, 4, 4, 14}},      {'M', 5, {17, 27, 21, 21, 17, 17, 17}}, {'N', 5, {17, 25, 21, 19, 17, 17, 17}},
   {'O', 5, {14, 17, 17, 17, 17, 17, 14}}, {'P', 5, {30, 17, 17, 30, 16, 16, 16}}, {'R', 5, {30, 17, 17, 30, 20, 18, 17}},
   {'S', 5, {15, 16, 16, 14, 1, 1, 30}},   {'T', 5, {31, 4, 4, 4, 4, 4, 4}},    {'U', 5, {17, 17, 17, 17, 17, 17, 14}},
-  {'W', 5, {17, 17, 17, 21, 21, 27, 17}}, {'.', 1, {0, 0, 0, 0, 0, 0, 1}},     {'/', 3, {1, 1, 2, 2, 2, 4, 4}},
+  {'W', 5, {17, 17, 17, 21, 21, 27, 17}}, {'.', 1, {0, 0, 0, 0, 0, 0, 1}},     {'/', 2, {1, 1, 1, 2, 2, 2, 2}},
   {'-', 3, {0, 0, 0, 7, 0, 0, 0}},        {' ', 1, {0, 0, 0, 0, 0, 0, 0}},
 };
 const Letter* find(char c) {
@@ -35,12 +35,14 @@ public:
     for (auto& row : next_) for (bool& p : row) p = false;
 
     const bool big = count_ == 4;
-    dw_ = big ? (s.ampm < 0 ? 12 : 11) : 8;
-    dh_ = big ? (s.line ? 22 : 26) : 16;
-    const int gap = big ? 2 : 1, sep = big ? (s.ampm < 0 ? 8 : 6) : 6;
+    dw_ = big ? (s.ampm < 0 ? 12 : 10) : 7;
+    dh_ = big ? (s.line ? 21 : 26) : 16;
+    const int gap = 2, sep = big ? 8 : 6;             // überall 2 Punkte Abstand, auch zum Doppelpunkt
     const int total = count_ * dw_ + count_ / 2 * gap + (count_ / 2 - 1) * sep;
-    const int top = s.line ? (big ? 11 : s.ampm < 0 ? 12 : 10) : (ROWS - dh_) / 2;
-    int x = big && s.ampm >= 0 ? 1 : (COLS - total) / 2;
+    // Zeilen gleichmäßig verteilt; bei sechs Ziffern steht AM/PM als dritte Zeile darunter
+    const int textY = big ? 2 : s.ampm < 0 ? 3 : 1;
+    const int top = s.line ? (big ? 11 : s.ampm < 0 ? 14 : 9) : (ROWS - dh_) / 2;
+    int x = big && s.ampm >= 0 ? 2 : (COLS - total) / 2;
     for (int i = 0; i < count_; i++) {
       Cell& k = cell_[i];
       if (k.to != s.digit[i]) { k.from = k.to; k.to = s.digit[i]; k.start = now; k.rolling = true; }
@@ -56,8 +58,8 @@ public:
     }
     if (s.ampm >= 0) {
       const char a[2] = {s.ampm ? 'P' : 'A', 0};
-      if (big) { text(a, 58, top + dh_ - 16); text("M", 58, top + dh_ - 7); }     // untereinander neben der Uhrzeit
-      else text(s.ampm ? "PM" : "AM", 53, 27);
+      if (big) { text(a, 57, top + dh_ - 16); text("M", 57, top + dh_ - 7); }     // untereinander neben der Uhrzeit
+      else text(s.ampm ? "PM" : "AM", 51, 26);
     }
     if (s.line) {
       char t[20];
@@ -67,7 +69,7 @@ public:
       for (const char* p = s.shortDate; *p; p++) t[n++] = *p;
       t[n] = 0;
       const int w = width(t);
-      text(t, (COLS - w) / 2, 1);
+      text(t, (COLS - w) / 2, textY);
     }
 
     bool changed = full;
@@ -104,8 +106,10 @@ private:
   }
 
   void separator(char c, int x, int w, int top) {
-    const int t = dw_ > 9 ? 3 : 2, x0 = x + (w - t) / 2, q = dh_ / 4;
-    auto block = [&](int y) { for (int j = 0; j < t; j++) for (int i = 0; i < t; i++) set(x0 + i, y + j); };
+    const int t = dw_ > 9 ? 4 : 2, x0 = x + (w - t) / 2, q = dh_ / 4 - (t == 4);
+    auto block = [&](int y) {                             // bei 4x4 ohne Ecken, also rund
+      for (int j = 0; j < t; j++) for (int i = 0; i < t; i++) if (t < 4 || (i % 3 || j % 3)) set(x0 + i, y + j);
+    };
     if (c == ':') { block(top + q); block(top + dh_ - q - t); }
     else if (c == '.') block(top + dh_ - t);
     else if (c == '-') for (int i = 0; i < 4; i++) for (int j = 0; j < 2; j++) set(x + 1 + i, top + dh_ / 2 - 1 + j);

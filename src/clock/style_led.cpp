@@ -20,7 +20,7 @@ const Letter LETTERS[] = {
 
 class LedStyle : public SegmentStyle {
 protected:
-  Layout layout(const Scene& s) const override { return s.count == 4 ? Layout(4, 68, 4, 22) : Layout(6, 46, 2, 14); }
+  Layout layout(const Scene& s) const override { return s.count == 4 ? Layout(4, 68, 4, 28) : Layout(6, 45, 2, 19); }
   uint32_t fadeMs() const override { return 40; }
   const Stop* stops(int& n) const override { n = 6; return COLOR; }
 
@@ -28,7 +28,9 @@ protected:
     big_ = s.count == 4; sixteen_ = s.seg16; round_ = true;
     if (big_) shape_ = {53, s.line ? 100.f : 116.f, sixteen_ ? 8.2f : 10.f, 1.7f};
     else      shape_ = {34, 66, sixteen_ ? 5.f : 6.4f, 1.3f};
-    cy_ = s.line ? (big_ ? 106 : 104) : H / 2.f;
+    const float module = shape_.h + 2 * FRAME, gap = evenGap(module + TEXT_CAP, 2);
+    cy_ = s.line ? H - gap - module / 2 : H / 2.f;
+    textY_ = int(gap + .5f) - (TEXT_H - TEXT_CAP) / 2;
     slope_ = .09f; sep_ = s.sep;
     glow_.set(70, 2.6f, 34, 11);
   }
@@ -42,7 +44,7 @@ protected:
   void buildBase(Canvas& c, const Scene& s, const Layout& l) override {
     for (int y = 0; y < H; y++)
       for (int x = 0; x < W; x++) c.px[y * W + x] = packDither(x, y, 10, 4, 5);
-    const float hh = shape_.h / 2 + 9;
+    const float hh = shape_.h / 2 + FRAME;
     for (int i = 0; i < l.count; i++) {                  // Front der Module, oben mit feiner Lichtkante
       c.roundRect(l.x[i], cy_ - hh, l.cellW, 2 * hh, 3, {34, 25, 27}, {17, 10, 12});
       c.roundRect(l.x[i] + 1.f, cy_ - hh + 1, l.cellW - 2, 2 * hh - 2, 2.5f, {21, 13, 15}, {15, 8, 10});
@@ -55,12 +57,13 @@ protected:
     const char* day = s.showDay && s.weekday >= 0 ? SHORT_DAYS[s.english][s.weekday] : "";
     snprintf(t, sizeof(t), "%s%s%s", day, day[0] && s.shortDate[0] ? " " : "", s.shortDate);
     if (strcmp(t, text_)) { memcpy(text_, t, sizeof(t)); buildText(); }
-    if (t[0]) for (int i = 0; i < W * TEXT_H; i++) if (line_[i]) addLight(i % W, TEXT_Y + i / W, line_[i]);
-    if (s.ampm >= 0) addText(FONT_S, 5, s.line ? 9 : 1, s.ampm ? "PM" : "AM", 205);
+    if (t[0]) for (int i = 0; i < W * TEXT_H; i++) if (line_[i]) addLight(i % W, textY_ + i / W, line_[i]);
+    if (s.ampm >= 0) addText(FONT_S, 5, s.line ? textY_ + TEXT_H / 2 - CAP_S_TOP - CAP_S / 2 : 1, s.ampm ? "PM" : "AM", 205);
   }
 
 private:
-  static constexpr int TEXT_H = 38, TEXT_Y = 2;
+  static constexpr int TEXT_H = 38, TEXT_CAP = 25, FRAME = 9;   // Zeile samt Leuchthof, Zeichenhöhe, Rand der Module
+  int textY_ = 0;
 
   static uint16_t bits(char ch) {
     if (ch >= '0' && ch <= '9') return DIGITS16[ch - '0'];

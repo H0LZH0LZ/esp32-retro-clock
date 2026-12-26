@@ -11,7 +11,7 @@ constexpr float SHADOW_X = 3, SHADOW_Y = 3.5f;
 
 class LcdStyle : public SegmentStyle {
 protected:
-  Layout layout(const Scene& s) const override { return s.count == 4 ? Layout(4, 64, 6, 26) : Layout(6, 43, 4, 14); }
+  Layout layout(const Scene& s) const override { return s.count == 4 ? Layout(4, 64, 6, 30) : Layout(6, 43, 3, 19); }
   uint32_t fadeMs() const override { return 220; }                   // Flüssigkristalle sind träge
   const Stop* stops(int& n) const override { n = 2; return NONE; }
   bool dark(Rgb& ink) const override { ink = {22, 28, 24}; return true; }
@@ -19,7 +19,9 @@ protected:
   void prepare(const Scene& s) override {
     big_ = s.count == 4;
     if (big_) shape_ = {52, s.line ? 100.f : 118.f, 9.2f, 1.6f}; else shape_ = {34, 70, 6.2f, 1.3f};
-    cy_ = s.line ? (big_ ? 102 : 100) : H / 2.f;
+    const float gap = evenGap(shape_.h + CAP_M, 2);
+    cy_ = s.line ? H - gap - shape_.h / 2 : H / 2.f;
+    captionY_ = int(gap + .5f) - CAP_M_TOP;
     slope_ = .08f; sep_ = s.sep;
   }
 
@@ -39,16 +41,18 @@ protected:
         c.px[y * W + x] = packDither(x, y, int(160 * v), int(174 * v), int(142 * v));
       }
     unlit(c, s, l, {110, 122, 98}, .22f);
-    if (s.line) c.fill(14, 37, W - 28, 1, {40, 48, 40}, .55f);
+    if (s.line) c.fill(14, int(captionY_ + CAP_M_TOP + CAP_M + (cy_ - shape_.h / 2 - captionY_ - CAP_M_TOP - CAP_M) / 2 + 2), W - 28, 1, {40, 48, 40}, .55f);
   }
 
   void labels(const Scene& s) override {
     Canvas c(nullptr);
-    label(FONT_M, (W - c.textWidth(FONT_M, s.caption)) / 2, 6, s.caption);
-    if (s.ampm >= 0) label(FONT_S, 14, s.line ? 9 : 3, s.ampm ? "PM" : "AM");
+    label(FONT_M, (W - c.textWidth(FONT_M, s.caption)) / 2, captionY_, s.caption);
+    if (s.ampm >= 0) label(FONT_S, 14, s.line ? captionY_ + CAP_M_TOP + CAP_M - CAP_S - CAP_S_TOP : 3, s.ampm ? "PM" : "AM");
   }
 
 private:
+  int captionY_ = 6;
+
   void label(const Font& f, int x, int y, const char* text) {
     addText(f, x + 2, y + 2, text, 46, false);
     addText(f, x, y, text, 232, false);

@@ -2,7 +2,7 @@
 #pragma once
 #include <stdint.h>
 
-#define FIRMWARE_VERSION "1.1.0"
+#define FIRMWARE_VERSION "1.1.1"
 
 static constexpr const char* AP_NAME      = "Retro-Clock";        // Setup-WLAN
 static constexpr const char* HOST_DEFAULT = "retro-clock";        // http://retro-clock.local

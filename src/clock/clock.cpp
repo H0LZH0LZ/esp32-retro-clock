@@ -59,7 +59,8 @@ Scene Clock::scene() const {
   s.count = set[P_SECONDS] || dateOn_ ? 6 : 4;
   s.weekday = time_.valid ? time_.weekday : -1;
   s.showDay = set[P_WEEKDAY] || dateOn_;
-  s.line = s.showDay || set[P_DATE];
+  s.showDate = set[P_DATE] && !dateOn_;
+  s.line = s.showDay || s.showDate;
 
   int v[3];
   if (dateOn_) {                                         // Datum groß, darüber der Wochentag
