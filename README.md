@@ -13,7 +13,7 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sieben Anzeige
 ## Funktionen
 
 - Uhrzeit mit oder ohne Sekunden, 12 oder 24 Stunden, Wochentag und Datum einzeln schaltbar
-- Stil per Taste, im Browser oder von selbst (stündlich, täglich, mit Auswahl), LED mit 7 oder 16 Segmenten, Punktmatrix in beliebiger Farbe, auch als Flip-Dot
+- Stil per Taste, im Browser oder von selbst (stündlich, täglich, mit Auswahl), LED mit 7 oder 16 Segmenten, Punktmatrix in beliebiger Farbe
 - stellt sich über das Internet, samt Sommerzeit; ohne Internet übernimmt sie die Uhrzeit vom Handy
 - Helligkeit mit sanftem Übergang in die Nacht, auf Wunsch ganz aus
 - Wecker und Timer mit blinkendem Display
@@ -34,8 +34,7 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sieben Anzeige
 <td align="center" width="50%"><b>Punktmatrix</b><br><img src="docs/readme/punktmatrix.png" width="400" alt="Punktmatrix"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>Punktmatrix als Flip-Dot</b><br><img src="docs/readme/flipdot.png" width="400" alt="Punktmatrix als Flip-Dot"></td>
-<td align="center" width="50%"><b>Wortuhr</b><br><img src="docs/readme/wortuhr.png" width="400" alt="Wortuhr"></td>
+<td align="center" colspan="2"><b>Wortuhr</b><br><img src="docs/readme/wortuhr.png" width="400" alt="Wortuhr"></td>
 </tr>
 </table>
 
@@ -71,7 +70,6 @@ Im Heimnetz unter `http://retro-clock.local`, im Setup-WLAN unter `http://192.16
 | Stil | Klappen, Nixie, VFD, LED, LCD, Punktmatrix oder Wortuhr | Klappen |
 | Segmente je Ziffer | nur LED: 7 oder 16 | 7 |
 | Farbe der Leuchtpunkte | nur Punktmatrix: beliebige Farbe | Bernstein |
-| Flip-Dot | nur Punktmatrix: klappende Scheiben statt Leuchtpunkte | aus |
 | Durch die Zwischenwerte blättern | nur Klappen: von 5 über 6, 7, 8, 9 auf 0, wie am Bahnhof | ein |
 | Ziffern durchlaufen | nur Nixie: einmal kurz nach der vollen Stunde | ein |
 | Stil von selbst wechseln | aus, stündlich oder täglich | aus |
@@ -81,7 +79,7 @@ Im Heimnetz unter `http://retro-clock.local`, im Setup-WLAN unter `http://192.16
 | Datum | ein oder aus, nicht bei der Wortuhr | ein |
 | Stunden | 24 oder 12 Stunden | 24 |
 | Führende Null | 08:15 statt 8:15 | ein |
-| Doppelpunkt blinkt | nicht bei Klappen und Flip-Dot | ein |
+| Doppelpunkt blinkt | nicht bei den Klappen, dort ist er aufgemalt | ein |
 | Datumsformat | nach Sprache oder fest: 25.12.26, 25/12/26, 12/25/26, 26-12-25 | nach Sprache |
 | Sprache auf dem Display | Deutsch oder Englisch | Deutsch |
 | Display um 180° drehen | für die USB-Buchse auf der anderen Seite | aus |

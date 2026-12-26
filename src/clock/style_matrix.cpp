@@ -1,5 +1,5 @@
 // Punktmatrix: 64x34 Leuchtpunkte in frei wählbarer Farbe. Ändert sich eine Ziffer, rollt die neue
-// von unten herein. Als Flip-Dot sind es Scheiben, die einzeln umklappen. Gezeichnet werden nur Punkte, die ihren Zustand geändert haben.
+// von unten herein. Gezeichnet werden nur Punkte, die ihren Zustand geändert haben.
 #include <stdio.h>
 #include <string.h>
 #include "style.h"
@@ -7,7 +7,7 @@
 namespace rc {
 namespace {
 
-constexpr int COLS = 64, ROWS = 34, PITCH = 5, ROLL_MS = 520, TURN_MS = 150;
+constexpr int COLS = 64, ROWS = 34, PITCH = 5, ROLL_MS = 520;
 
 struct Letter { char c; uint8_t w, row[7]; };
 const Letter LETTERS[] = {                                            // eigene Schrift, 5x7 Punkte
@@ -31,7 +31,7 @@ class MatrixStyle : public Style {
 public:
   bool draw(Canvas& c, const Scene& s, uint32_t now, bool full) override {
     if (!count_ || !sameGeometry(s, last_) || (s.ampm < 0) != (last_.ampm < 0)) for (Cell& k : cell_) k = Cell();
-    if (!count_ || s.dots.r != last_.dots.r || s.dots.g != last_.dots.g || s.dots.b != last_.dots.b || s.discs != last_.discs) { colors(s.dots); full = true; }
+    if (!count_ || s.dots.r != last_.dots.r || s.dots.g != last_.dots.g || s.dots.b != last_.dots.b) { colors(s.dots); full = true; }
     count_ = s.count;
     last_ = s;
     for (auto& row : next_) for (bool& p : row) p = false;
@@ -49,14 +49,14 @@ public:
       Cell& k = cell_[i];
       if (k.to != s.digit[i]) { k.from = k.to; k.to = s.digit[i]; k.start = now; k.rolling = true; }
       const int way = dh_ + 2;
-      int shift = k.rolling && !s.discs ? int((now - k.start) * uint32_t(way) / ROLL_MS) : way;
+      int shift = k.rolling ? int((now - k.start) * uint32_t(way) / ROLL_MS) : way;
       if (shift >= way) { shift = way; k.rolling = false; }
       for (int r = 0; r < dh_; r++)
         for (int q = 0; q < dw_; q++)
           if (dot(k.from, q, r + shift) || dot(k.to, q, r + shift - way)) set(x + q, top + r);
       x += dw_;
       if (i % 2 == 0) x += gap;
-      else if (i + 1 < count_) { if (s.sepOn || s.discs) separator(s.sep, x, sep, top); x += sep; }
+      else if (i + 1 < count_) { if (s.sepOn) separator(s.sep, x, sep, top); x += sep; }
     }
     if (line) {
       const char* day = s.label[0] ? s.label : s.showDay && s.weekday >= 0 ? SHORT_DAYS[s.english][s.weekday] : "";
@@ -73,7 +73,6 @@ public:
       text(t, (COLS - w) / 2, textY);
     }
 
-    if (s.discs) return flip(c, now, full);
     bool changed = full;
     for (int r = 0; r < ROWS; r++)
       for (int q = 0; q < COLS; q++)
@@ -132,49 +131,8 @@ private:
     }
   }
 
-  // Flip-Dot: Jede Scheibe dreht sich um die Schräge. Eine Welle läuft von links nach rechts, leicht unregelmäßig.
-  bool flip(Canvas& c, uint32_t now, bool full) {
-    bool changed = full;
-    for (int r = 0; r < ROWS; r++)
-      for (int q = 0; q < COLS; q++) {
-        if (next_[r][q] != now_[r][q]) {
-          now_[r][q] = next_[r][q];
-          turn_[r][q] = now + uint32_t(q * 5 + r * 2 + (q * 7 + r * 13) % 5 * 14);
-          turning_[r][q] = true;
-          if (full) turning_[r][q] = false;
-        }
-        if (!turning_[r][q] && !full) continue;
-        int stage = 4;
-        if (turning_[r][q]) {
-          const int32_t t = int32_t(now - turn_[r][q]);
-          stage = t < 0 ? 0 : t >= TURN_MS ? 4 : int(t * 5 / TURN_MS);
-          if (stage == 4) turning_[r][q] = false;
-        }
-        disc(c, q, r, now_[r][q] == (stage >= 2), stage);
-        changed = true;
-      }
-    return changed;
-  }
-
-  // stage 0 und 4 liegend, 1 und 3 halb gedreht, 2 von der Kante
-  void disc(Canvas& c, int q, int r, bool on, int stage) {
-    static const uint8_t SHAPE[3][PITCH][PITCH] = {
-      {{25, 90, 100, 90, 25}, {90, 100, 100, 100, 90}, {100, 100, 100, 100, 100}, {90, 100, 100, 100, 90}, {25, 90, 100, 90, 25}},
-      {{20, 60, 20, 0, 0}, {60, 100, 90, 30, 0}, {20, 90, 100, 90, 20}, {0, 30, 90, 100, 60}, {0, 0, 20, 60, 20}},
-      {{30, 10, 0, 0, 0}, {10, 80, 10, 0, 0}, {0, 10, 100, 10, 0}, {0, 0, 10, 80, 10}, {0, 0, 0, 10, 30}}};
-    const auto& shape = SHAPE[stage == 2 ? 2 : stage % 4 ? 1 : 0];
-    for (int j = 0; j < PITCH; j++)
-      for (int i = 0; i < PITCH; i++) {
-        const float gloss = 1.06f - (i + j) * .035f;          // Licht von links oben
-        const Rgb face = on ? color_ : Rgb{40, 40, 43};
-        const Rgb p = mix({9, 9, 10}, {uint8_t(clampf(face.r * gloss, 0, 255)), uint8_t(clampf(face.g * gloss, 0, 255)), uint8_t(clampf(face.b * gloss, 0, 255))}, shape[j][i] / 100.f);
-        c.px[(r * PITCH + j) * W + q * PITCH + i] = pack(p.r, p.g, p.b);
-      }
-  }
-
   // Farbstufen eines Punktes vom Rand zur Mitte; ausgeschaltet schimmert die Farbe nur schwach durch
   void colors(Rgb c) {
-    color_ = c;
     static const float LIT[6] = {.13f, .36f, 0, .92f, 1, 1}, DIM[6] = {.01f, .02f, 0, .07f, .09f, .11f};
     for (int i = 0; i < 6; i++) {
       on_[i]  = mix({0, 0, 0}, c, LIT[i]);
@@ -194,9 +152,7 @@ private:
 
   int   count_ = 0, dw_ = 12, dh_ = 22;
   Scene last_;
-  Rgb   on_[6], off_[6], color_;
-  uint32_t turn_[ROWS][COLS] = {};
-  bool  turning_[ROWS][COLS] = {};
+  Rgb   on_[6], off_[6];
   Cell  cell_[6];
   bool  now_[ROWS][COLS] = {}, next_[ROWS][COLS] = {};
 };

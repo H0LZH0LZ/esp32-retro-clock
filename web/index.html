@@ -153,8 +153,7 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <div id="flipbox"><div class="chk"><input type="checkbox" id="flip"><label for="flip" data-i="flip">Durch die Zwischenwerte blättern</label></div></div>
 <div id="runbox"><div class="chk"><input type="checkbox" id="nixrun"><label for="nixrun" data-i="nixrun">Zur vollen Stunde alle Ziffern durchlaufen</label></div></div>
 <div id="dotbox"><label for="dots" data-i="dots">Farbe der Leuchtpunkte</label>
-<div class="inl"><input type="color" id="dots"><button type="button" class="sec" id="dotDef" data-i="dotdef">Bernstein</button></div>
-<div class="chk"><input type="checkbox" id="discs"><label for="discs" data-i="discs">Flip-Dot: klappende Scheiben statt Leuchtpunkte</label></div></div>
+<div class="inl"><input type="color" id="dots"><button type="button" class="sec" id="dotDef" data-i="dotdef">Bernstein</button></div></div>
 <div id="segbox"><span class="lbl" data-i="seg16">Segmente je Ziffer</span>
 <div class="seg" id="seg16"><input type="radio" name="seg16" id="seg160" value="0"><label for="seg160">7</label><input type="radio" name="seg16" id="seg161" value="1"><label for="seg161">16</label></div></div>
 <span class="lbl" data-i="auto">Stil von selbst wechseln</span>
@@ -173,7 +172,7 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <div class="seg" id="h24"><input type="radio" name="h24" id="h241" value="1"><label for="h241" data-i="h1">24 Stunden</label><input type="radio" name="h24" id="h240" value="0"><label for="h240" data-i="h0">12 Stunden</label></div>
 <div class="chk"><input type="checkbox" id="zero"><label for="zero" data-i="zero">Führende Null (08:15 statt 8:15)</label></div>
 <div class="chk"><input type="checkbox" id="blink"><label for="blink" data-i="blink">Doppelpunkt blinkt</label></div>
-<small data-i="h_blink">Nicht bei Klappen und Flip-Dot.</small>
+<small data-i="h_blink">Nicht bei den Klappen, dort ist er aufgemalt.</small>
 <label for="datefmt" data-i="datefmt">Datumsformat</label>
 <select id="datefmt"><option value="0"></option><option value="1">25.12.26</option><option value="2">25/12/26</option><option value="3">12/25/26</option><option value="4">26-12-25</option></select>
 <span class="lbl" data-i="lang">Sprache auf dem Display</span>
@@ -291,8 +290,8 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 const EN={title:'Retro Clock',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',
 s_style:'Style',s_show:'Display',s_light:'Brightness',s_time:'Time',s_alarm:'Alarm and timer',s_access:'Access',s_wifi:'Wi-Fi',s_status:'Status',s_logt:'Log',s_reset:'Reset',
 kboot:'short: style · long: Wi-Fi',kkey:'short: date · long: brightness',cap:'Live picture of the display. The buttons work like those on the board.',
-style:'Look like',st0:'Split-flap',st5:'Dot matrix',st6:'Word clock',discs:'Flip-dot: turning discs instead of lights',seg16:'Segments per digit',dots:'Colour of the dots',dotdef:'Amber',flip:'Flip through the values in between',nixrun:'Run through all digits on the hour',autoset:'These styles take part',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
-seconds:'Seconds',weekday:'Weekday',h_weekday:'Not with the LED, it only shows digits. The word clock only shows time (in 5-minute steps) and weekday.',date:'Date',h24:'Hours',h1:'24 hours',h0:'12 hours',zero:'Leading zero (08:15 instead of 8:15)',blink:'Blinking colon',h_blink:'Not with split-flap and flip-dot.',
+style:'Look like',st0:'Split-flap',st5:'Dot matrix',st6:'Word clock',seg16:'Segments per digit',dots:'Colour of the dots',dotdef:'Amber',flip:'Flip through the values in between',nixrun:'Run through all digits on the hour',autoset:'These styles take part',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
+seconds:'Seconds',weekday:'Weekday',h_weekday:'Not with the LED, it only shows digits. The word clock only shows time (in 5-minute steps) and weekday.',date:'Date',h24:'Hours',h1:'24 hours',h0:'12 hours',zero:'Leading zero (08:15 instead of 8:15)',blink:'Blinking colon',h_blink:'Not on the split-flap board, there it is painted on.',
 datefmt:'Date format',lang:'Language on the display',rot:'Turn the display by 180°',
 bright:'Brightness',night:'Dim at night',nfrom:'From',nto:'To',nbright:'Brightness at night',h_nbright:'Far left turns the display off. A button press then switches it on for 10 seconds.',nfade:'Soft transition',h_nfade:'This is how long the brightness glides down from the start and up again from the end.',
 alarm:'Alarm',altime:'Alarm time',aldays:'On these days',h_aldays:'No day selected: the alarm only rings once.',timer:'Timer, minutes',h_ring:'The board has no speaker: the display flashes brightly for up to 5 minutes. BOOT switches it off, KEY delays the alarm by 9 minutes.',
@@ -380,7 +379,7 @@ if(!window.DEMO)live();
  b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();down()}});
  b.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();up()}})});
 // ---- Einstellungen ----
-const RANGES=['bright','nbright','nfade'],MULTI=['autoset','aldays'],CHECKS=['discs','flip','nixrun','alarm','seconds','weekday','date','zero','blink','night','rot'],SEGS=['style','seg16','auto','h24','lang'],TIMES=['nfrom','nto','altime'];
+const RANGES=['bright','nbright','nfade'],MULTI=['autoset','aldays'],CHECKS=['flip','nixrun','alarm','seconds','weekday','date','zero','blink','night','rot'],SEGS=['style','seg16','auto','h24','lang'],TIMES=['nfrom','nto','altime'];
 const DOTS=['dotr','dotg','dotb'],rgb=h=>Object.fromEntries(DOTS.map((k,i)=>[k,parseInt(h.substr(1+2*i,2),16)]));
 let picking=false;   // solange die Farbauswahl offen ist, nicht dazwischenfunken
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');

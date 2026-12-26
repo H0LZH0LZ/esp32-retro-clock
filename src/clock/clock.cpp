@@ -67,7 +67,6 @@ Scene Clock::scene() const {
   s.english = en;
   s.seg16 = set[P_SEG16] && set[P_STYLE] == STYLE_LED;
   s.dots = {uint8_t(set[P_DOT_R]), uint8_t(set[P_DOT_G]), uint8_t(set[P_DOT_B])};
-  s.discs = set[P_DISCS];
   if (time_.valid) { s.hour = time_.hour; s.minute = time_.minute; }
   s.count = set[P_SECONDS] || dateOn_ ? 6 : 4;
   s.weekday = time_.valid ? time_.weekday : -1;

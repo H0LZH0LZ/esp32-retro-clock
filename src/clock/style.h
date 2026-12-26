@@ -28,7 +28,6 @@ struct Scene {                 // was gerade anzuzeigen ist, ohne jede Gestaltun
   int8_t  month = -1, day = -1;    // 0 = Januar; -1 = nicht anzeigen
   bool    monthFirst = false;  // December 25 statt 25 December
   bool    flip = true;         // Klappen blättern durch die Zwischenwerte
-  bool    discs = false;       // Punktmatrix als Flip-Dot
   int8_t  hour = -1, minute = 0;   // für die Wortuhr, -1 = unbekannt
   bool    run = false;         // Ziffernlauf: schnell überblenden
 };
