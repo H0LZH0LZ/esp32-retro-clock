@@ -4,7 +4,7 @@
 
 Clock for the **LILYGO T-Display-S3** that switches between six vintage display technologies.
 
-![All styles changing to 20:00](docs/img/retro-clock.gif)
+<img src="docs/img/retro-clock.gif" width="320" alt="All styles changing to 20:00">
 
 **[Project page with browser installation](https://h0lzh0lz.github.io/esp32-retro-clock/?lang=en)** · **[Demo](https://h0lzh0lz.github.io/esp32-retro-clock/demo/?lang=en)**
 
@@ -18,11 +18,13 @@ Clock for the **LILYGO T-Display-S3** that switches between six vintage display 
 - brightness and night dimming
 - settings page with live picture, status and log, in German and English
 
-| Split-flap | Nixie | VFD |
-|---|---|---|
-| ![Klappen](docs/img/klappen.png) | ![Nixie](docs/img/nixie.png) | ![VFD](docs/img/vfd.png) |
-| **LED** | **LCD** | **Dot matrix** |
-| ![LED](docs/img/led.png) | ![LCD](docs/img/lcd.png) | ![Punktmatrix](docs/img/punktmatrix.png) |
+| Split-flap | Nixie |
+|:---:|:---:|
+| <img src="docs/img/klappen.png" width="320" alt="Split-flap"> | <img src="docs/img/nixie.png" width="320" alt="Nixie"> |
+| **VFD** | **LED** |
+| <img src="docs/img/vfd.png" width="320" alt="VFD"> | <img src="docs/img/led.png" width="320" alt="LED"> |
+| **LCD** | **Dot matrix** |
+| <img src="docs/img/lcd.png" width="320" alt="LCD"> | <img src="docs/img/punktmatrix.png" width="320" alt="Dot matrix"> |
 
 ## Installation
 

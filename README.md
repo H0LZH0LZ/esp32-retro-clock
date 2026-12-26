@@ -4,7 +4,7 @@
 
 Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sechs alten Techniken umschalten lässt.
 
-![Alle Stile beim Wechsel auf 20:00](docs/img/retro-clock.gif)
+<img src="docs/img/retro-clock.gif" width="320" alt="Alle Stile beim Wechsel auf 20:00">
 
 **[Projektseite mit Installation im Browser](https://h0lzh0lz.github.io/esp32-retro-clock/?lang=de)** · **[Demo](https://h0lzh0lz.github.io/esp32-retro-clock/demo/?lang=de)**
 
@@ -18,11 +18,13 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sechs alten Te
 - Helligkeit und Nachtabsenkung
 - Einstellungsseite mit Live-Bild, Status und Protokoll, deutsch und englisch
 
-| Klappen | Nixie | VFD |
-|---|---|---|
-| ![Klappen](docs/img/klappen.png) | ![Nixie](docs/img/nixie.png) | ![VFD](docs/img/vfd.png) |
-| **LED** | **LCD** | **Punktmatrix** |
-| ![LED](docs/img/led.png) | ![LCD](docs/img/lcd.png) | ![Punktmatrix](docs/img/punktmatrix.png) |
+| Klappen | Nixie |
+|:---:|:---:|
+| <img src="docs/img/klappen.png" width="320" alt="Klappen"> | <img src="docs/img/nixie.png" width="320" alt="Nixie"> |
+| **VFD** | **LED** |
+| <img src="docs/img/vfd.png" width="320" alt="VFD"> | <img src="docs/img/led.png" width="320" alt="LED"> |
+| **LCD** | **Punktmatrix** |
+| <img src="docs/img/lcd.png" width="320" alt="LCD"> | <img src="docs/img/punktmatrix.png" width="320" alt="Punktmatrix"> |
 
 ## Installation
 
