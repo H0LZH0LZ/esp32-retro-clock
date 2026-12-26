@@ -18,7 +18,7 @@ protected:
 
   void prepare(const Scene& s) override {
     big_ = s.count == 4;
-    if (big_) shape_ = {52, s.line ? 100.f : 118.f, 9.2f, 1.6f}; else shape_ = {34, 70, 6.2f, 1.3f};
+    if (big_) shape_ = {52, s.line ? 100.f : 118.f, 9.2f, 1.6f, .45f}; else shape_ = {34, 70, 6.2f, 1.3f, .45f};
     const float gap = evenGap(shape_.h + CAP_M, 2);
     cy_ = s.line ? H - gap - shape_.h / 2 : H / 2.f;
     captionY_ = int(gap + .5f) - CAP_M_TOP;

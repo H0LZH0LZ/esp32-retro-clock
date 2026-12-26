@@ -42,6 +42,7 @@ protected:
   virtual uint32_t flickerMs() const { return 0; }                             // 0 = brennt ruhig
   virtual void   labels(const Scene& s) { (void)s; }                           // weitere Lichter, mit addText
 
+  virtual bool   covers() const { return false; }                              // Licht überdeckt den Untergrund, statt sich zu addieren
   virtual bool   dark(Rgb& ink) const { (void)ink; return false; }             // LCD: Maske deckt mit dieser Farbe ab, statt zu leuchten
 
   // Leuchtender Text in das Licht des aktuellen Bildes

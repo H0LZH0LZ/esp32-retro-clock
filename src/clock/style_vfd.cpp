@@ -19,7 +19,7 @@ protected:
 
   void prepare(const Scene& s) override {
     big_ = s.count == 4;
-    if (big_) shape_ = {47, 94, 8.6f, 2}; else shape_ = {32, 66, 6.2f, 1.6f};
+    if (big_) shape_ = {47, 94, 8.6f, 2, .45f}; else shape_ = {32, 66, 6.2f, 1.6f, .45f};
     
     const int rows = s.showDay + s.showDate;               // Wochentage darüber, Datum darunter
     const float gap = evenGap(shape_.h + rows * CAP_S, rows + 1);
