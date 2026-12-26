@@ -2,7 +2,7 @@
 
 Uhr für das LILYGO T-Display-S3 mit umschaltbarem Retro-Stil: Klappen, Nixie, VFD und weitere.
 
-**Stand (2026-12-25):** Version 1.1.1 gebaut, dazu schon die Stile der Version 2. Tests, Demo und Seiten am PC
+**Stand (2026-12-26):** Version 1.1.1 gebaut, dazu schon die Stile der Version 2. Tests, Demo und Seiten am PC
 geprüft, **noch nicht am Board getestet**. Der Auftrag steht in [`STARTAUFTRAG.md`](STARTAUFTRAG.md), spätere
 Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 
@@ -16,6 +16,7 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 - Sekunden, Wochentag und Datum einzeln über die Einstellungsseite. KEY kurz zeigt das Datum 6 s groß.
 - Alles steht mittig: gleiche Ränder links und rechts, gleiche Abstände zwischen den Ziffern und zum Doppelpunkt, Zeilen
   senkrecht gleichmäßig verteilt (`evenGap()` in `style.h`, geprüft von `testCentered()`).
+- Geprüfte Änderungen ohne Nachfrage direkt auf `main` pushen (vom Nutzer am 2026-12-26 erlaubt), danach prüfen, ob die Seite online ist.
 - Offen (nur Ideen): Flip-Dot, Binäruhr, Wortuhr.
 
 ### Aufbau
