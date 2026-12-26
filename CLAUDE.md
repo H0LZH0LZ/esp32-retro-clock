@@ -13,7 +13,7 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
   LED rot, LCD graugrün, Punktmatrix frei wählbar, Standard Bernstein.
 - Akzentfarbe von Projektseite, Demo, Einstellungsseite, Schnellstart (immer schwarz) und der Kachel auf der Übersichtsseite: schwarz im hellen, weiß im dunklen Modus.
 - Nixie **ohne Glasröhren**.
-- LED umschaltbar zwischen 16 (Standard) und 7 Segmenten. Segmente sollen echt aussehen: Gehrung, schmale Fugen.
+- LED umschaltbar zwischen 7 (Standard, Wunsch vom 2026-12-26) und 16 Segmenten. Segmente sollen echt aussehen: Gehrung, schmale Fugen.
 - Sekunden, Wochentag und Datum einzeln über die Einstellungsseite. KEY kurz zeigt das Datum 6 s groß.
 - Alles steht mittig: gleiche Ränder links und rechts, gleiche Abstände zwischen den Ziffern und zum Doppelpunkt, Zeilen
   senkrecht gleichmäßig verteilt (`evenGap()` in `style.h`, geprüft von `testCentered()`).

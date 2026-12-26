@@ -26,7 +26,7 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"seconds",  0, 1, 0},
   {"weekday",  0, 1, 1},
   {"date",     0, 1, 1},
-  {"seg16",    0, 1, 1},               // LED: 1 = 16 Segmente, 0 = 7
+  {"seg16",    0, 1, 0},               // LED: 1 = 16 Segmente, 0 = 7
   {"dotr",     0, 255, 255},           // Punktmatrix: Farbe der Leuchtpunkte, Standard Bernstein
   {"dotg",     0, 255, 166},
   {"dotb",     0, 255, 26},
