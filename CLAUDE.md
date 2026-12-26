@@ -2,7 +2,7 @@
 
 Uhr für das LILYGO T-Display-S3 mit umschaltbarem Retro-Stil: Klappen, Nixie, VFD und weitere.
 
-**Stand (2026-12-26):** Version 1.1.1 gebaut, dazu schon die Stile der Version 2. Tests, Demo und Seiten am PC
+**Stand (2026-12-26):** Version 1.2 mit sanfter Nachtabsenkung, Stilauswahl, blätternden Klappen, Nixie-Ziffernlauf, Wecker, Timer und Seitenpasswort. Tests, Demo und Seiten am PC
 geprüft, **noch nicht am Board getestet**. Der Auftrag steht in [`STARTAUFTRAG.md`](STARTAUFTRAG.md), spätere
 Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 
@@ -21,14 +21,18 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 - Alles steht mittig: gleiche Ränder links und rechts, gleiche Abstände zwischen den Ziffern und zum Doppelpunkt, Zeilen
   senkrecht gleichmäßig verteilt (`evenGap()` in `style.h`, geprüft von `testCentered()`).
 - Geprüfte Änderungen ohne Nachfrage direkt auf `main` pushen (vom Nutzer am 2026-12-26 erlaubt), danach prüfen, ob die Seite online ist.
-- Offen (nur Ideen): Flip-Dot, Binäruhr, Wortuhr.
+- Klappen blättern durch die Zwischenwerte, auch Wochentag, Tag, Monat und AM/PM sind Klappen (`Plate` in `style_flap.cpp`).
+- Wecker und Timer stecken in `Clock` (ohne Hardware, getestet): Das Display blinkt einmal je Sekunde umgekehrt, höchstens 5 Minuten.
+- Passwort der Einstellungsseite: `src/auth.*`, Schlüssel in `X-Token`; über das Setup-WLAN immer ohne, damit man sich nicht aussperrt.
+- `-fno-gcse` in `platformio.ini` nicht entfernen, sonst bricht GCC 8.4 beim Zeichencode ab.
+- Flip-Dot ist kein eigener Stil, sondern eine Einstellung der Punktmatrix. Keine Binäruhr (Entscheidung vom 2026-12-26).
 
 ### Aufbau
 | Pfad | Inhalt |
 |---|---|
 | `src/clock/` | Uhr ohne Hardware: `clock.*` (Inhalt, Tasten, Einblendungen), `style_*.cpp` (je Stil eine Datei), `light.*` (Lichtmasken für Nixie, VFD, LED, LCD), `segment.h` (7/16 Segmente), `settings.h` (alle Einstellungen mit Grenzen) |
 | `src/main.cpp`, `app.h` | Kern 1: Display, Tasten, Uhrzeit. Gemeinsamer Zustand nur mit `app::Lock` |
-| `src/net.*`, `src/web.*` | Kern 0: WLAN und Einstellungsseite, Schnittstelle in `web.h` beschrieben |
+| `src/net.*`, `src/web.*`, `src/auth.*` | Kern 0: WLAN und Einstellungsseite, Schnittstelle in `web.h` beschrieben |
 | `web/index.html` | Einstellungsseite, zugleich Demo (mit `mock-api.js` und `clock-view.js`); `src/webpage.h` wird beim Bauen daraus erzeugt |
 | `web/project.html` | Projektseite |
 | `tools/build_web.sh` | baut alles nach `site/`, mit `NO_FIRMWARE=1` nur die Seiten |
@@ -36,7 +40,7 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 - **Neuer Stil:** Datei `style_x.cpp`, `makeX()` in `style.h`, `StyleId` in `settings.h`, `STYLE_NAMES` und `makeStyle()` in
   `clock.cpp`, Auswahl in `web/index.html`, `figure` in der Bühne von `web/project.html` (wischbar, Punkte entstehen von selbst), Name in `tools/make_gif.py`.
 - **Compiler (GCC 8.4):** bricht bei Funktionen mit sehr vielen Gleitkommawerten mit „insn does not satisfy its
-  constraints“ ab. Dann die Funktion aufteilen oder vereinfachen. Nach Änderungen am Zeichencode immer `pio run`.
+  constraints“ ab, deshalb `-fno-gcse`. Hilft das nicht, die Funktion aufteilen oder vereinfachen. Nach Änderungen am Zeichencode immer `pio run`.
 
 ## Gemeinsamer Standard (gilt für alle meine ESP-Projekte)
 

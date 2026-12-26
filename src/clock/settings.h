@@ -9,7 +9,8 @@ namespace rc {
 enum Param : uint8_t {
   P_STYLE, P_AUTO, P_SECONDS, P_WEEKDAY, P_DATE, P_SEG16, P_DOT_R, P_DOT_G, P_DOT_B,
   P_H24, P_ZERO, P_BLINK, P_DATEFMT, P_LANG,
-  P_BRIGHT, P_NIGHT, P_NFROM, P_NTO, P_NBRIGHT, P_ROT, P_TZ, PARAM_COUNT
+  P_BRIGHT, P_NIGHT, P_NFROM, P_NTO, P_NBRIGHT, P_ROT, P_TZ,
+  P_AUTOSET, P_FLIP, P_NIXRUN, P_NFADE, P_ALARM, P_ALTIME, P_ALDAYS, P_TIMER, PARAM_COUNT   // höchstens 32 (app::changed)
 };
 
 enum StyleId : uint8_t { STYLE_FLAP, STYLE_NIXIE, STYLE_VFD, STYLE_LED, STYLE_LCD, STYLE_MATRIX, STYLE_COUNT };
@@ -39,9 +40,17 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"night",    0, 1, 0},               // Nachtabsenkung
   {"nfrom",    0, 1439, 22 * 60},      // ... von, Minuten seit Mitternacht
   {"nto",      0, 1439, 6 * 60},       // ... bis
-  {"nbright",  1, 100, 10},            // ... Helligkeit, %
+  {"nbright",  0, 100, 10},            // ... Helligkeit, %; 0 = Display aus
   {"rot",      0, 1, 0},               // 1 = um 180° gedreht
   {"tz",       0, TZ_COUNT - 1, 0},
+  {"autoset",  1, (1 << STYLE_COUNT) - 1, (1 << STYLE_COUNT) - 1},   // Stile für den automatischen Wechsel, ein Bit je StyleId
+  {"flip",     0, 1, 1},               // Klappen blättern durch die Zwischenwerte
+  {"nixrun",   0, 1, 1},               // Nixie: zur vollen Stunde laufen alle Ziffern durch
+  {"nfade",    0, 120, 30},            // Übergang der Nachtabsenkung, Minuten
+  {"alarm",    0, 1, 0},               // Wecker
+  {"altime",   0, 1439, 7 * 60},       // ... Uhrzeit, Minuten seit Mitternacht
+  {"aldays",   0, 127, 127},           // ... Wochentage, Bit 0 = Montag; 0 = nur einmal
+  {"timer",    1, 599, 10},            // Timer, Minuten
 };
 
 struct Settings {

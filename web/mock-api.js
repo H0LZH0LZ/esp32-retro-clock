@@ -2,7 +2,7 @@
    Die Uhr selbst ist echt, sie läuft als WebAssembly (web/clock-view.js). */
 window.DEMO = true;
 (function () {
-  var real = window.fetch, t0 = Date.now(), nets = ['FRITZ!Box Demo'], appass = 0, scanAt = 0, host = 'retro-clock', ntp = 'de.pool.ntp.org';
+  var real = window.fetch, t0 = Date.now(), nets = ['FRITZ!Box Demo'], appass = 0, password = 0, scanAt = 0, host = 'retro-clock', ntp = 'de.pool.ntp.org';
   var found = [['FRITZ!Box Demo', -52, 0], ['Werkstatt', -64, 0], ['Wohnzimmer', -71, 0], ['Gast', -83, 1]];
   var log = [], src = 2, syncAt = Date.now();
   var view = window.view = new ClockView(document.getElementById('lcd'));
@@ -37,12 +37,20 @@ window.DEMO = true;
     }
     if (path === '/api/defaults') { for (k in p) { if (k !== 'lang') { view.set(k, p[k][3]); } } view.zone(''); note('Einstellungen auf Standard zurückgesetzt'); return config(); }
     if (path === '/api/press') { view.press(d.get('key'), d.get('long') === '1'); return config(); }
+    if (path === '/api/timer') { view.timer(+d.get('start') || 0); return { r: 'ok' }; }
+    if (path === '/api/ringoff') { view.ringOff(); return { r: 'ok' }; }
+    if (path === '/api/password') {
+      var pw = d.get('pw');
+      if (pw && pw.length < 4) { return { r: 'short' }; }
+      password = pw ? 1 : 0;
+      return { r: 'ok', token: '' };
+    }
     if (path === '/api/time') { if (d.get('force')) { src = 1; view.real(); window.demoText(); note('Uhrzeit vom Browser übernommen'); } return { r: 'ok' }; }
     if (path === '/api/reset' || path === '/api/restart') { t0 = Date.now(); note('Retro-Uhr Demo'); return { r: 'ok' }; }
     if (path === '/api/status') {
       var on = nets.length > 0;
       return { base: host, host: host + '-1', boards: [], online: +on, ssid: nets[0] || '', ip: on ? '192.168.178.42' : '', rssi: on ? -52 : 0, ap: +!on, appass: appass, fps: view.fps || 0,
-               heap: 96, psram: 7900, up: Math.round((Date.now() - t0) / 1000), night: 0, src: src, sync: src === 2 ? Math.round((Date.now() - syncAt) / 1000) : -1,
+               heap: 96, psram: 7900, up: Math.round((Date.now() - t0) / 1000), night: 0, ring: view.ring(), snooze: view.snooze(), timer: view.timerLeft(), pw: password, src: src, sync: src === 2 ? Math.round((Date.now() - syncAt) / 1000) : -1,
                v: 'Demo', time: stamp(), nets: nets };
     }
     if (path === '/api/scan') { scanAt = Date.now(); return { running: 1 }; }

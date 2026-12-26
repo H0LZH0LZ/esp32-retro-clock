@@ -13,10 +13,11 @@ Clock for the **LILYGO T-Display-S3** that switches between six vintage display 
 ## Features
 
 - time with or without seconds, 12 or 24 hours, weekday and date switchable separately
-- style by button, in the browser or automatically (hourly, daily), LED with 7 or 16 segments, dot matrix in any colour
+- style by button, in the browser or automatically (hourly, daily, with a selection), LED with 7 or 16 segments, dot matrix in any colour
 - sets itself over the internet, including daylight saving time; without internet it takes the time from your phone
-- brightness and night dimming
-- settings page with live picture, status and log, in German and English
+- brightness with a soft transition into the night, completely off if you like
+- alarm and timer with a flashing display
+- settings page with live picture, status and log, in German and English, with a password if you like
 
 <!-- Fixed column width: in a Markdown table the pictures end up in different sizes on a phone -->
 <table>
@@ -55,6 +56,8 @@ Connect your phone to the Wi-Fi `Retro-Clock`, open `http://192.168.4.1` and cho
 | BOOT | next style | show Wi-Fi info, open setup Wi-Fi |
 | KEY | date large for a few seconds | brightness |
 
+When the alarm rings the display flashes brightly, as the board has no speaker. `BOOT` switches it off, `KEY` delays it by 9 minutes, after 5 minutes it stops by itself. While the timer is running, a short press on `KEY` switches between timer and time. If the display is completely off at night, the first button press only switches it on for 10 seconds.
+
 ### Settings in the browser
 
 In your home network at `http://retro-clock.local`, in the setup Wi-Fi at `http://192.168.4.1`. Without a board you can try everything in the [demo](https://h0lzh0lz.github.io/esp32-retro-clock/demo/?lang=en). Several boards on the same network number themselves: the first is called `retro-clock-1.local`, the second `retro-clock-2.local`. The first one also answers to `retro-clock.local`.
@@ -64,7 +67,10 @@ In your home network at `http://retro-clock.local`, in the setup Wi-Fi at `http:
 | Look like | split-flap, Nixie, VFD, LED, LCD or dot matrix | split-flap |
 | Segments per digit | LED only: 7 or 16 | 7 |
 | Colour of the dots | dot matrix only: any colour | amber |
+| Flip through the values in between | split-flap only: from 5 through 6, 7, 8, 9 to 0, like at the station | on |
+| Run through all digits | Nixie only: once, shortly after the hour | on |
 | Change style automatically | off, hourly or daily | off |
+| These styles take part | selection for the automatic change | all |
 | Seconds | on or off | off |
 | Weekday | on or off, not with the LED | on |
 | Date | on or off | on |
@@ -75,16 +81,20 @@ In your home network at `http://retro-clock.local`, in the setup Wi-Fi at `http:
 | Language on the display | German or English | German |
 | Turn the display by 180° | for the USB socket on the other side | off |
 | Brightness | 5 to 100 % | 80 % |
-| Dim at night | with start, end and its own brightness (1 to 100 %) | off; 22:00 to 6:00, 10 % |
+| Dim at night | with start, end and its own brightness (0 to 100 %, 0 = display off) | off; 22:00 to 6:00, 10 % |
+| Soft transition | how long the brightness glides at the start and end of the night (0 to 120 minutes) | 30 minutes |
+| Alarm | time and weekdays; without a day it rings once | off; 7:00 |
+| Timer | 1 to 599 minutes, the display counts down | 10 minutes |
 | Time zone | 24 zones, daylight saving time changes by itself | Europe/Berlin |
 | Time server (NTP) | your own server is possible, e.g. the router | de.pool.ntp.org |
 | Name in the network | address of the page, always followed by `.local` | retro-clock |
+| Password of the page | at least 4 characters, empty = none | none |
 
 Everything takes effect at once and stays saved. The page also shows a live picture of the display, the status and a log. “Settings to defaults” keeps Wi-Fi, network name and time server, “Delete everything” does not.
 
 **Wi-Fi:** up to 8 networks can be saved, the board picks the strongest. The ESP32 only supports 2.4 GHz. You can set a password for the setup Wi-Fi (8 to 63 characters). Forgotten? Long-press `BOOT`, the display shows it.
 
-**Security:** the page has no password of its own: anyone on the same Wi-Fi can change the settings. It never shows saved Wi-Fi passwords.
+**Security:** You can protect the settings page with a password; by default anyone on the same Wi-Fi can open it. Forgotten? Long-press `BOOT` and connect to the setup Wi-Fi, it works there without one; so give the setup Wi-Fi a password too. The password is sent unencrypted over the Wi-Fi, so do not use an important one. The page never shows saved Wi-Fi passwords.
 
 ## Hardware
 

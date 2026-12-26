@@ -24,6 +24,11 @@ struct Scene {                 // was gerade anzuzeigen ist, ohne jede Gestaltun
   char    caption[40] = "";    // Wochentag und Datum ausgeschrieben, z. B. "Freitag, 25. Dezember"
   char    date[12] = "";       // Datum in Ziffern, leer = nicht anzeigen
   char    shortDate[10] = "";  // ... mit zweistelligem Jahr
+  char    label[8] = "";       // statt Wochentag und Datum: "TIMER"
+  int8_t  month = -1, day = -1;    // 0 = Januar; -1 = nicht anzeigen
+  bool    monthFirst = false;  // December 25 statt 25 December
+  bool    flip = true;         // Klappen blättern durch die Zwischenwerte
+  bool    run = false;         // Ziffernlauf: schnell überblenden
 };
 
 // Gleiche Größe und Lage der Ziffern?
@@ -38,6 +43,9 @@ inline bool sameBase(const Scene& a, const Scene& b) {
   return !strcmp(a.caption, b.caption);
 }
 
+// Ausgeschrieben, [0] deutsch, [1] englisch
+extern const char* const DAYS[2][7];
+extern const char* const MONTHS[2][12];
 // Wochentage kurz, 0 = Montag, [0] deutsch, [1] englisch
 extern const char* const SHORT_DAYS[2][7];
 

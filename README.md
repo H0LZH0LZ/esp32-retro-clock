@@ -13,10 +13,11 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sechs alten Te
 ## Funktionen
 
 - Uhrzeit mit oder ohne Sekunden, 12 oder 24 Stunden, Wochentag und Datum einzeln schaltbar
-- Stil per Taste, im Browser oder von selbst (stündlich, täglich), LED mit 7 oder 16 Segmenten, Punktmatrix in beliebiger Farbe
+- Stil per Taste, im Browser oder von selbst (stündlich, täglich, mit Auswahl), LED mit 7 oder 16 Segmenten, Punktmatrix in beliebiger Farbe
 - stellt sich über das Internet, samt Sommerzeit; ohne Internet übernimmt sie die Uhrzeit vom Handy
-- Helligkeit und Nachtabsenkung
-- Einstellungsseite mit Live-Bild, Status und Protokoll, deutsch und englisch
+- Helligkeit mit sanftem Übergang in die Nacht, auf Wunsch ganz aus
+- Wecker und Timer mit blinkendem Display
+- Einstellungsseite mit Live-Bild, Status und Protokoll, deutsch und englisch, auf Wunsch mit Passwort
 
 <!-- Feste Spaltenbreite: In einer Markdown-Tabelle werden die Bilder am Handy verschieden groß -->
 <table>
@@ -55,6 +56,8 @@ Handy mit dem WLAN `Retro-Clock` verbinden, `http://192.168.4.1` öffnen, eigene
 | BOOT | nächster Stil | WLAN-Info anzeigen, Setup-WLAN öffnen |
 | KEY | Datum einige Sekunden groß | Helligkeit |
 
+Klingelt der Wecker, blinkt das Display hell, denn das Board hat keinen Lautsprecher. `BOOT` schaltet aus, `KEY` verschiebt um 9 Minuten, nach 5 Minuten hört es von selbst auf. Läuft der Timer, wechselt `KEY` kurz zwischen Timer und Uhrzeit. Ist das Display nachts ganz aus, schaltet der erste Tastendruck es nur für 10 Sekunden ein.
+
 ### Einstellungen im Browser
 
 Im Heimnetz unter `http://retro-clock.local`, im Setup-WLAN unter `http://192.168.4.1`. Ohne Board kannst du alles in der [Demo](https://h0lzh0lz.github.io/esp32-retro-clock/demo/?lang=de) ausprobieren. Mehrere Boards im selben Netz nummerieren sich selbst: Das erste heißt `retro-clock-1.local`, das zweite `retro-clock-2.local`. Auf `retro-clock.local` hört das erste.
@@ -64,7 +67,10 @@ Im Heimnetz unter `http://retro-clock.local`, im Setup-WLAN unter `http://192.16
 | Stil | Klappen, Nixie, VFD, LED, LCD oder Punktmatrix | Klappen |
 | Segmente je Ziffer | nur LED: 7 oder 16 | 7 |
 | Farbe der Leuchtpunkte | nur Punktmatrix: beliebige Farbe | Bernstein |
+| Durch die Zwischenwerte blättern | nur Klappen: von 5 über 6, 7, 8, 9 auf 0, wie am Bahnhof | ein |
+| Ziffern durchlaufen | nur Nixie: einmal kurz nach der vollen Stunde | ein |
 | Stil von selbst wechseln | aus, stündlich oder täglich | aus |
+| Diese Stile machen mit | Auswahl für den automatischen Wechsel | alle |
 | Sekunden | ein oder aus | aus |
 | Wochentag | ein oder aus, nicht bei der LED | ein |
 | Datum | ein oder aus | ein |
@@ -75,16 +81,20 @@ Im Heimnetz unter `http://retro-clock.local`, im Setup-WLAN unter `http://192.16
 | Sprache auf dem Display | Deutsch oder Englisch | Deutsch |
 | Display um 180° drehen | für die USB-Buchse auf der anderen Seite | aus |
 | Helligkeit | 5 bis 100 % | 80 % |
-| Nachts abdunkeln | mit Beginn, Ende und eigener Helligkeit (1 bis 100 %) | aus; 22 bis 6 Uhr, 10 % |
+| Nachts abdunkeln | mit Beginn, Ende und eigener Helligkeit (0 bis 100 %, 0 = Display aus) | aus; 22 bis 6 Uhr, 10 % |
+| Sanfter Übergang | so lange gleitet die Helligkeit am Anfang und am Ende der Nacht (0 bis 120 Minuten) | 30 Minuten |
+| Wecker | Weckzeit und Wochentage; ohne Tag klingelt er einmal | aus; 7:00 Uhr |
+| Timer | 1 bis 599 Minuten, das Display zählt rückwärts | 10 Minuten |
 | Zeitzone | 24 Zonen, Sommerzeit stellt sich von selbst um | Europe/Berlin |
 | Zeitserver (NTP) | eigener Server möglich, z. B. der Router | de.pool.ntp.org |
 | Name im Netz | Adresse der Seite, dahinter gehört immer `.local` | retro-clock |
+| Passwort der Seite | mindestens 4 Zeichen, leer = keins | keins |
 
 Alles wirkt sofort und bleibt gespeichert. Dazu zeigt die Seite ein Live-Bild des Displays, den Status und ein Protokoll. „Einstellungen auf Standard“ lässt WLAN, Name im Netz und Zeitserver stehen, „Alles löschen“ nicht.
 
 **WLAN:** Bis zu 8 Netze lassen sich speichern, das Board nimmt das stärkste. Der ESP32 kann nur 2,4 GHz. Für das Setup-WLAN kannst du ein Passwort festlegen (8 bis 63 Zeichen). Vergessen? `BOOT` lang drücken, das Display zeigt es an.
 
-**Sicherheit:** Die Seite hat kein eigenes Passwort: Wer im selben WLAN ist, kann die Einstellungen ändern. Gespeicherte WLAN-Passwörter zeigt sie nie an.
+**Sicherheit:** Auf Wunsch schützt du die Einstellungsseite mit einem Passwort, ab Werk kann sie jeder im selben WLAN öffnen. Vergessen? `BOOT` lang drücken und mit dem Setup-WLAN verbinden, dort geht es ohne; gib deshalb auch dem Setup-WLAN ein Passwort. Im WLAN wird das Passwort unverschlüsselt übertragen, nimm also kein wichtiges. Gespeicherte WLAN-Passwörter zeigt die Seite nie an.
 
 ## Hardware
 

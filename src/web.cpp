@@ -2,6 +2,7 @@
 #include <WebServer.h>
 #include <WiFi.h>
 #include "app.h"
+#include "auth.h"
 #include "config.h"
 #include "log.h"
 #include "names.h"
@@ -34,11 +35,26 @@ void json(const String& s) {
 }
 void result(const char* code) { json(String("{\"r\":\"") + code + "\"}"); }   // Text dazu hat die Seite
 
+// Über das Setup-WLAN geht es immer ohne Passwort: Wer es mit der Taste öffnet, steht vor der Uhr.
+// So kommt man auch mit vergessenem Passwort wieder hinein.
+bool allowed() {
+  if (!auth::enabled() || (net::apOn() && server.client().localIP() == WiFi.softAPIP())) return true;
+  return auth::valid(server.header("X-Token"));
+}
+
+void onGet(const char* path, void (*handler)()) {
+  server.on(path, HTTP_GET, [handler] {
+    if (!allowed()) { server.send(401, "application/json", "{\"r\":\"login\"}"); return; }
+    handler();
+  });
+}
+
 // Ändernde Anfragen nur von der eigenen Seite annehmen, nicht von fremden Webseiten im selben Browser
-void onPost(const char* path, void (*handler)()) {
-  server.on(path, HTTP_POST, [handler] {
+void onPost(const char* path, void (*handler)(), bool open = false) {
+  server.on(path, HTTP_POST, [handler, open] {
     const String origin = server.header("Origin");
     if (origin.length() && origin != "http://" + server.hostHeader()) { server.send(403, "text/plain", "origin"); return; }
+    if (!open && !allowed()) { server.send(401, "application/json", "{\"r\":\"login\"}"); return; }
     handler();
   });
 }
@@ -112,24 +128,51 @@ void postTime() {
   result("ok");
 }
 
+void postTimer() {
+  app::Lock lock;
+  const int minutes = server.arg("start").toInt();
+  if (minutes > 0) app::clock().startTimer(millis(), minutes);
+  else app::clock().stopTimer();
+}
+
+void sendToken() { json("{\"r\":\"ok\",\"token\":\"" + auth::token() + "\"}"); }
+
+void postLogin() {
+  switch (auth::login(server.arg("pw"))) {
+    case auth::Result::Ok:    sendToken(); break;
+    case auth::Result::Wrong: result("wrong"); break;
+    case auth::Result::Wait:  result("wait"); break;
+  }
+}
+
+void postPassword() {
+  if (auth::set(server.arg("pw"))) sendToken();
+  else result("short");
+}
+
 void sendStatus() {
   const bool on = net::online();
   char clock[40] = "";
   float fps;
-  bool  night;
+  bool  night, snooze;
+  int   timer, ring;
   {
     app::Lock lock;
     const rc::Time& t = app::clock().time();
     if (t.valid) snprintf(clock, sizeof(clock), "%04d-%02d-%02d %02d:%02d:%02d", t.year, t.month, t.day, t.hour, t.minute, t.second);
     fps = app::fps();
     night = app::clock().night();
+    snooze = app::clock().snoozing();
+    ring = int(app::clock().ringing());
+    timer = app::clock().timerLeft(millis());
   }
   const uint32_t sync = app::lastSync();
   String j = "{" + names::json() + ",\"online\":" + (on ? 1 : 0) + ",\"ssid\":" + quote(on ? WiFi.SSID() : String()) +
              ",\"ip\":\"" + (on ? WiFi.localIP().toString() : String()) + "\",\"rssi\":" + (on ? WiFi.RSSI() : 0) +
              ",\"ap\":" + (net::apOn() ? 1 : 0) + ",\"appass\":" + (net::apPass().length() ? 1 : 0) +
              ",\"fps\":" + String(fps, 1) + ",\"heap\":" + ESP.getFreeHeap() / 1024 + ",\"psram\":" + ESP.getFreePsram() / 1024 +
-             ",\"up\":" + millis() / 1000 + ",\"night\":" + (night ? 1 : 0) + ",\"src\":" + int(app::timeSource()) +
+             ",\"up\":" + millis() / 1000 + ",\"night\":" + (night ? 1 : 0) + ",\"ring\":" + ring + ",\"snooze\":" + (snooze ? 1 : 0) + ",\"timer\":" + timer +
+             ",\"pw\":" + (auth::enabled() ? 1 : 0) + ",\"src\":" + int(app::timeSource()) +
              ",\"sync\":" + (sync ? int(time(nullptr) - sync) : -1) +
              ",\"v\":\"" FIRMWARE_VERSION "\",\"time\":\"" + clock + "\",\"nets\":[";
   for (int i = 0; i < net::count(); i++) j += (i ? "," : "") + quote(net::ssid(i));
@@ -170,8 +213,8 @@ void postWifiDelete() {
 
 void begin() {
   shot = static_cast<uint16_t*>(ps_malloc(SHOT_SIZE));
-  static const char* const HEADERS[] = {"Origin"};
-  server.collectHeaders(const_cast<const char**>(HEADERS), 1);
+  static const char* const HEADERS[] = {"Origin", "X-Token"};
+  server.collectHeaders(const_cast<const char**>(HEADERS), 2);
   server.on("/", HTTP_GET, [] {
     server.sendHeader("Content-Encoding", "gzip");
     server.sendHeader("Cache-Control", "no-cache");
@@ -181,11 +224,11 @@ void begin() {
     server.sendHeader("Cache-Control", "max-age=31536000");
     server.send_P(200, "font/woff2", reinterpret_cast<const char*>(FONT_WOFF2), FONT_WOFF2_LEN);
   });
-  server.on("/api/config", HTTP_GET, [] { sendConfig(); });
-  server.on("/api/screen", HTTP_GET, sendScreen);
-  server.on("/api/status", HTTP_GET, sendStatus);
-  server.on("/api/scan", HTTP_GET, sendScan);
-  server.on("/api/log", HTTP_GET, [] {
+  onGet("/api/config", [] { sendConfig(); });
+  onGet("/api/screen", sendScreen);
+  onGet("/api/status", sendStatus);
+  onGet("/api/scan", sendScan);
+  onGet("/api/log", [] {
     server.sendHeader("Cache-Control", "no-store");
     server.send(200, "text/plain; charset=utf-8", logbook::text());
   });
@@ -196,6 +239,10 @@ void begin() {
   onPost("/api/wifi", postWifi);
   onPost("/api/wifi/delete", postWifiDelete);
   onPost("/api/appass", [] { result(net::setApPass(server.arg("pw")) ? "ok" : "invalid"); });
+  onPost("/api/timer", [] { postTimer(); result("ok"); });
+  onPost("/api/ringoff", [] { { app::Lock lock; app::clock().stopRing(); } result("ok"); });
+  onPost("/api/password", postPassword);
+  onPost("/api/login", postLogin, true);
   onPost("/api/restart", [] { result("ok"); soon(restartPending); });
   onPost("/api/reset", [] { result("ok"); soon(resetPending); });
   server.onNotFound([] {

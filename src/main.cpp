@@ -5,12 +5,14 @@
 //   main.cpp    Display, Tasten, Uhrzeit, Speichern   web.cpp   Einstellungsseite
 //
 // BOOT kurz: nächster Stil     · lang: WLAN-Info anzeigen, Setup-WLAN öffnen
+// Wecker oder Timer klingelt: BOOT schaltet aus, KEY verschiebt den Wecker um 9 Minuten
 // KEY  kurz: Datum groß        · lang: Helligkeit
 #include <Preferences.h>
 #include <esp_sntp.h>
 #include <sys/time.h>
 #include <atomic>
 #include "app.h"
+#include "auth.h"
 #include "button.h"
 #include "config.h"
 #include "lgfx_config.h"
@@ -137,6 +139,7 @@ void factoryReset() {
     p.end();
   }
   names::erase();
+  auth::erase();
   ESP.restart();
 }
 }  // namespace app
@@ -152,6 +155,7 @@ static void networkTask(void*) {
   net::begin(HOST_DEFAULT);
   sntp_set_time_sync_notification_cb(onNtp);
   app::startNtp();
+  auth::begin();
   web::begin();
   for (;;) {
     const uint32_t now = millis();
@@ -234,18 +238,29 @@ void loop() {
   static int rotation = -1;
   int  target;
   bool draw;
+  const char* ringLog = nullptr;
   {
     app::Lock lock;
     readTime();
     draw = uhr.render(picture, now);
     if (draw) pictureNumber++;
-    target = 255 * uhr.backlight() / 100;
+    const float level = uhr.backlight();
+    target = int(2.55f * level + .5f);
+    if (level > 0 && !target) target = 1;
+    const int param = uhr.takeChanged();
+    if (param >= 0) app::changed(param);
+    static rc::Clock::Ring rang = rc::Clock::Ring::None;
+    if (uhr.ringing() != rang) {
+      rang = uhr.ringing();
+      ringLog = rang == rc::Clock::Ring::Alarm ? "Wecker klingelt" : rang == rc::Clock::Ring::Timer ? "Timer abgelaufen" : nullptr;
+    }
     if (rotation != uhr.set[rc::P_ROT]) {
       rotation = uhr.set[rc::P_ROT];
       lcd.setRotation(rotation ? 3 : 1);
       draw = true;
     }
   }
+  if (ringLog) logbook::add("%s", ringLog);
   if (draw) lcd.pushImage(0, 0, rc::W, rc::H, reinterpret_cast<const lgfx::rgb565_t*>(picture));
 
   static int light = 0;                   // Helligkeit gleitend nachführen

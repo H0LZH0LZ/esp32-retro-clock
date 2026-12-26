@@ -296,7 +296,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    <div class="hero">
     <div class="shows" id="shows" tabindex="0" role="group">
      <figure><canvas data-style="0" width="320" height="170" role="img" aria-label="Klappen / Split-flap"></canvas>
-      <figcaption data-l="de"><b>Klappen</b>Nur geänderte Ziffern klappen um, mit kurzem Nachfedern</figcaption><figcaption data-l="en"><b>Split-flap</b>Only changed digits flip, with a short bounce</figcaption></figure>
+      <figcaption data-l="de"><b>Klappen</b>Blättern wie am Bahnhof, auch Wochentag und Datum</figcaption><figcaption data-l="en"><b>Split-flap</b>Flipping like at the station, weekday and date too</figcaption></figure>
      <figure><canvas data-style="1" width="320" height="170" role="img" aria-label="Nixie / Nixie"></canvas>
       <figcaption data-l="de"><b>Nixie</b>Dunkelorange, weich überblendet, leise flackernd</figcaption><figcaption data-l="en"><b>Nixie</b>Dark orange, soft cross-fade, a slight flicker</figcaption></figure>
      <figure><canvas data-style="2" width="320" height="170" role="img" aria-label="VFD / VFD"></canvas>
@@ -345,10 +345,10 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <h2 id="ueberblick" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">1</span><span data-l="de">Überblick</span><span data-l="en">Overview</span></h2>
   <section class="doc">
    <div data-l="de">
-<ul><li><b>Uhrzeit</b> mit oder ohne Sekunden, 12 oder 24 Stunden</li><li><b>Wochentag und Datum</b> einzeln ein- und ausschaltbar</li><li><b>Stil</b> per Taste, im Browser oder von selbst: stündlich oder täglich</li><li><b>Helligkeit</b> einstellbar, auf Wunsch nachts dunkler</li><li><b>Stellt sich selbst</b> über das Internet, samt Sommerzeit. Ohne Internet übernimmt sie die Uhrzeit vom Handy.</li><li><b>Deutsch und Englisch</b> auf Display und Einstellungsseite</li></ul>
+<ul><li><b>Uhrzeit</b> mit oder ohne Sekunden, 12 oder 24 Stunden</li><li><b>Wochentag und Datum</b> einzeln ein- und ausschaltbar</li><li><b>Stil</b> per Taste, im Browser oder von selbst: stündlich oder täglich, mit den Stilen deiner Wahl</li><li><b>Helligkeit</b> einstellbar, nachts gleitet sie auf Wunsch herunter, bis das Display ganz aus ist</li><li><b>Wecker und Timer</b> mit hell blinkendem Display</li><li><b>Stellt sich selbst</b> über das Internet, samt Sommerzeit. Ohne Internet übernimmt sie die Uhrzeit vom Handy.</li><li><b>Deutsch und Englisch</b> auf Display und Einstellungsseite</li></ul>
    </div>
    <div data-l="en">
-<ul><li><b>Time</b> with or without seconds, 12 or 24 hours</li><li><b>Weekday and date</b> can be switched on and off separately</li><li><b>Style</b> by button, in the browser or automatically: hourly or daily</li><li><b>Brightness</b> adjustable, dimmer at night if you like</li><li><b>Sets itself</b> over the internet, including daylight saving time. Without internet it takes the time from your phone.</li><li><b>German and English</b> on the display and the settings page</li></ul>
+<ul><li><b>Time</b> with or without seconds, 12 or 24 hours</li><li><b>Weekday and date</b> can be switched on and off separately</li><li><b>Style</b> by button, in the browser or automatically: hourly or daily, with the styles you choose</li><li><b>Brightness</b> adjustable, at night it can glide down until the display is completely off</li><li><b>Alarm and timer</b> with a brightly flashing display</li><li><b>Sets itself</b> over the internet, including daylight saving time. Without internet it takes the time from your phone.</li><li><b>German and English</b> on the display and the settings page</li></ul>
    </div>
   </section>
  </div>
@@ -431,6 +431,7 @@ pio run -t upload</code></pre>
 <tr><td data-th="Taste"><kbd>BOOT</kbd></td><td data-th="Kurz">nächster Stil</td><td data-th="Lang (0,7 s)">WLAN-Info anzeigen, Setup-WLAN für 5 Minuten öffnen</td></tr>
 <tr><td data-th="Taste"><kbd>KEY</kbd></td><td data-th="Kurz">Datum einige Sekunden groß zeigen</td><td data-th="Lang (0,7 s)">Helligkeit in Stufen</td></tr>
 </tbody></table></div>
+<p>Klingelt der Wecker, blinkt das Display hell, denn das Board hat keinen Lautsprecher. <kbd>BOOT</kbd> schaltet aus, <kbd>KEY</kbd> verschiebt um 9 Minuten, nach 5 Minuten hört es von selbst auf. Läuft der Timer, wechselt <kbd>KEY</kbd> kurz zwischen Timer und Uhrzeit. Ist das Display nachts ganz aus, schaltet der erste Tastendruck es nur für 10 Sekunden ein.</p>
 <h3>WLAN einrichten</h3>
 <div class="step"><b class="n">1</b><div>Das Handy mit dem WLAN <b>Retro-Clock</b> verbinden. Ab Werk ist es ohne Passwort.</div></div>
 <div class="step"><b class="n">2</b><div>Die Einstellungsseite öffnet sich meist von selbst, sonst <code>http://192.168.4.1</code> aufrufen.</div></div>
@@ -439,13 +440,14 @@ pio run -t upload</code></pre>
 <p>Die Uhr merkt sich bis zu 8 Netze und nimmt das stärkste.</p>
 <h3>Einstellungen im Browser</h3>
 <p>Alles aus dem Überblick stellst du dort ein, dazu Datumsformat, Zeitzone, Zeitserver, Drehung um 180° und den Namen im Netz. Die Seite zeigt das Live-Bild des Displays, Status und Protokoll. Ohne Board kannst du sie in der <a href="demo/" target="_blank" rel="noopener">Demo</a> ausprobieren.</p>
-<div class="note">Die Einstellungsseite hat kein eigenes Passwort: Wer im selben WLAN ist, kann die Uhr verstellen. Gespeicherte WLAN-Passwörter zeigt sie nie an. Nur das Passwort des Setup-WLANs steht bei der WLAN-Info auf dem Display.</div>
+<div class="note">Auf Wunsch schützt du die Einstellungsseite mit einem Passwort, ab Werk kann sie jeder im selben WLAN öffnen. Vergessen? <kbd>BOOT</kbd> lang drücken und mit dem Setup-WLAN verbinden, dort geht es ohne; gib deshalb auch dem Setup-WLAN ein Passwort. Im WLAN wird das Passwort unverschlüsselt übertragen, nimm also kein wichtiges. Gespeicherte WLAN-Passwörter zeigt die Seite nie an. Nur das Passwort des Setup-WLANs steht bei der WLAN-Info auf dem Display.</div>
    </div>
    <div data-l="en">
 <div class="tw"><table><thead><tr><th>Button</th><th>Short</th><th>Long (0.7 s)</th></tr></thead><tbody>
 <tr><td data-th="Button"><kbd>BOOT</kbd></td><td data-th="Short">next style</td><td data-th="Long (0.7 s)">show Wi-Fi info, open the setup Wi-Fi for 5 minutes</td></tr>
 <tr><td data-th="Button"><kbd>KEY</kbd></td><td data-th="Short">show the date large for a few seconds</td><td data-th="Long (0.7 s)">brightness in steps</td></tr>
 </tbody></table></div>
+<p>When the alarm rings the display flashes brightly, as the board has no speaker. <kbd>BOOT</kbd> switches it off, <kbd>KEY</kbd> delays it by 9 minutes, after 5 minutes it stops by itself. While the timer is running, a short press on <kbd>KEY</kbd> switches between timer and time. If the display is completely off at night, the first button press only switches it on for 10 seconds.</p>
 <h3>Setting up Wi-Fi</h3>
 <div class="step"><b class="n">1</b><div>Connect your phone to the Wi-Fi <b>Retro-Clock</b>. It has no password by default.</div></div>
 <div class="step"><b class="n">2</b><div>The settings page usually opens by itself, otherwise go to <code>http://192.168.4.1</code>.</div></div>
@@ -454,7 +456,7 @@ pio run -t upload</code></pre>
 <p>The clock remembers up to 8 networks and picks the strongest.</p>
 <h3>Settings in the browser</h3>
 <p>Everything from the overview is set there, plus date format, time zone, time server, rotation by 180° and the name in the network. The page shows the live picture of the display, status and log. Try it without a board in the <a href="demo/" target="_blank" rel="noopener">demo</a>.</p>
-<div class="note">The settings page has no password of its own: anyone in the same Wi-Fi can change the clock. It never shows saved Wi-Fi passwords. Only the password of the setup Wi-Fi appears with the Wi-Fi info on the display.</div>
+<div class="note">You can protect the settings page with a password; by default anyone on the same Wi-Fi can open it. Forgotten? Long-press <kbd>BOOT</kbd> and connect to the setup Wi-Fi, it works there without one; so give the setup Wi-Fi a password too. The password is sent unencrypted over the Wi-Fi, so do not use an important one. The page never shows saved Wi-Fi passwords. Only the password of the setup Wi-Fi appears with the Wi-Fi info on the display.</div>
    </div>
     <!-- einstellungen-tab -->
     <h3><span data-l="de">Alle Einstellungen im Überblick</span><span data-l="en">All settings at a glance</span></h3>
@@ -462,7 +464,10 @@ pio run -t upload</code></pre>
      <tr><td data-th="Einstellung">Stil</td><td data-th="Bedeutung">Klappen, Nixie, VFD, LED, LCD oder Punktmatrix</td><td data-th="Standard">Klappen</td></tr>
      <tr><td data-th="Einstellung">Segmente je Ziffer</td><td data-th="Bedeutung">nur LED: 7 oder 16</td><td data-th="Standard">7</td></tr>
      <tr><td data-th="Einstellung">Farbe der Leuchtpunkte</td><td data-th="Bedeutung">nur Punktmatrix: beliebige Farbe</td><td data-th="Standard">Bernstein</td></tr>
+     <tr><td data-th="Einstellung">Durch die Zwischenwerte blättern</td><td data-th="Bedeutung">nur Klappen: von 5 über 6, 7, 8, 9 auf 0, wie am Bahnhof</td><td data-th="Standard">ein</td></tr>
+     <tr><td data-th="Einstellung">Ziffern durchlaufen</td><td data-th="Bedeutung">nur Nixie: einmal kurz nach der vollen Stunde</td><td data-th="Standard">ein</td></tr>
      <tr><td data-th="Einstellung">Stil von selbst wechseln</td><td data-th="Bedeutung">aus, stündlich oder täglich</td><td data-th="Standard">aus</td></tr>
+     <tr><td data-th="Einstellung">Diese Stile machen mit</td><td data-th="Bedeutung">Auswahl für den automatischen Wechsel</td><td data-th="Standard">alle</td></tr>
      <tr><td data-th="Einstellung">Sekunden</td><td data-th="Bedeutung">ein oder aus</td><td data-th="Standard">aus</td></tr>
      <tr><td data-th="Einstellung">Wochentag</td><td data-th="Bedeutung">ein oder aus, nicht bei der LED</td><td data-th="Standard">ein</td></tr>
      <tr><td data-th="Einstellung">Datum</td><td data-th="Bedeutung">ein oder aus</td><td data-th="Standard">ein</td></tr>
@@ -473,16 +478,23 @@ pio run -t upload</code></pre>
      <tr><td data-th="Einstellung">Sprache auf dem Display</td><td data-th="Bedeutung">Deutsch oder Englisch</td><td data-th="Standard">Deutsch</td></tr>
      <tr><td data-th="Einstellung">Display um 180° drehen</td><td data-th="Bedeutung">für die USB-Buchse auf der anderen Seite</td><td data-th="Standard">aus</td></tr>
      <tr><td data-th="Einstellung">Helligkeit</td><td data-th="Bedeutung">5 bis 100 %</td><td data-th="Standard">80 %</td></tr>
-     <tr><td data-th="Einstellung">Nachts abdunkeln</td><td data-th="Bedeutung">mit Beginn, Ende und eigener Helligkeit (1 bis 100 %)</td><td data-th="Standard">aus; 22 bis 6 Uhr, 10 %</td></tr>
+     <tr><td data-th="Einstellung">Nachts abdunkeln</td><td data-th="Bedeutung">mit Beginn, Ende und eigener Helligkeit (0 bis 100 %, 0 = Display aus)</td><td data-th="Standard">aus; 22 bis 6 Uhr, 10 %</td></tr>
+     <tr><td data-th="Einstellung">Sanfter Übergang</td><td data-th="Bedeutung">so lange gleitet die Helligkeit am Anfang und am Ende der Nacht (0 bis 120 Minuten)</td><td data-th="Standard">30 Minuten</td></tr>
+     <tr><td data-th="Einstellung">Wecker</td><td data-th="Bedeutung">Weckzeit und Wochentage; ohne Tag klingelt er einmal</td><td data-th="Standard">aus; 7:00 Uhr</td></tr>
+     <tr><td data-th="Einstellung">Timer</td><td data-th="Bedeutung">1 bis 599 Minuten, das Display zählt rückwärts</td><td data-th="Standard">10 Minuten</td></tr>
      <tr><td data-th="Einstellung">Zeitzone</td><td data-th="Bedeutung">24 Zonen, Sommerzeit stellt sich von selbst um</td><td data-th="Standard">Europe/Berlin</td></tr>
      <tr><td data-th="Einstellung">Zeitserver (NTP)</td><td data-th="Bedeutung">eigener Server möglich, z. B. der Router</td><td data-th="Standard">de.pool.ntp.org</td></tr>
      <tr><td data-th="Einstellung">Name im Netz</td><td data-th="Bedeutung">Adresse der Seite, dahinter gehört immer <code>.local</code></td><td data-th="Standard">retro-clock</td></tr>
+     <tr><td data-th="Einstellung">Passwort der Seite</td><td data-th="Bedeutung">mindestens 4 Zeichen, leer = keins</td><td data-th="Standard">keins</td></tr>
     </tbody></table></div>
     <div class="tw" data-l="en"><table><thead><tr><th>Setting</th><th>Meaning</th><th>Default</th></tr></thead><tbody>
      <tr><td data-th="Setting">Look like</td><td data-th="Meaning">split-flap, Nixie, VFD, LED, LCD or dot matrix</td><td data-th="Default">split-flap</td></tr>
      <tr><td data-th="Setting">Segments per digit</td><td data-th="Meaning">LED only: 7 or 16</td><td data-th="Default">7</td></tr>
      <tr><td data-th="Setting">Colour of the dots</td><td data-th="Meaning">dot matrix only: any colour</td><td data-th="Default">amber</td></tr>
+     <tr><td data-th="Setting">Flip through the values in between</td><td data-th="Meaning">split-flap only: from 5 through 6, 7, 8, 9 to 0, like at the station</td><td data-th="Default">on</td></tr>
+     <tr><td data-th="Setting">Run through all digits</td><td data-th="Meaning">Nixie only: once, shortly after the hour</td><td data-th="Default">on</td></tr>
      <tr><td data-th="Setting">Change style automatically</td><td data-th="Meaning">off, hourly or daily</td><td data-th="Default">off</td></tr>
+     <tr><td data-th="Setting">These styles take part</td><td data-th="Meaning">selection for the automatic change</td><td data-th="Default">all</td></tr>
      <tr><td data-th="Setting">Seconds</td><td data-th="Meaning">on or off</td><td data-th="Default">off</td></tr>
      <tr><td data-th="Setting">Weekday</td><td data-th="Meaning">on or off, not with the LED</td><td data-th="Default">on</td></tr>
      <tr><td data-th="Setting">Date</td><td data-th="Meaning">on or off</td><td data-th="Default">on</td></tr>
@@ -493,10 +505,14 @@ pio run -t upload</code></pre>
      <tr><td data-th="Setting">Language on the display</td><td data-th="Meaning">German or English</td><td data-th="Default">German</td></tr>
      <tr><td data-th="Setting">Turn the display by 180°</td><td data-th="Meaning">for the USB socket on the other side</td><td data-th="Default">off</td></tr>
      <tr><td data-th="Setting">Brightness</td><td data-th="Meaning">5 to 100 %</td><td data-th="Default">80 %</td></tr>
-     <tr><td data-th="Setting">Dim at night</td><td data-th="Meaning">with start, end and its own brightness (1 to 100 %)</td><td data-th="Default">off; 22:00 to 6:00, 10 %</td></tr>
+     <tr><td data-th="Setting">Dim at night</td><td data-th="Meaning">with start, end and its own brightness (0 to 100 %, 0 = display off)</td><td data-th="Default">off; 22:00 to 6:00, 10 %</td></tr>
+     <tr><td data-th="Setting">Soft transition</td><td data-th="Meaning">how long the brightness glides at the start and end of the night (0 to 120 minutes)</td><td data-th="Default">30 minutes</td></tr>
+     <tr><td data-th="Setting">Alarm</td><td data-th="Meaning">time and weekdays; without a day it rings once</td><td data-th="Default">off; 7:00</td></tr>
+     <tr><td data-th="Setting">Timer</td><td data-th="Meaning">1 to 599 minutes, the display counts down</td><td data-th="Default">10 minutes</td></tr>
      <tr><td data-th="Setting">Time zone</td><td data-th="Meaning">24 zones, daylight saving time changes by itself</td><td data-th="Default">Europe/Berlin</td></tr>
      <tr><td data-th="Setting">Time server (NTP)</td><td data-th="Meaning">your own server is possible, e.g. the router</td><td data-th="Default">de.pool.ntp.org</td></tr>
      <tr><td data-th="Setting">Name in the network</td><td data-th="Meaning">address of the page, always followed by <code>.local</code></td><td data-th="Default">retro-clock</td></tr>
+     <tr><td data-th="Setting">Password of the page</td><td data-th="Meaning">at least 4 characters, empty = none</td><td data-th="Default">none</td></tr>
     </tbody></table></div>
   </section>
  </div>

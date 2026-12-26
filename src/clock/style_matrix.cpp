@@ -59,7 +59,7 @@ public:
       else if (i + 1 < count_) { if (s.sepOn) separator(s.sep, x, sep, top); x += sep; }
     }
     if (line) {
-      const char* day = s.showDay && s.weekday >= 0 ? SHORT_DAYS[s.english][s.weekday] : "";
+      const char* day = s.label[0] ? s.label : s.showDay && s.weekday >= 0 ? SHORT_DAYS[s.english][s.weekday] : "";
       char date[10];
       snprintf(date, sizeof(date), "%s", s.shortDate);
       if (s.ampm >= 0 && day[0] && date[0]) {              // Wochentag, Datum und AM/PM: dann ist für das Jahr kein Platz

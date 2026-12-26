@@ -15,7 +15,7 @@ struct LineLook {
 
 // "FR 25.12.26"; full: Jahr mit vier Stellen
 inline void lineText(char* out, size_t size, const Scene& s, bool full) {
-  const char *day = s.showDay && s.weekday >= 0 ? SHORT_DAYS[s.english][s.weekday] : "", *date = full ? s.date : s.shortDate;
+  const char *day = s.label[0] ? s.label : s.showDay && s.weekday >= 0 ? SHORT_DAYS[s.english][s.weekday] : "", *date = full ? s.date : s.shortDate;
   snprintf(out, size, "%s%s%s", day, day[0] && date[0] ? " " : "", date);
 }
 

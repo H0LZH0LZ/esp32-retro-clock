@@ -47,6 +47,11 @@ window.ClockView = function (cv) {
     var p = ex.press(key === 'key' ? 1 : 0, long ? 1 : 0, performance.now());
     if (p >= 0 && self.onChange) { self.onChange(Object.keys(idx)[p], ex.get(p)); }
   };
+  self.timer = function (minutes) { ex.timer(minutes, performance.now()); };
+  self.timerLeft = function () { return ex.timerLeft(performance.now()); };
+  self.ring = function () { return ex.ring(); };
+  self.ringOff = function () { ex.ringoff(); };
+  self.snooze = function () { return ex.snooze(); };
   self.ready = Promise.resolve().then(function () {
     // snprintf bringt Verweise auf Dateifunktionen mit, die nie aufgerufen werden
     var none = function () { return 0; };
@@ -67,7 +72,7 @@ window.ClockView = function (cv) {
       var p = ex.frame(performance.now());
       if (p) { ctx.putImageData(new ImageData(new Uint8ClampedArray(ex.memory.buffer, p, W * H * 4), W, H), 0, 0); }
       // Beleuchtung nachahmen, aber so, dass auch die dunkelste Stufe erkennbar bleibt
-      var b = 0.25 + 0.75 * Math.sqrt(ex.backlight() / 100);
+      var level = ex.backlight(), b = level < 0.5 ? 0.04 : 0.25 + 0.75 * Math.sqrt(level / 100);
       if (b !== self.light) { self.light = b; cv.style.filter = b > 0.99 ? '' : 'brightness(' + b.toFixed(3) + ')'; }
     });
     return self;

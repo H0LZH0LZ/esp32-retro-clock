@@ -124,6 +124,9 @@ h2.coll[aria-expanded=false]+*{display:none}
 input[type=time],.card select{width:100%;min-height:44px;padding:8px 12px;font-size:17px;font-weight:400;border:1px solid var(--line);border-bottom-color:var(--mute);border-radius:var(--rad);background:var(--card2);color:var(--fg)}
 .seg.six{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}.seg.six label{background:var(--card2);border:0!important}.seg.six input:checked+label{background:var(--acc)}
 input[type=color]{height:44px;padding:4px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);cursor:pointer}
+#login{position:fixed;inset:64px 0 0;z-index:25;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;background:var(--bg)}
+#login form{width:100%;max-width:420px}
+.seg input[type=checkbox]{width:1px;height:1px}
 #log{max-height:300px;overflow:auto;margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);font:12.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 </style></head><body>
@@ -133,7 +136,7 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <label>Sprache / Language<select id="langSel"><option value="de">Deutsch</option><option value="en">English</option></select></label>
 <label><span data-i="appear">Darstellung</span><select id="themeSel"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
 <h3 data-i="secs">Abschnitte</h3>
-<a href="#s_style" data-i="s_style">Stil</a><a href="#s_show" data-i="s_show">Anzeige</a><a href="#s_light" data-i="s_light">Helligkeit</a><a href="#s_time" data-i="s_time">Uhrzeit</a><a href="#s_wifi" data-i="s_wifi">WLAN</a><a href="#s_status" data-i="s_status">Status</a><a href="#s_logt" data-i="s_logt">Protokoll</a><a href="#s_reset" data-i="s_reset">Zurücksetzen</a>
+<a href="#s_style" data-i="s_style">Stil</a><a href="#s_show" data-i="s_show">Anzeige</a><a href="#s_light" data-i="s_light">Helligkeit</a><a href="#s_alarm" data-i="s_alarm">Wecker und Timer</a><a href="#s_time" data-i="s_time">Uhrzeit</a><a href="#s_wifi" data-i="s_wifi">WLAN</a><a href="#s_access" data-i="s_access">Zugang</a><a href="#s_status" data-i="s_status">Status</a><a href="#s_logt" data-i="s_logt">Protokoll</a><a href="#s_reset" data-i="s_reset">Zurücksetzen</a>
 <h3 data-i="help">Hilfe</h3>
 <a id="proj" href="https://h0lzh0lz.github.io/esp32-retro-clock/" target="_blank" rel="noopener" data-i="proj">Projektseite ↗</a>
 </nav>
@@ -147,12 +150,16 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <section class="card">
 <span class="lbl" data-i="style">Anzeige wie</span>
 <div class="seg six" id="style"><input type="radio" name="style" id="style0" value="0"><label for="style0" data-i="st0">Klappen</label><input type="radio" name="style" id="style1" value="1"><label for="style1" data-i="st1">Nixie</label><input type="radio" name="style" id="style2" value="2"><label for="style2" data-i="st2">VFD</label><input type="radio" name="style" id="style3" value="3"><label for="style3" data-i="st3">LED</label><input type="radio" name="style" id="style4" value="4"><label for="style4" data-i="st4">LCD</label><input type="radio" name="style" id="style5" value="5"><label for="style5" data-i="st5">Punktmatrix</label></div>
+<div id="flipbox"><div class="chk"><input type="checkbox" id="flip"><label for="flip" data-i="flip">Durch die Zwischenwerte blättern</label></div></div>
+<div id="runbox"><div class="chk"><input type="checkbox" id="nixrun"><label for="nixrun" data-i="nixrun">Zur vollen Stunde alle Ziffern durchlaufen</label></div></div>
 <div id="dotbox"><label for="dots" data-i="dots">Farbe der Leuchtpunkte</label>
 <div class="inl"><input type="color" id="dots"><button type="button" class="sec" id="dotDef" data-i="dotdef">Bernstein</button></div></div>
 <div id="segbox"><span class="lbl" data-i="seg16">Segmente je Ziffer</span>
 <div class="seg" id="seg16"><input type="radio" name="seg16" id="seg160" value="0"><label for="seg160">7</label><input type="radio" name="seg16" id="seg161" value="1"><label for="seg161">16</label></div></div>
 <span class="lbl" data-i="auto">Stil von selbst wechseln</span>
 <div class="seg" id="auto"><input type="radio" name="auto" id="auto0" value="0"><label for="auto0" data-i="au0">Aus</label><input type="radio" name="auto" id="auto1" value="1"><label for="auto1" data-i="au1">Stündlich</label><input type="radio" name="auto" id="auto2" value="2"><label for="auto2" data-i="au2">Täglich</label></div>
+<div id="autobox"><span class="lbl" data-i="autoset">Diese Stile machen mit</span>
+<div class="seg six" id="autoset"><input type="checkbox" id="autoset0"><label for="autoset0" data-i="st0">Klappen</label><input type="checkbox" id="autoset1"><label for="autoset1" data-i="st1">Nixie</label><input type="checkbox" id="autoset2"><label for="autoset2" data-i="st2">VFD</label><input type="checkbox" id="autoset3"><label for="autoset3" data-i="st3">LED</label><input type="checkbox" id="autoset4"><label for="autoset4" data-i="st4">LCD</label><input type="checkbox" id="autoset5"><label for="autoset5" data-i="st5">Punktmatrix</label></div></div>
 </section>
 
 <h2 id="s_show" data-i="s_show">Anzeige</h2>
@@ -182,7 +189,27 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <div class="row"><div><label for="nfrom" data-i="nfrom">Von</label><input type="time" id="nfrom" required></div><div><label for="nto" data-i="nto">Bis</label><input type="time" id="nto" required></div></div>
 <label for="nbright" data-i="nbright">Helligkeit nachts</label>
 <div class="rng"><input type="range" id="nbright"><span class="val" id="v_nbright"></span></div>
+<small data-i="h_nbright">Ganz links ist das Display aus. Ein Tastendruck schaltet es dann für 10 Sekunden ein.</small>
+<label for="nfade" data-i="nfade">Sanfter Übergang</label>
+<div class="rng"><input type="range" id="nfade"><span class="val" id="v_nfade"></span></div>
+<small data-i="h_nfade">So lange gleitet die Helligkeit ab Beginn hinunter und ab Ende wieder hinauf.</small>
 </div>
+</section>
+
+<h2 id="s_alarm" data-i="s_alarm">Wecker und Timer</h2>
+<section class="card">
+<div id="ringbox" hidden><button type="button" id="ringBtn"></button></div>
+<div class="chk"><input type="checkbox" id="alarm"><label for="alarm" data-i="alarm">Wecker</label></div>
+<div id="alarmbox">
+<label for="altime" data-i="altime">Weckzeit</label><input type="time" id="altime" required>
+<span class="lbl" data-i="aldays">An diesen Tagen</span>
+<div class="seg " id="aldays"><input type="checkbox" id="aldays0"><label for="aldays0">Mo</label><input type="checkbox" id="aldays1"><label for="aldays1">Di</label><input type="checkbox" id="aldays2"><label for="aldays2">Mi</label><input type="checkbox" id="aldays3"><label for="aldays3">Do</label><input type="checkbox" id="aldays4"><label for="aldays4">Fr</label><input type="checkbox" id="aldays5"><label for="aldays5">Sa</label><input type="checkbox" id="aldays6"><label for="aldays6">So</label></div>
+<small data-i="h_aldays">Kein Tag gewählt: Der Wecker klingelt nur einmal.</small>
+</div>
+<label for="timer" data-i="timer">Timer, Minuten</label>
+<div class="inl"><input type="number" id="timer" min="1" max="599" inputmode="numeric"><button type="button" id="timerBtn"></button></div>
+<small id="timerInfo" aria-live="polite"></small>
+<small data-i="h_ring">Das Board hat keinen Lautsprecher: Das Display blinkt hell, höchstens 5 Minuten. BOOT schaltet aus, KEY verschiebt den Wecker um 9 Minuten.</small>
 </section>
 
 <h2 id="s_time" data-i="s_time">Uhrzeit</h2>
@@ -225,6 +252,15 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 </form>
 </section>
 
+<h2 id="s_access" data-i="s_access">Zugang</h2>
+<section class="card">
+<form id="f_pw" autocomplete="off">
+<label for="pagepw"><span data-i="pagepw">Passwort dieser Seite</span> – <b id="pwst"></b></label>
+<div class="inl"><input type="password" id="pagepw" autocomplete="new-password" maxlength="63"><button type="submit" class="sec" data-i="save">Speichern</button></div>
+<small data-i="h_pagepw">Mindestens 4 Zeichen, leer speichern = ohne Passwort. Vergessen? BOOT lang drücken und mit dem Setup-WLAN verbinden, dort geht es ohne. Nimm kein wichtiges Passwort: Im WLAN wird es unverschlüsselt übertragen.</small>
+</form>
+</section>
+
 <h2 id="s_status" data-i="s_status">Status</h2>
 <section class="card" id="status"><div class="srow"><div class="k" data-i="loading">Wird geladen …</div></div></section>
 
@@ -238,6 +274,12 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <button type="button" class="sec" id="rstBtn" data-i="rst">Neu starten</button>
 <button type="button" class="danger" id="facBtn" data-i="fac">Alles löschen, auch das WLAN</button>
 </section>
+<div id="login" hidden><form class="card" id="f_login">
+<label for="loginpw" data-i="loginpw">Passwort der Einstellungsseite</label>
+<input type="password" id="loginpw" autocomplete="current-password" maxlength="63" required>
+<button type="submit" data-i="loginbtn">Anmelden</button>
+<small data-i="h_login">Vergessen? BOOT an der Uhr lang drücken und mit dem Setup-WLAN verbinden, dort geht es ohne Passwort.</small>
+</form></div>
 <div id="msg"></div>
 </main>
 <footer>© Christian Holz</footer>
@@ -246,12 +288,15 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <script>
 // Texte: Deutsch steht im HTML, Englisch kommt aus EN (Schlüssel = data-i).
 const EN={title:'Retro Clock',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',
-s_style:'Style',s_show:'Display',s_light:'Brightness',s_time:'Time',s_wifi:'Wi-Fi',s_status:'Status',s_logt:'Log',s_reset:'Reset',
+s_style:'Style',s_show:'Display',s_light:'Brightness',s_time:'Time',s_alarm:'Alarm and timer',s_access:'Access',s_wifi:'Wi-Fi',s_status:'Status',s_logt:'Log',s_reset:'Reset',
 kboot:'short: style · long: Wi-Fi',kkey:'short: date · long: brightness',cap:'Live picture of the display. The buttons work like those on the board.',
-style:'Look like',st0:'Split-flap',st5:'Dot matrix',seg16:'Segments per digit',dots:'Colour of the dots',dotdef:'Amber',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
+style:'Look like',st0:'Split-flap',st5:'Dot matrix',seg16:'Segments per digit',dots:'Colour of the dots',dotdef:'Amber',flip:'Flip through the values in between',nixrun:'Run through all digits on the hour',autoset:'These styles take part',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
 seconds:'Seconds',weekday:'Weekday',h_weekday:'Not with the LED, it only shows digits.',date:'Date',h24:'Hours',h1:'24 hours',h0:'12 hours',zero:'Leading zero (08:15 instead of 8:15)',blink:'Blinking colon',h_blink:'Not on the split-flap board, there it is painted on.',
 datefmt:'Date format',lang:'Language on the display',rot:'Turn the display by 180°',
-bright:'Brightness',night:'Dim at night',nfrom:'From',nto:'To',nbright:'Brightness at night',
+bright:'Brightness',night:'Dim at night',nfrom:'From',nto:'To',nbright:'Brightness at night',h_nbright:'Far left turns the display off. A button press then switches it on for 10 seconds.',nfade:'Soft transition',h_nfade:'This is how long the brightness glides down from the start and up again from the end.',
+alarm:'Alarm',altime:'Alarm time',aldays:'On these days',h_aldays:'No day selected: the alarm only rings once.',timer:'Timer, minutes',h_ring:'The board has no speaker: the display flashes brightly for up to 5 minutes. BOOT switches it off, KEY delays the alarm by 9 minutes.',
+pagepw:'Password of this page',h_pagepw:'At least 4 characters, save empty = no password. Forgotten? Long-press BOOT and connect to the setup Wi-Fi, it works there without one. Do not use an important password: it is sent unencrypted over the Wi-Fi.',
+loginpw:'Password of the settings page',loginbtn:'Log in',h_login:'Forgotten? Long-press BOOT on the clock and connect to the setup Wi-Fi, it works there without a password.',
 tz:'Time zone',h_tz:'Daylight saving time changes by itself.',ntp:'Time server (NTP)',phone:'Take the time from this device',h_phone:'For use without internet. Without power the board forgets the time.',
 nets:'Saved networks',ssid:'Network name (SSID)',npw:'Password',h_npw:'Leave empty for open networks. Up to 8 networks, the board picks the strongest.',netsave:'Save network and connect',
 appw:'Password of the setup Wi-Fi',save:'Save',h_appw:'8–63 characters, save empty = open. Applies the next time it opens. Forgotten? Long-press BOOT, the display shows it.',
@@ -261,6 +306,11 @@ demo:'<b>Demo:</b> this is the page your board serves. The clock runs with the c
 const $=id=>document.getElementById(id),doc=document.documentElement;
 let lang='de',cfg=null,st=null;
 const T=(de,en)=>lang==='en'?en:de;
+// Alle Anfragen ans Gerät: mit Anmeldeschlüssel, falls ein Passwort gesetzt ist
+let token='';try{token=localStorage.getItem('retroclock.token')||''}catch(e){}
+function keep(t){token=t||'';try{localStorage.setItem('retroclock.token',token)}catch(e){}}
+async function api(u,o){o=o||{};if(token)o.headers={'X-Token':token};const r=await fetch(u,o);
+ if(r.status===401){if($('login').hidden){$('login').hidden=false;$('loginpw').focus()}throw 0}return r}
 const langSel=$('langSel'),themeSel=$('themeSel'),nav=$('nav'),menuBtn=$('menuBtn');
 // ---- Menü ----
 const wide=matchMedia('(min-width:1100px)'),isWide=()=>wide.matches;
@@ -312,7 +362,7 @@ addEventListener('storage',e=>{if(e.key==='retroclock.theme'){thm(e.newValue);th
 let seen=true,frameNo=0;
 if(window.IntersectionObserver)new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting}).observe($('lcd'));
 async function live(){
- if(seen&&!document.hidden)try{const r=await fetch('/api/screen?since='+frameNo);
+ if(seen&&!document.hidden)try{const r=await api('/api/screen?since='+frameNo);
   if(r.status===200){const b=new Uint8Array(await r.arrayBuffer());frameNo=r.headers.get('X-Frame')||0;
    const m=new ImageData(320,170),d=m.data;
    for(let i=0,j=0;i+1<b.length;i+=2,j+=4){const p=b[i]|b[i+1]<<8,R=p>>11,G=p>>5&63,B=p&31;d[j]=R<<3|R>>2;d[j+1]=G<<2|G>>4;d[j+2]=B<<3|B>>2;d[j+3]=255}
@@ -329,14 +379,18 @@ if(!window.DEMO)live();
  b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();down()}});
  b.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();up()}})});
 // ---- Einstellungen ----
-const RANGES=['bright','nbright'],CHECKS=['seconds','weekday','date','zero','blink','night','rot'],SEGS=['style','seg16','auto','h24','lang'],TIMES=['nfrom','nto'];
+const RANGES=['bright','nbright','nfade'],MULTI=['autoset','aldays'],CHECKS=['flip','nixrun','alarm','seconds','weekday','date','zero','blink','night','rot'],SEGS=['style','seg16','auto','h24','lang'],TIMES=['nfrom','nto','altime'];
 const DOTS=['dotr','dotg','dotb'],rgb=h=>Object.fromEntries(DOTS.map((k,i)=>[k,parseInt(h.substr(1+2*i,2),16)]));
 let picking=false;   // solange die Farbauswahl offen ist, nicht dazwischenfunken
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-function label(k){$('v_'+k).textContent=$(k).value+' %'}
+function label(k){const v=$(k).value;$('v_'+k).textContent=k==='nfade'?(+v?v+' min':T('aus','off')):k==='nbright'&&!+v?T('aus','off'):v+' %'}
 function show(c){cfg=c;const act=document.activeElement;
  RANGES.forEach(k=>{const e=$(k),[v,min,max]=c.p[k];e.min=min;e.max=max;if(act!==e||!busy)e.value=v;label(k)});
  CHECKS.forEach(k=>$(k).checked=!!c.p[k][0]);SEGS.forEach(k=>$(k+c.p[k][0]).checked=true);
+ MULTI.forEach(k=>$(k).querySelectorAll('input').forEach((e,i)=>e.checked=!!(c.p[k][0]>>i&1)));
+ $('flipbox').hidden=c.p.style[0]!==0;$('runbox').hidden=c.p.style[0]!==1;$('autobox').hidden=!c.p.auto[0];$('alarmbox').hidden=!c.p.alarm[0];
+ $('aldays').querySelectorAll('label').forEach((e,i)=>e.textContent=T('Mo,Di,Mi,Do,Fr,Sa,So','Mo,Tu,We,Th,Fr,Sa,Su').split(',')[i]);
+ if(act!==$('timer'))$('timer').value=c.p.timer[0];
  TIMES.forEach(k=>{if(act!==$(k))$(k).value=hm(c.p[k][0])});
  $('nightbox').hidden=!c.p.night[0];$('dotbox').hidden=c.p.style[0]!==5;if(!busy&&!picking)$('dots').value='#'+DOTS.map(k=>c.p[k][0].toString(16).padStart(2,'0')).join('');$('segbox').hidden=c.p.style[0]!==3;$('datefmt').value=c.p.datefmt[0];
  if($('tz').options.length!==c.zones.length)$('tz').replaceChildren(...c.zones.map((z,i)=>new Option(z.replace(/_/g,' '),i)));
@@ -344,11 +398,11 @@ function show(c){cfg=c;const act=document.activeElement;
  $('h_wifi').textContent=T('Im Heimnetz erreichst du diese Seite unter http://'+c.host+'.local. Das WLAN braucht die Uhr nur, um sich zu stellen.','In your home network this page is at http://'+c.host+'.local. The clock only needs Wi-Fi to set itself.')}
 // Beim Schieben höchstens eine Anfrage gleichzeitig, der letzte Wert gewinnt
 let busy=false,queue=null;
-const lost=()=>note(false,T('Keine Antwort vom Gerät','No answer from the device'));
+const lost=()=>$('login').hidden&&note(false,T('Keine Antwort vom Gerät','No answer from the device'));
 async function send(d,quiet){
  if(busy){queue=Object.assign(queue||{},d);return}
  busy=true;let c=null;
- try{const r=await fetch('/api/config',{method:'POST',body:new URLSearchParams(d)});if(r.ok)c=await r.json()}catch(e){}
+ try{const r=await api('/api/config',{method:'POST',body:new URLSearchParams(d)});if(r.ok)c=await r.json()}catch(e){}
  busy=false;
  if(queue){const q=queue;queue=null;return send(q,quiet)}
  if(!c)return lost();
@@ -361,19 +415,34 @@ $('dots').addEventListener('change',()=>{picking=false;send(rgb($('dots').value)
 $('dotDef').addEventListener('click',()=>send(Object.fromEntries(DOTS.map(k=>[k,cfg.p[k][3]]))));
 CHECKS.forEach(k=>$(k).addEventListener('change',()=>send({[k]:$(k).checked?1:0})));
 SEGS.forEach(k=>$(k).querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>send({[k]:r.value}))));
+MULTI.forEach(k=>$(k).querySelectorAll('input').forEach(b=>b.addEventListener('change',()=>{const m=[...$(k).querySelectorAll('input')].reduce((a,e,i)=>a|(e.checked?1<<i:0),0);
+ if(!m&&k==='autoset'){b.checked=true;note(false,T('Mindestens ein Stil','At least one style'));return}send({[k]:m})})));
 ['datefmt','tz'].forEach(k=>$(k).addEventListener('change',()=>send({[k]:$(k).value})));
 TIMES.forEach(k=>$(k).addEventListener('change',()=>{const m=/^(\d+):(\d+)/.exec($(k).value);if(m)send({[k]:m[1]*60+ +m[2]})}));
 [['f_ntp','ntp'],['f_host','host']].forEach(([f,k])=>$(f).addEventListener('submit',e=>{e.preventDefault();$(k).blur();send({[k]:$(k).value.trim()})}));
-async function call(u,d,ok){try{const r=await fetch(u,{method:'POST',body:new URLSearchParams(d)});if(!r.ok)throw 0;const c=await r.json();if(c.p)show(c);if(ok)note(true,ok)}catch(e){lost()}}
+async function call(u,d,ok){try{const r=await api(u,{method:'POST',body:new URLSearchParams(d)});if(!r.ok)throw 0;const c=await r.json();if(c.p)show(c);if(ok)note(true,ok)}catch(e){lost()}}
+// ---- Wecker und Timer: zwischen den Statusabfragen zählt die Seite selbst weiter ----
+let timerEnd=0;
+function timerShow(){const l=timerEnd?Math.max(0,Math.ceil((timerEnd-Date.now())/1000)):-1,z=n=>String(n).padStart(2,'0');
+ $('timerBtn').textContent=l>=0?T('Anhalten','Stop'):T('Starten','Start');$('timerBtn').className=l>=0?'sec':'';
+ $('timerInfo').textContent=l>=0?T('Läuft noch ','Still running: ')+(l>=3600?Math.floor(l/3600)+':':'')+z(Math.floor(l/60)%60)+':'+z(l%60)+T('. KEY kurz wechselt am Display zwischen Timer und Uhrzeit.','. A short press on KEY switches the display between timer and time.'):''}
+setInterval(timerShow,500);
+$('timerBtn').addEventListener('click',async()=>{const m=Math.round(+$('timer').value);
+ if(timerEnd){timerEnd=0;await post('/api/timer',{})}
+ else if(!(m>=1&&m<=599))note(false,T('1 bis 599 Minuten','1 to 599 minutes'));
+ else{await send({timer:m},true);if(await post('/api/timer',{start:m}))timerEnd=Date.now()+m*60000}
+ timerShow()});
+$('ringBtn').addEventListener('click',()=>post('/api/ringoff',{}));
 $('phoneBtn').addEventListener('click',()=>call('/api/time',{t:Date.now(),force:1},T('Uhrzeit übernommen ✓','Time taken ✓')));
 $('defBtn').addEventListener('click',()=>{if(confirm(T('Alle Einstellungen auf Standard zurücksetzen? Das WLAN bleibt gespeichert.','Reset all settings to defaults? The Wi-Fi stays saved.')))call('/api/defaults',{},T('Zurückgesetzt ✓','Reset ✓'))});
 $('rstBtn').addEventListener('click',()=>call('/api/restart',{},T('Startet neu …','Restarting …')));
 $('facBtn').addEventListener('click',()=>{if(confirm(T('Wirklich alles löschen? Danach ist die Uhr nur noch über ihr Setup-WLAN erreichbar.','Really delete everything? The clock can then only be reached through its setup Wi-Fi.')))call('/api/reset',{},T('Gelöscht, startet neu …','Deleted, restarting …'))});
 // ---- WLAN ----
 const MSG={ok:['Gespeichert ✓','Saved ✓'],invalid:['Name 1–32 Zeichen, Passwort leer oder 8–63 Zeichen','Name 1–32 characters, password empty or 8–63 characters'],
- full:['Liste voll (8 Netze), bitte erst eins löschen','List full (8 networks), please delete one first'],notfound:['Nicht gefunden','Not found']};
-async function post(u,d){let r=null;try{r=(await (await fetch(u,{method:'POST',body:new URLSearchParams(d)})).json()).r}catch(e){}
- if(!r)note(false,T('Keine Antwort vom Gerät','No answer from the device'));else note(r==='ok',T(...MSG[r]));if(r==='ok')loadStatus();return r==='ok'}
+ full:['Liste voll (8 Netze), bitte erst eins löschen','List full (8 networks), please delete one first'],notfound:['Nicht gefunden','Not found'],short:['Mindestens 4 Zeichen','At least 4 characters'],wrong:['Falsches Passwort','Wrong password'],
+ wait:['Zu viele Versuche, bitte 30 Sekunden warten','Too many attempts, please wait 30 seconds']};
+async function post(u,d){let r=null;try{r=(await (await api(u,{method:'POST',body:new URLSearchParams(d)})).json()).r}catch(e){}
+ if(!r)lost();else note(r==='ok',T(...MSG[r]));if(r==='ok')loadStatus();return r==='ok'}
 function li(t,cls){const e=document.createElement('li');if(cls)e.className=cls;const a=document.createElement('span');a.textContent=t;e.append(a);return e}
 function nets(s){const u=$('nets');u.replaceChildren();if(!s.nets.length)u.append(li(T('Noch keins gespeichert','None saved yet'),'msg'));
  s.nets.forEach(n=>{const cur=s.online&&n===s.ssid,e=li(n+(cur?' · '+T('verbunden','connected'):''),cur?'cur':''),b=document.createElement('button');b.type='button';b.className='sec';b.textContent=T('Löschen','Delete');
@@ -382,8 +451,8 @@ let scanBusy=false;
 function scanText(){$('scanBtn').textContent=scanBusy?T('Suche läuft …','Searching …'):T('Netze in Reichweite suchen','Search networks in range');$('scanBtn').disabled=scanBusy}
 const bars=r=>r>-67?T('gut','good'):r>-80?T('mittel','fair'):T('schwach','weak');
 $('scanBtn').addEventListener('click',async()=>{scanBusy=true;scanText();const u=$('scanList');
- try{let r=await (await fetch('/api/scan')).json();
-  for(let i=0;i<15&&r.running;i++){await new Promise(f=>setTimeout(f,1200));try{r=await (await fetch('/api/scan?poll')).json()}catch(e){}}
+ try{let r=await (await api('/api/scan')).json();
+  for(let i=0;i<15&&r.running;i++){await new Promise(f=>setTimeout(f,1200));try{r=await (await api('/api/scan?poll')).json()}catch(e){}}
   u.replaceChildren();const ns=(r.networks||[]).sort((x,y)=>y.rssi-x.rssi);
   ns.forEach(n=>{const e=li(n.ssid+(n.open?' '+T('(offen)','(open)'):''),'tap'),s=document.createElement('span');e.tabIndex=0;s.className='bars';s.textContent=String(n.rssi).replace('-','−')+' dBm · '+bars(n.rssi);e.append(s);
    const pick=()=>{$('ssid').value=n.ssid;$('npw').value='';$('npw').focus()};e.addEventListener('click',pick);e.addEventListener('keydown',k=>{if(k.key==='Enter')pick()});u.append(e)});
@@ -394,10 +463,21 @@ $('f_net').addEventListener('submit',async e=>{e.preventDefault();const ssid=$('
  if(badPw(pw)){note(false,T(...MSG.invalid));return}if(await post('/api/wifi',{ssid,pw})){$('ssid').value='';$('npw').value=''}});
 $('f_ap').addEventListener('submit',async e=>{e.preventDefault();const pw=$('appw').value;
  if(badPw(pw)){note(false,T('Passwort: leer oder 8–63 Zeichen','Password: empty or 8–63 characters'));return}if(await post('/api/appass',{pw}))$('appw').value=''});
+// ---- Passwort dieser Seite ----
+$('f_pw').addEventListener('submit',async e=>{e.preventDefault();const pw=$('pagepw').value;let r=null;
+ try{r=await (await api('/api/password',{method:'POST',body:new URLSearchParams({pw})})).json()}catch(x){}
+ if(!r)return lost();if(r.r!=='ok')return note(false,T(...MSG[r.r]));
+ keep(r.token);$('pagepw').value='';note(true,pw?T('Passwort gesetzt ✓','Password set ✓'):T('Passwort entfernt ✓','Password removed ✓'));loadStatus()});
+$('f_login').addEventListener('submit',async e=>{e.preventDefault();let r=null;
+ try{r=await (await api('/api/login',{method:'POST',body:new URLSearchParams({pw:$('loginpw').value})})).json()}catch(x){}
+ if(!r)return lost();if(r.r!=='ok')return note(false,T(...MSG[r.r]));
+ keep(r.token);$('loginpw').value='';$('login').hidden=true;call('/api/time',{t:Date.now()});loadStatus()});
 // ---- Status und Protokoll ----
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function dur(s){const d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;return(d?d+T(' T. ',' d '):'')+(d||h?h+T(' Std. ',' h '):'')+m+T(' Min.',' min')}
-function status(s){st=s;nets(s);const R=[],row=(k,v,c)=>R.push('<div class="srow"><div class="k">'+k+'</div><div class="v'+(c?' '+c:'')+'">'+v+'</div></div>');
+function status(s){st=s;nets(s);timerEnd=s.timer>=0?Date.now()+s.timer*1000:0;timerShow();$('pwst').textContent=s.pw?T('gesetzt','set'):T('keins','none');
+ $('ringbox').hidden=!s.ring&&!s.snooze;$('ringBtn').textContent=s.ring===2?T('Timer ausschalten','Switch the timer off'):s.ring?T('Wecker ausschalten','Switch the alarm off'):T('Schlummern beenden','End snooze');
+ const R=[],row=(k,v,c)=>R.push('<div class="srow"><div class="k">'+k+'</div><div class="v'+(c?' '+c:'')+'">'+v+'</div></div>');
  const host=cfg?cfg.host:'retro-clock';
  row(T('Uhrzeit','Time'),s.time?esc(s.time):T('noch unbekannt','not known yet'),s.time?'':'warn');
  row(T('Quelle der Uhrzeit','Source of the time'),s.src===2?T('Internet','Internet')+(s.sync>=0?T(', vor ',', ')+dur(s.sync)+T('',' ago'):''):s.src===1?T('Browser','Browser'):T('keine','none'));
@@ -409,10 +489,10 @@ function status(s){st=s;nets(s);const R=[],row=(k,v,c)=>R.push('<div class="srow
  $('status').innerHTML=R.join('');$('apst').textContent=s.appass?T('gesetzt','set'):T('offen','open');$('mode').textContent=s.ap&&!s.online?T('Setup-WLAN','Setup Wi-Fi'):''}
 let stT=null;
 async function loadStatus(){clearTimeout(stT);
- try{status(await (await fetch('/api/status')).json());
-  const l=$('log'),end=l.scrollTop+l.clientHeight>=l.scrollHeight-4,t=await (await fetch('/api/log')).text();
+ try{status(await (await api('/api/status')).json());
+  const l=$('log'),end=l.scrollTop+l.clientHeight>=l.scrollHeight-4,t=await (await api('/api/log')).text();
   if(l.textContent!==t){l.textContent=t;if(end)l.scrollTop=l.scrollHeight}
-  if(!busy){const c=await (await fetch('/api/config')).json();if(!busy)show(c)}   // auch, was am Board verstellt wurde
+  if(!busy){const c=await (await api('/api/config')).json();if(!busy)show(c)}   // auch, was am Board verstellt wurde
  }catch(e){}
  clearTimeout(stT);stT=setTimeout(loadStatus,document.hidden?20000:5000)}
 setLang(lang,true);call('/api/time',{t:Date.now()});loadStatus();spy();

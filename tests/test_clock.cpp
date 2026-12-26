@@ -1,4 +1,5 @@
 // Prüft Anzeige, Tasten und Zeichencode am PC. Aufruf: bash tests/run.sh
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -76,6 +77,7 @@ static void testContent() {
 static void testNight() {
   Clock c;
   c.set.set(P_NIGHT, 1);                       // 22:00 bis 06:00
+  c.set.set(P_NFADE, 0);
   CHECK(!c.night());                           // Uhrzeit unbekannt
   c.setTime(at(21, 59, 59)); CHECK(!c.night() && c.backlight() == 80);
   c.setTime(at(22, 0, 0));   CHECK(c.night() && c.backlight() == 10);
@@ -87,6 +89,84 @@ static void testNight() {
   c.setTime(at(14, 0, 0));   CHECK(!c.night());
   c.set.set(P_NTO, 13 * 60);
   c.setTime(at(13, 0, 0));   CHECK(!c.night());   // von = bis: aus
+}
+
+// Sanfter Übergang: 22:00 bis 06:00 mit 30 Minuten, von 80 % auf 0 %
+static void testFade() {
+  Clock c;
+  std::vector<uint16_t> f(W * H);
+  c.set.set(P_NIGHT, 1); c.set.set(P_NBRIGHT, 0);
+  c.setTime(at(21, 59, 59)); CHECK(c.backlight() == 80);
+  c.setTime(at(22, 15, 0));  CHECK(fabsf(c.backlight() - 40) < .1f);
+  c.setTime(at(22, 30, 0));  CHECK(c.backlight() == 0);
+  c.setTime(at(3, 0, 0));    CHECK(c.backlight() == 0);
+  c.setTime(at(6, 15, 0));   CHECK(fabsf(c.backlight() - 40) < .1f);
+  c.setTime(at(6, 30, 0));   CHECK(c.backlight() == 80);
+  float before = 80;                                     // nie ein Sprung, auch nicht über Mitternacht
+  for (int m = 21 * 60; m < 33 * 60; m++) {
+    c.setTime(at(m / 60 % 24, m % 60, 0));
+    CHECK(fabsf(c.backlight() - before) < 3);
+    before = c.backlight();
+  }
+  c.set.set(P_NTO, 22 * 60 + 15);                        // Nacht kürzer als der Übergang
+  c.setTime(at(22, 14, 59)); CHECK(fabsf(c.backlight() - 40) < .1f);
+  c.setTime(at(22, 15, 1));  CHECK(fabsf(c.backlight() - 40) < .1f);
+  // Display aus: der erste Druck weckt nur
+  c.set.set(P_NTO, 360);
+  c.setTime(at(3, 0, 0));
+  c.render(f.data(), 1000);
+  CHECK(c.press(Key::Boot, false, 1000) == -1 && c.set[P_STYLE] == 0 && c.backlight() == 30);
+  CHECK(c.press(Key::Boot, false, 2000) == P_STYLE);
+  c.render(f.data(), 13000); CHECK(c.backlight() == 0);
+}
+
+static void testAlarm() {
+  Clock c;
+  std::vector<uint16_t> f(W * H), g;
+  uint32_t now = 1000;
+  auto tick = [&](const Time& t, uint32_t ms) { c.setTime(t); now += ms; c.render(f.data(), now); };
+  c.set.set(P_ALTIME, 7 * 60 + 30);
+  tick(at(7, 29, 59), 1000); tick(at(7, 30, 0), 1000); CHECK(c.ringing() == Clock::Ring::None);   // aus
+  c.set.set(P_ALARM, 1);
+  tick(at(7, 29, 59), 1000); tick(at(7, 30, 0), 1000); CHECK(c.ringing() == Clock::Ring::Alarm && c.backlight() == 100);
+  g = f; tick(at(7, 30, 0), 500); CHECK(f != g);         // blinkt
+  c.press(Key::Key, false, now);  CHECK(c.ringing() == Clock::Ring::None && c.snoozing());
+  tick(at(7, 38, 0), 8 * 60000); CHECK(c.ringing() == Clock::Ring::None);
+  tick(at(7, 39, 0), 61000);     CHECK(c.ringing() == Clock::Ring::Alarm);
+  c.press(Key::Boot, false, now); CHECK(c.ringing() == Clock::Ring::None && !c.snoozing() && c.set[P_STYLE] == 0);
+  tick(at(7, 48, 0), 10 * 60000); CHECK(c.ringing() == Clock::Ring::None);
+  c.set.set(P_ALDAYS, 31);                               // Montag bis Freitag, der Testtag ist ein Samstag
+  tick(at(7, 29, 59), 1000); tick(at(7, 30, 0), 1000); CHECK(c.ringing() == Clock::Ring::None);
+  c.set.set(P_ALDAYS, 0);                                // einmalig
+  tick(at(7, 29, 59), 1000); tick(at(7, 30, 0), 1000); CHECK(c.ringing() == Clock::Ring::Alarm);
+  CHECK(c.takeChanged() == P_ALARM && !c.set[P_ALARM] && c.takeChanged() == -1);
+  tick(at(7, 36, 0), 5 * 60000 + 1);  CHECK(c.ringing() == Clock::Ring::None);   // hört von selbst auf
+
+  // Timer: Anzeige läuft rückwärts, auch ohne bekannte Uhrzeit
+  Clock t;
+  now = 0xFFFFF000u;                                     // millis() läuft dabei über
+  t.render(f.data(), now);
+  t.startTimer(now, 90);
+  CHECK(t.timerLeft(now) == 5400 && digits(t) == "_1:30:00");
+  t.render(f.data(), now += 1800001); CHECK(digits(t) == "60:00" || digits(t) == "_1:00:00");
+  t.render(f.data(), now += 60000);   CHECK(digits(t) == "59:00" && !strcmp(t.scene().label, "TIMER"));
+  t.press(Key::Key, false, now);      CHECK(digits(t) == "~~:~~");
+  t.press(Key::Key, false, now);      CHECK(digits(t) == "59:00");
+  t.render(f.data(), now += 3540000); CHECK(t.ringing() == Clock::Ring::Timer && t.timerLeft(now) == -1);
+  t.press(Key::Key, false, now);      CHECK(t.ringing() == Clock::Ring::None && !t.snoozing());
+  t.startTimer(now, 1); t.stopTimer(); t.render(f.data(), now += 70000); CHECK(t.ringing() == Clock::Ring::None);
+}
+
+// Ziffernlauf: läuft wirklich und endet genau auf der richtigen Uhrzeit
+static void testRun() {
+  Clock c;
+  c.set.set(P_STYLE, STYLE_NIXIE);
+  c.setTime(at(20, 0, 0, 500));  CHECK(digits(c) == "20:00" && !c.scene().run);
+  c.setTime(at(20, 0, 1, 100));  CHECK(digits(c) != "20:00" && c.scene().run);
+  c.setTime(at(20, 0, 3, 900));  CHECK(digits(c) == "20:00");
+  c.setTime(at(20, 1, 1, 100));  CHECK(digits(c) == "20:01");
+  c.set.set(P_NIXRUN, 0);
+  c.setTime(at(20, 0, 1, 100));  CHECK(digits(c) == "20:00");
 }
 
 static void testAuto() {
@@ -101,6 +181,13 @@ static void testAuto() {
   c.setTime(at(17, 59, 59)); c.setTime(at(18, 0, 0)); CHECK(c.set[P_STYLE] == 1);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == 2);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == 3);
+  c.set.set(P_AUTOSET, 1 << STYLE_FLAP | 1 << STYLE_LCD);     // nur ausgewählte Stile
+  c.set.set(P_STYLE, STYLE_FLAP);
+  c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_LCD);
+  c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_FLAP);
+  c.set.set(P_AUTOSET, 1 << STYLE_FLAP);
+  c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_FLAP);
+  c.set.set(P_AUTOSET, 63);
   c.set.set(P_STYLE, STYLE_COUNT - 1);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == 0);
 }
@@ -210,7 +297,7 @@ static void testCentered() {
 }
 
 int main() {
-  testContent(); testNight(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
+  testContent(); testNight(); testFade(); testAlarm(); testRun(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
   for (int i = 0; i < TZ_COUNT; i++) CHECK(TIMEZONES[i].name && TIMEZONES[i].posix && strlen(TIMEZONES[i].posix) < 48);
   printf("%d Prüfungen, %d Fehler\n", checks, failed);
   return failed ? 1 : 0;

@@ -18,7 +18,12 @@ EXPORT(get) int get_(int i) { return uhr.set[i]; }
 EXPORT(set) void set_(int i, int v) { uhr.set.set(i, v); }
 EXPORT(zones) int zones_() { return rc::TZ_COUNT; }
 EXPORT(zone) const char* zone_(int i) { return TIMEZONES[i].name; }
-EXPORT(backlight) int backlight_() { return uhr.backlight(); }
+EXPORT(backlight) float backlight_() { return uhr.backlight(); }
+EXPORT(timer) void timer_(int minutes, double now) { if (minutes > 0) uhr.startTimer(uint32_t(now), minutes); else uhr.stopTimer(); }
+EXPORT(timerLeft) int timerLeft_(double now) { return uhr.timerLeft(uint32_t(now)); }
+EXPORT(ring) int ring_() { return int(uhr.ringing()); }
+EXPORT(ringoff) void ringoff_() { uhr.stopRing(); }
+EXPORT(snooze) int snooze_() { return uhr.snoozing(); }
 
 EXPORT(time) void time_(int year, int month, int day, int weekday, int hour, int minute, int second, int ms) {
   rc::Time t;

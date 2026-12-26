@@ -28,7 +28,10 @@ public:
   void setTime(const Time& t);
   const Time& time() const { return time_; }
 
-  // BOOT kurz: nächster Stil, lang: WLAN-Info. KEY kurz: Datum für einige Sekunden groß,
+  // Ist das Display nachts aus, weckt der erste Druck es nur für einige Sekunden. Klingelt Wecker oder
+  // Timer, schaltet BOOT ihn aus, KEY verschiebt den Wecker um 9 Minuten.
+  // BOOT kurz: nächster Stil, lang: WLAN-Info. KEY kurz: Datum für einige Sekunden groß
+  // (läuft der Timer: Wechsel zwischen Timer und Uhrzeit),
   // lang: Helligkeit. Rückgabe: geänderte Einstellung (Param) oder -1. Die WLAN-Info (BOOT lang) öffnet sich hier,
   // das Setup-WLAN dazu muss die Firmware öffnen.
   int press(Key key, bool longPress, uint32_t now);
@@ -40,17 +43,36 @@ public:
 
   bool render(uint16_t* frame, uint32_t now); // true, wenn sich das Bild geändert hat
   bool night() const;                         // Nachtabsenkung gerade aktiv
-  int  backlight() const;                     // Beleuchtung in % für die aktuelle Uhrzeit
+  float backlight() const;                    // Beleuchtung in % für die aktuelle Uhrzeit, 0 = aus
+
+  enum class Ring : uint8_t { None, Alarm, Timer };
+  Ring ringing() const { return ring_; }
+  void stopRing();                            // auch: Schlummern beenden
+  bool snoozing() const { return snooze_; }
+  void startTimer(uint32_t now, int minutes);
+  void stopTimer();
+  int  timerLeft(uint32_t now) const;         // Sekunden, -1 = läuft nicht
+  int  takeChanged();                         // von selbst geänderte Einstellung (zum Speichern) oder -1
 
   Scene scene() const;                        // für die Tests offen
   bool  dateShown() const { return dateOn_; } // KEY kurz: Datum groß
 
 private:
   void toast(const char* text, int bar, uint32_t now);
+  void startRing(Ring what, uint32_t now);
+  void drawRing(Canvas& c);
   void drawToast(Canvas& c);
   void drawInfo(Canvas& c);
 
   Time     time_;
+  uint32_t now_ = 0;                          // Zeitpunkt des letzten render()
+  uint32_t wakeUntil_ = 0;
+  bool     awake_ = false;
+  Ring     ring_ = Ring::None;
+  uint32_t ringSince_ = 0, snoozeAt_ = 0, timerEnd_ = 0;
+  bool     alarmDue_ = false, snooze_ = false, timerOn_ = false, timerView_ = false;
+  int8_t   ringPhase_ = -1;
+  int      autoChanged_ = -1;
   Style*   style_ = nullptr;
   int      shown_ = -1;                       // Stil, der gerade gezeichnet wird
   bool     full_ = true;                      // Überlagerung verschwunden: alles neu

@@ -8,14 +8,8 @@ namespace {
 
 const char* const STYLE_NAMES[STYLE_COUNT][2] = {{"Klappen", "Split-flap"}, {"Nixie", "Nixie"}, {"VFD", "VFD"},
                                                  {"LED", "LED"}, {"LCD", "LCD"}, {"Punktmatrix", "Dot matrix"}};
-const char* const DAYS[2][7] = {
-  {"Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"},
-  {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}};
-const char* const MONTHS[2][12] = {
-  {"Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"},
-  {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"}};
-
-constexpr uint32_t TOAST_MS = 1400, DATE_MS = 6000;
+constexpr uint32_t TOAST_MS = 1400, DATE_MS = 6000, WAKE_MS = 10000;
+constexpr uint32_t RING_MS = 5 * 60000, SNOOZE_MS = 9 * 60000;
 constexpr int BRIGHT_STEPS[] = {5, 10, 25, 50, 75, 100};
 
 Style* makeStyle(int id) {
@@ -33,6 +27,12 @@ void copy(char* to, size_t size, const char* from) { snprintf(to, size, "%s", fr
 
 }  // namespace
 
+const char* const DAYS[2][7] = {
+  {"Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"},
+  {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}};
+const char* const MONTHS[2][12] = {
+  {"Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"},
+  {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"}};
 const char* const SHORT_DAYS[2][7] = {{"MO", "DI", "MI", "DO", "FR", "SA", "SO"}, {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"}};
 
 const char* styleName(int style, bool english) { return STYLE_NAMES[clampi(style, 0, STYLE_COUNT - 1)][english]; }
@@ -42,8 +42,18 @@ void Clock::setTime(const Time& t) {
   // andere Zeitzone) zählen nicht als Wechsel.
   if (time_.valid && t.valid && t.hour != time_.hour && t.minute == 0 && time_.minute == 59) {
     const int a = set[P_AUTO];
-    if (a == AUTO_HOURLY || (a == AUTO_DAILY && t.hour == 0)) set.set(P_STYLE, (set[P_STYLE] + 1) % STYLE_COUNT);
+    if (a == AUTO_HOURLY || (a == AUTO_DAILY && t.hour == 0)) {
+      int next = set[P_STYLE];
+      for (int i = 0; i < STYLE_COUNT; i++) {              // nächster Stil aus der Auswahl
+        next = (next + 1) % STYLE_COUNT;
+        if (set[P_AUTOSET] >> next & 1) break;
+      }
+      set.set(P_STYLE, next);
+    }
   }
+  const int minute = t.hour * 60 + t.minute;
+  if (time_.valid && t.valid && minute != time_.hour * 60 + time_.minute && set[P_ALARM] && minute == set[P_ALTIME] &&
+      (!set[P_ALDAYS] || (set[P_ALDAYS] >> t.weekday & 1))) alarmDue_ = true;
   time_ = t;
 }
 
@@ -64,6 +74,24 @@ Scene Clock::scene() const {
 
   if (set[P_STYLE] == STYLE_NIXIE && !set[P_H24] && !dateOn_) s.line = true;   // AM/PM glüht in derselben Zeile
 
+  s.flip = set[P_FLIP];
+  const int left = timerView_ ? timerLeft(now_) : -1;
+  if (left >= 0) {                                       // Timer statt Uhrzeit: 09:59 oder 1:29:59
+    s.count = left >= 3600 ? 6 : 4;
+    s.weekday = -1;
+    s.showDay = s.showDate = false;
+    s.line = set[P_STYLE] != STYLE_LED && set[P_STYLE] != STYLE_VFD;      // die haben keinen Platz für Text
+    copy(s.label, sizeof(s.label), "TIMER");
+    copy(s.caption, sizeof(s.caption), "Timer");
+    const int part[3] = {left / 3600, left / 60 % 60, left % 60};
+    for (int i = 0; i < s.count; i++) {
+      const int n = part[i / 2 + (s.count == 4)];
+      s.digit[i] = int8_t(i % 2 ? n % 10 : n / 10);
+    }
+    if (s.count == 6 && !s.digit[0]) s.digit[0] = BLANK;
+    return s;
+  }
+
   int v[3];
   if (dateOn_) {                                         // Datum groß, darüber der Wochentag
     v[0] = time_.day; v[1] = time_.month; v[2] = time_.year % 100;
@@ -78,6 +106,8 @@ Scene Clock::scene() const {
       v[0] = v[0] % 12 ? v[0] % 12 : 12;
     }
     s.sepOn = !set[P_BLINK] || time_.ms < 500;
+    s.monthFirst = fmt == DATE_MDY;
+    if (time_.valid && set[P_DATE]) { s.month = int8_t(time_.month - 1); s.day = time_.day; }
     if (time_.valid) {
       const char *mon = MONTHS[en][time_.month - 1];
       char date[24] = "";
@@ -100,6 +130,15 @@ Scene Clock::scene() const {
     s.digit[i] = time_.valid ? int8_t(i % 2 ? n % 10 : n / 10) : DASH;
   }
   if (!dateOn_ && !set[P_ZERO] && s.digit[0] == 0) s.digit[0] = BLANK;
+  // Ziffernlauf kurz nach der vollen Stunde, die Stellen bleiben von links nach rechts stehen
+  if (set[P_STYLE] == STYLE_NIXIE && set[P_NIXRUN] && time_.valid && !dateOn_ && time_.minute == 0 && time_.second >= 1 && time_.second <= 3) {
+    const int t = (time_.second - 1) * 1000 + time_.ms;
+    s.run = true;
+    for (int i = 0; i < s.count; i++) {
+      const int rest = 1500 + i * 1300 / (s.count - 1) - t;
+      if (rest > 0 && s.digit[i] >= 0) s.digit[i] = int8_t((s.digit[i] + (rest + 89) / 90) % 10);
+    }
+  }
   return s;
 }
 
@@ -109,10 +148,72 @@ bool Clock::night() const {
   return a < b ? m >= a && m < b : m >= a || m < b;      // über Mitternacht hinweg
 }
 
-int Clock::backlight() const { return set[night() ? P_NBRIGHT : P_BRIGHT]; }
+float Clock::backlight() const {
+  if (ring_ != Ring::None) return 100;
+  const float day = set[P_BRIGHT], dark = set[P_NBRIGHT];
+  const int a = set[P_NFROM], b = set[P_NTO];
+  float level = day;
+  if (set[P_NIGHT] && time_.valid && a != b) {
+    // Gleitet ab Beginn hinunter und ab Ende wieder hinauf, jeweils in P_NFADE Minuten
+    const float fade = set[P_NFADE] * 60.f, len = ((b - a + 1440) % 1440) * 60.f;
+    const float since = ((time_.hour * 60 + time_.minute - a + 1440) % 1440) * 60.f + time_.second + time_.ms / 1000.f;
+    float k;
+    if (since < len) k = fade > 0 ? clampf(since / fade, 0, 1) : 1;
+    else k = fade > 0 ? clampf(clampf(len / fade, 0, 1) - (since - len) / fade, 0, 1) : 0;
+    level = day + (dark - day) * k;
+  }
+  return awake_ && level < 30 ? 30 : level;
+}
+
+void Clock::startRing(Ring what, uint32_t now) {
+  ring_ = what;
+  ringSince_ = now;
+  ringPhase_ = -1;
+  infoOn_ = toastOn_ = dateOn_ = false;
+}
+
+void Clock::stopRing() {
+  if (ring_ != Ring::None) full_ = true;
+  ring_ = Ring::None;
+  snooze_ = false;
+}
+
+void Clock::startTimer(uint32_t now, int minutes) {
+  timerEnd_ = now + uint32_t(clampi(minutes, 1, 599)) * 60000;
+  timerOn_ = timerView_ = true;
+  if (ring_ == Ring::Timer) stopRing();
+}
+
+void Clock::stopTimer() { timerOn_ = timerView_ = false; }
+
+int Clock::timerLeft(uint32_t now) const {
+  if (!timerOn_) return -1;
+  const int32_t left = int32_t(timerEnd_ - now);
+  return left > 0 ? (left + 999) / 1000 : 0;
+}
+
+int Clock::takeChanged() {
+  const int p = autoChanged_;
+  autoChanged_ = -1;
+  return p;
+}
 
 int Clock::press(Key key, bool longPress, uint32_t now) {
   const bool en = set[P_LANG] == 1;
+  if (ring_ != Ring::None) {
+    const bool later = ring_ == Ring::Alarm && key == Key::Key;
+    stopRing();
+    if (later) {
+      snooze_ = true;
+      snoozeAt_ = now + SNOOZE_MS;
+      toast(en ? "9 minutes more" : "Noch 9 Minuten", -1, now);
+    }
+    return -1;
+  }
+  const bool dark = backlight() < .5f;
+  awake_ = true;
+  wakeUntil_ = now + WAKE_MS;
+  if (dark && !(key == Key::Boot && longPress)) return -1;   // nur aufwecken
   if (key == Key::Boot) {
     if (longPress) { showInfo(now, 30000); return -1; }
     if (infoOn_) { hideInfo(); return -1; }              // erst die Info schließen
@@ -122,6 +223,7 @@ int Clock::press(Key key, bool longPress, uint32_t now) {
   }
   if (!longPress) {
     if (infoOn_) { hideInfo(); return -1; }
+    if (timerOn_) { timerView_ = !timerView_; return -1; }
     dateOn_ = !dateOn_;
     dateUntil_ = now + DATE_MS;
     return -1;
@@ -170,6 +272,19 @@ void Clock::drawToast(Canvas& c) {
   c.roundRect(x + 18, y + 38, f < 6 ? 6 : f, 6, 3, {255, 176, 64}, {255, 176, 64});
 }
 
+void Clock::drawRing(Canvas& c) {
+  const bool en = set[P_LANG] == 1, alarm = ring_ == Ring::Alarm;
+  char title[24];
+  if (alarm) snprintf(title, sizeof(title), "%s %02d:%02d", en ? "Alarm" : "Wecker", set[P_ALTIME] / 60, set[P_ALTIME] % 60);
+  else copy(title, sizeof(title), en ? "Time is up" : "Zeit ist um");
+  const char* hint = alarm ? (en ? "BOOT: off · KEY: 9 min more" : "BOOT: aus · KEY: 9 min später") : (en ? "BOOT or KEY: off" : "BOOT oder KEY: aus");
+  const int bw = 264, bh = 70, x = (W - bw) / 2, y = (H - bh) / 2;
+  c.roundRect(x - 2, y - 2, bw + 4, bh + 4, 10, {255, 255, 255}, {255, 255, 255});
+  c.roundRect(x, y, bw, bh, 8, {20, 20, 24}, {12, 12, 15});
+  c.text(FONT_M, (W - c.textWidth(FONT_M, title)) / 2, y + 7, title, {255, 255, 255});
+  c.text(FONT_S, (W - c.textWidth(FONT_S, hint)) / 2, y + 41, hint, {255, 176, 64});
+}
+
 void Clock::drawInfo(Canvas& c) {
   c.fill(0, 0, W, H, {10, 10, 12});
   c.text(FONT_M, 16, 8, title_, {255, 255, 255});
@@ -183,6 +298,16 @@ void Clock::drawInfo(Canvas& c) {
 
 bool Clock::render(uint16_t* frame, uint32_t now) {
   Canvas c(frame);
+  now_ = now;
+  if (awake_ && int32_t(now - wakeUntil_) >= 0) awake_ = false;
+  if (alarmDue_) {
+    alarmDue_ = false;
+    startRing(Ring::Alarm, now);
+    if (!set[P_ALDAYS]) { set.set(P_ALARM, 0); autoChanged_ = P_ALARM; }      // einmaliger Wecker
+  }
+  if (snooze_ && int32_t(now - snoozeAt_) >= 0) { snooze_ = false; startRing(Ring::Alarm, now); }
+  if (timerOn_ && int32_t(now - timerEnd_) >= 0) { stopTimer(); startRing(Ring::Timer, now); }
+  if (ring_ != Ring::None && now - ringSince_ >= RING_MS) stopRing();
   if (infoOn_ && int32_t(now - infoUntil_) >= 0) infoOn_ = false;
   if (infoOn_) {
     full_ = true;
@@ -200,6 +325,16 @@ bool Clock::render(uint16_t* frame, uint32_t now) {
     full_ = true;
   }
   const Scene s = scene();
+  if (ring_ != Ring::None) {                             // blinkt einmal je Sekunde: normal und umgekehrt
+    const int8_t phase = int8_t((now - ringSince_) / 500 & 1);
+    if (phase == ringPhase_) return false;
+    ringPhase_ = phase;
+    style_->draw(c, s, now, true);
+    drawRing(c);
+    if (phase) for (int i = 0; i < W * H; i++) frame[i] = uint16_t(~frame[i]);
+    full_ = true;
+    return true;
+  }
   bool changed = style_->draw(c, s, now, full_ || toastNew_);
   if (!style_->ok()) {                                   // zu wenig Speicher: Klappen gehen immer
     delete style_;

@@ -121,7 +121,7 @@ bool LightStyle::draw(Canvas& c, const Scene& s, uint32_t now, bool full) {
   for (int i = 0; i < s.count; i++) {
     Cell& k = cell_[i];
     const int gain = flicker(i, now), x = l.x[i] - MARGIN;
-    float t = k.fading ? clampf(float(now - k.start) / fadeMs(), 0, 1) : 1;
+    float t = k.fading ? clampf(float(now - k.start) / (s.run ? 60 : fadeMs()), 0, 1) : 1;
     if (t >= 1) k.fading = false;
     t = t * t * (3 - 2 * t);
     // Die neue Ziffer zündet, während die alte noch nachglimmt
