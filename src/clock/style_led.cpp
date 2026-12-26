@@ -2,10 +2,8 @@
 // ausgeschaltete Segmente milchig grau, eingeschaltete gleichmäßig rot. Das Datum steht in
 // kleinen Ziffern darüber, ohne Wochentag (Buchstaben kann eine 7-Segment-Anzeige nicht). AM und PM
 // sind wie beim Radiowecker zwei beschriftete Lämpchen.
-#include <stdio.h>
-#include <string.h>
 #include "fonts.h"
-#include "segment.h"
+#include "line.h"
 
 namespace rc {
 namespace {
@@ -26,7 +24,7 @@ protected:
     else      shape_ = {31, 68, sixteen_ ? 5.f : 6.8f, 1.3f, .9f};
     const float gap = evenGap(shape_.h + TEXT_CAP, 2);
     cy_ = s.line ? H - gap - shape_.h / 2 : H / 2.f;
-    textY_ = int(gap + .5f) - (TEXT_H - TEXT_CAP) / 2;
+    textY_ = int(gap + .5f) - (TextLine::ROWS - TEXT_CAP) / 2;
     slope_ = SLOPE; sep_ = s.sep;
     glow_.set(58, 2.2f, 24, 9);
   }
@@ -42,17 +40,17 @@ protected:
     unlit(c, s, l, UNLIT, 1);
     const float r = big_ ? 3.9f : 2.5f;                  // Dezimalpunkt unten rechts, hier immer aus
     for (int i = 0; i < l.count; i++) c.disc(l.x[i] + l.cellW - r - (big_ ? 3.2f : 2.2f), cy_ + shape_.h / 2 - r, r, UNLIT, .85f);
+    updateText(s);                                       // zuerst: AM/PM richtet sich nach der Breite des Datums
     if (s.ampm >= 0) for (int k = 0; k < 2; k++) {
       c.disc(ampmX(c, s, k), ampmY(s, k), LAMP, UNLIT, .8f);
       c.text(FONT_S, int(ampmX(c, s, k)) + 6, int(ampmY(s, k)) - CAP_S_TOP - CAP_S / 2, k ? "PM" : "AM", UNLIT);
     }
-    updateText(s);
-    if (text_[0]) for (int i = 0; i < W * TEXT_H; i++) if (off_[i]) c.blend(i % W, textY_ + i / W, UNLIT, off_[i] / 255.f * .42f);   // gedämpft, sonst ist die kleine Schrift schwer zu lesen
+    for (int i = 0; i < W * TextLine::ROWS; i++) if (line_.all(i)) c.blend(i % W, textY_ + i / W, UNLIT, line_.all(i) / 255.f * .42f);   // gedämpft, sonst ist die kleine Schrift schwer zu lesen
   }
 
   void labels(const Scene& s) override {
     updateText(s);
-    if (text_[0]) for (int i = 0; i < W * TEXT_H; i++) if (line_[i]) addLight(i % W, textY_ + i / W, line_[i]);
+    for (int i = 0; i < W * TextLine::ROWS; i++) if (line_.lit(i)) addLight(i % W, textY_ + i / W, line_.lit(i));
     if (s.ampm < 0) return;
     const Canvas c(nullptr);
     const float x = ampmX(c, s, s.ampm), y = ampmY(s, s.ampm);
@@ -65,65 +63,24 @@ protected:
   }
 
 private:
-  static constexpr int TEXT_H = 38, TEXT_CAP = 26;   // Zeile samt Leuchthof, Zeichenhöhe
+  static constexpr int TEXT_CAP = 26;                          // Höhe des Datums
   static constexpr float SLOPE = .14f, LAMP = 2.9f;             // Neigung, Radius der Lämpchen
   int textY_ = 0;
 
   static constexpr int AMPM_W = 30, AMPM_GAP = 14;               // Lämpchen samt Beschriftung, Abstand zum Datum
-  static int textWidth(const char* t) {
-    int w = 0;
-    for (; *t; t++) w += advance(*t);
-    return w;
-  }
   // Mit Datum untereinander links daneben, beides zusammen mittig; sonst nebeneinander über der Uhrzeit
-  static float ampmX(const Canvas& c, const Scene& s, int k) {
-    if (s.line) return (W - textWidth(s.date) - AMPM_W - AMPM_GAP) / 2.f + LAMP;
+  float ampmX(const Canvas& c, const Scene& s, int k) const {
+    if (s.line) return (W - line_.width(s.date) - AMPM_W - AMPM_GAP) / 2.f + LAMP;
     const int w = 6 + c.textWidth(FONT_S, "PM"), gap = 18;
     return W / 2.f + (k ? gap / 2.f + LAMP : -gap / 2.f - w);
   }
-  float ampmY(const Scene& s, int k) const { return s.line ? textY_ + TEXT_H / 2.f + (k ? 8 : -8) : (cy_ - shape_.h / 2) / 2; }
+  float ampmY(const Scene& s, int k) const { return s.line ? textY_ + TextLine::ROWS / 2.f + (k ? 8 : -8) : (cy_ - shape_.h / 2) / 2; }
 
-  uint16_t bits(char ch) const { return ch >= '0' && ch <= '9' ? (sixteen_ ? DIGITS16 : DIGITS7)[ch - '0'] : ch == '-' ? SG : 0; }
-  static int advance(char ch) { return ch == '.' ? 8 : ch == '/' ? 19 : 22; }
-
-  // Die Zeile ändert sich nur einmal am Tag, deshalb als fertige Maske aufheben
   void updateText(const Scene& s) {
-    const int shift = s.ampm < 0 ? 0 : (AMPM_W + AMPM_GAP) / 2;
-    if (!strcmp(s.date, text_) && textSixteen_ == sixteen_ && shift_ == shift) return;
-    shift_ = shift;
-    snprintf(text_, sizeof(text_), "%s", s.date);
-    textSixteen_ = sixteen_;
-    buildText();
+    line_.set(s.date, {TEXT_CAP, 3, SLOPE, 230, 40, 2}, sixteen_, s.ampm < 0 ? 0 : (AMPM_W + AMPM_GAP) / 2);
   }
 
-  void buildText() {
-    const SegmentShape small = {14.5f, 26, 3, .9f, .8f};
-    memset(line_, 0, sizeof(line_));
-    memset(off_, 0, sizeof(off_));
-    float cx = (W - textWidth(text_)) / 2.f + shift_;
-    for (const char* p = text_; *p; cx += advance(*p++)) {
-      const float mid = cx + advance(*p) / 2.f;
-      const uint16_t b = bits(*p);
-      if (!b && *p != '.' && *p != '/') continue;
-      for (int y = 0; y < TEXT_H; y++)
-        for (int x = int(mid) - 18; x < mid + 18; x++) {
-          if (x < 0 || x >= W) continue;
-          const float dy = y + .5f - TEXT_H / 2.f, dx = x + .5f - mid + dy * SLOPE;
-          const float d = *p == '.' ? hypotf(dx, dy - 11.2f) - 1.9f : *p == '/' ? segmentDistance(dx, dy, -4, 11, 4, -11) - 1.2f : small.distance(b, dx, dy, sixteen_);
-          if (b) {
-            const int o = int(255 * clampf(.5f - small.distance(sixteen_ ? SIXTEEN : SEVEN, dx, dy, sixteen_), 0, 1));
-            if (o > off_[y * W + x]) off_[y * W + x] = uint8_t(o);
-          }
-          const int v = line_[y * W + x] + int(d < .5f ? 226 * clampf(.5f - d, 0, 1) + 40 * clampf(.5f + d, 0, 1) : 40 * expf(-d / 2));
-          line_[y * W + x] = uint8_t(v > 230 ? 230 : v < 3 ? 0 : v);
-        }
-    }
-  }
-
-  char    text_[12] = "";
-  bool    textSixteen_ = false;
-  int     shift_ = 0;                                  // Datum rückt für AM/PM nach rechts
-  uint8_t line_[W * TEXT_H] = {}, off_[W * TEXT_H] = {};   // leuchtende und alle Segmente der Zeile
+  SegmentLine line_;
 };
 
 }  // namespace

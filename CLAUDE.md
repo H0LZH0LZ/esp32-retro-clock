@@ -14,6 +14,7 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 - Akzentfarbe von Projektseite, Demo, Einstellungsseite, Schnellstart (immer schwarz) und der Kachel auf der Übersichtsseite: schwarz im hellen, weiß im dunklen Modus.
 - Nixie **ohne Glasröhren**.
 - LED umschaltbar zwischen 7 (Standard, Wunsch vom 2026-12-26) und 16 Segmenten. Vorbild sind Fotos echter Module (vom Nutzer): ausgeschaltete Segmente grau, eingeschaltete gleichmäßig rot, Dezimalpunkt. Nur die Anzeige auf Schwarz, keine Gehäusekanten; die Datumszeile sieht genauso aus (Grau dort gedämpft), **ohne Wochentag**. AM/PM als zwei beschriftete Lämpchen, mit dem Datum zusammen mittig.
+- **Datum in der Technik der Uhrzeit** (Wunsch vom 2026-12-26), gemeinsame Zeile in `src/clock/line.h`: VFD und LCD kleine Segmentziffern, Nixie glühende Drähte samt AM/PM.
 - Punktmatrix: AM/PM immer in der oberen Zeile, hinter dem Datum oder allein mittig, dafür entfällt dort das Jahr, wenn auch der Wochentag gezeigt wird.
 - Englische Anleitung und README zeigen Bilder mit englischem Datum und 12-Stunden-Zeit (`*-en.png`, aus `tools/make_gif.py`).
 - Sekunden, Wochentag und Datum einzeln über die Einstellungsseite. KEY kurz zeigt das Datum 6 s groß.

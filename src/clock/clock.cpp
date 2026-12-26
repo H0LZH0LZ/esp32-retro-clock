@@ -62,6 +62,8 @@ Scene Clock::scene() const {
   s.showDate = set[P_DATE] && !dateOn_;
   s.line = s.showDay || s.showDate;
 
+  if (set[P_STYLE] == STYLE_NIXIE && !set[P_H24] && !dateOn_) s.line = true;   // AM/PM glüht in derselben Zeile
+
   int v[3];
   if (dateOn_) {                                         // Datum groß, darüber der Wochentag
     v[0] = time_.day; v[1] = time_.month; v[2] = time_.year % 100;
