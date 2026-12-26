@@ -18,13 +18,21 @@ Clock for the **LILYGO T-Display-S3** that switches between six vintage display 
 - brightness and night dimming
 - settings page with live picture, status and log, in German and English
 
-| Split-flap | Nixie |
-|:---:|:---:|
-| <img src="docs/img/klappen.png" width="320" alt="Split-flap"> | <img src="docs/img/nixie.png" width="320" alt="Nixie"> |
-| **VFD** | **LED** |
-| <img src="docs/img/vfd.png" width="320" alt="VFD"> | <img src="docs/img/led.png" width="320" alt="LED"> |
-| **LCD** | **Dot matrix** |
-| <img src="docs/img/lcd.png" width="320" alt="LCD"> | <img src="docs/img/punktmatrix.png" width="320" alt="Dot matrix"> |
+<!-- Fixed column width: in a Markdown table the pictures end up in different sizes on a phone -->
+<table>
+<tr>
+<td align="center" width="50%"><b>Split-flap</b><br><img src="docs/img/klappen.png" width="320" alt="Split-flap"></td>
+<td align="center" width="50%"><b>Nixie</b><br><img src="docs/img/nixie.png" width="320" alt="Nixie"></td>
+</tr>
+<tr>
+<td align="center" width="50%"><b>VFD</b><br><img src="docs/img/vfd.png" width="320" alt="VFD"></td>
+<td align="center" width="50%"><b>LED</b><br><img src="docs/img/led.png" width="320" alt="LED"></td>
+</tr>
+<tr>
+<td align="center" width="50%"><b>LCD</b><br><img src="docs/img/lcd.png" width="320" alt="LCD"></td>
+<td align="center" width="50%"><b>Dot matrix</b><br><img src="docs/img/punktmatrix.png" width="320" alt="Dot matrix"></td>
+</tr>
+</table>
 
 ## Installation
 

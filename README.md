@@ -18,13 +18,21 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sechs alten Te
 - Helligkeit und Nachtabsenkung
 - Einstellungsseite mit Live-Bild, Status und Protokoll, deutsch und englisch
 
-| Klappen | Nixie |
-|:---:|:---:|
-| <img src="docs/img/klappen.png" width="320" alt="Klappen"> | <img src="docs/img/nixie.png" width="320" alt="Nixie"> |
-| **VFD** | **LED** |
-| <img src="docs/img/vfd.png" width="320" alt="VFD"> | <img src="docs/img/led.png" width="320" alt="LED"> |
-| **LCD** | **Punktmatrix** |
-| <img src="docs/img/lcd.png" width="320" alt="LCD"> | <img src="docs/img/punktmatrix.png" width="320" alt="Punktmatrix"> |
+<!-- Feste Spaltenbreite: In einer Markdown-Tabelle werden die Bilder am Handy verschieden groß -->
+<table>
+<tr>
+<td align="center" width="50%"><b>Klappen</b><br><img src="docs/img/klappen.png" width="320" alt="Klappen"></td>
+<td align="center" width="50%"><b>Nixie</b><br><img src="docs/img/nixie.png" width="320" alt="Nixie"></td>
+</tr>
+<tr>
+<td align="center" width="50%"><b>VFD</b><br><img src="docs/img/vfd.png" width="320" alt="VFD"></td>
+<td align="center" width="50%"><b>LED</b><br><img src="docs/img/led.png" width="320" alt="LED"></td>
+</tr>
+<tr>
+<td align="center" width="50%"><b>LCD</b><br><img src="docs/img/lcd.png" width="320" alt="LCD"></td>
+<td align="center" width="50%"><b>Punktmatrix</b><br><img src="docs/img/punktmatrix.png" width="320" alt="Punktmatrix"></td>
+</tr>
+</table>
 
 ## Installation
 
