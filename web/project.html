@@ -31,7 +31,7 @@ var KEY = 'retroclock.';
 :root{
  --rad:4px;
  --bg:#f2f2f5;--card:#fff;--card2:#f2f2f5;--fg:#000;--mute:#38383d;--line:#e3e3e8;--hov:#e9e9ee;
- --acc:#0b6e69;--accfg:#fff;
+ --acc:#000;--accfg:#fff;
  --ok:#1e7e34;--okbg:#e5f2e8;--warn:#c2410c;--warnbg:#fbece4;--err:#c62828;--errbg:#fbe9e9;
  --sans:'Raleway',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -40,11 +40,11 @@ var KEY = 'retroclock.';
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
  --bg:#000;--card:#1c1c1e;--card2:#000;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--hov:#2c2c2e;
- --acc:#35e0c8;--accfg:#000;
+ --acc:#fff;--accfg:#000;
  --ok:#30d158;--okbg:rgba(48,209,88,.14);--warn:#ff9f0a;--warnbg:rgba(255,159,10,.14);--err:#ff6b6b;--errbg:rgba(255,107,107,.14)}}
 :root[data-theme="dark"]{
  --bg:#000;--card:#1c1c1e;--card2:#000;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--hov:#2c2c2e;
- --acc:#35e0c8;--accfg:#000;
+ --acc:#fff;--accfg:#000;
  --ok:#30d158;--okbg:rgba(48,209,88,.14);--warn:#ff9f0a;--warnbg:rgba(255,159,10,.14);--err:#ff6b6b;--errbg:rgba(255,107,107,.14)}
 
 /* ---------- Grundlagen ---------- */
@@ -92,7 +92,7 @@ html.navopen #nav{transform:none;visibility:visible}
 #nav .navh{display:flex;align-items:center}
 #nav .navh a{flex:1;min-width:0}
 #nav .subnav a{min-height:34px;padding:4px 10px 4px 28px;font-size:14px;color:var(--mute)}
-#nav a.cur{background:var(--hov);color:var(--acc)}
+#nav a.cur{background:var(--hov);color:var(--acc);font-weight:600}
 /* Unterkapitel falten: nur das Kapitel der Lesestelle offen, Pfeil zum Öffnen von Hand */
 .navc{flex:none;width:44px;height:44px;border:0;border-radius:var(--rad);background:transparent;cursor:pointer;
  display:flex;align-items:center;justify-content:center;color:var(--acc)}
@@ -154,8 +154,8 @@ h2.coll::after{content:"";margin-left:auto;margin-right:12px;width:8px;height:8p
 .hero .go{text-align:center;margin:0}
 .demobtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;padding:8px 18px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);font-weight:600;text-decoration:none}
 .hero .go{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:center}.demobtn.sec{background:var(--card2);color:var(--fg);border:1px solid var(--line);font-size:16px;cursor:pointer}
-.demobtn:hover{filter:brightness(1.1)}
-.demobtn.sec:hover{background:var(--hov);filter:none}
+.demobtn:hover{opacity:.85}
+.demobtn.sec:hover{background:var(--hov);opacity:1}
 @media (max-width:640px){.hero{padding:20px 16px}.shows canvas{padding:5px}}
 
 /* Kacheln „Links & Dokumente“ */
@@ -216,7 +216,7 @@ kbd{font:12.5px var(--mono);background:var(--card2);border:1px solid var(--line)
 .flash{margin:12px 0}
 esp-web-install-button{display:block}
 .flashbtn{min-height:44px;padding:0 20px;border:0;border-radius:var(--rad);background:var(--acc);color:var(--accfg);font-weight:700;font-size:15px;cursor:pointer}
-.flashbtn:hover{filter:brightness(1.1)}
+.flashbtn:hover{opacity:.85}
 .msg{display:block;padding:10px 12px;border-radius:var(--rad);border-left:3px solid var(--acc);background:var(--card2);font-size:14px}
 .msg.warn{border-left-color:var(--warn);background:var(--warnbg)}
 /* Fußzeile */
