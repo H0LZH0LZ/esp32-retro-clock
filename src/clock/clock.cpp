@@ -58,7 +58,7 @@ Scene Clock::scene() const {
   s.dots = {uint8_t(set[P_DOT_R]), uint8_t(set[P_DOT_G]), uint8_t(set[P_DOT_B])};
   s.count = set[P_SECONDS] || dateOn_ ? 6 : 4;
   s.weekday = time_.valid ? time_.weekday : -1;
-  s.showDay = set[P_WEEKDAY] || dateOn_;
+  s.showDay = (set[P_WEEKDAY] || dateOn_) && set[P_STYLE] != STYLE_LED;   // LED zeigt nur Ziffern
   s.showDate = set[P_DATE] && !dateOn_;
   s.line = s.showDay || s.showDate;
 

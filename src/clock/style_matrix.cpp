@@ -58,8 +58,8 @@ public:
     }
     if (s.ampm >= 0) {
       const char a[2] = {s.ampm ? 'P' : 'A', 0};
-      if (big) { text(a, 57, top + dh_ - 16); text("M", 57, top + dh_ - 7); }     // untereinander neben der Uhrzeit
-      else text(s.ampm ? "PM" : "AM", 51, 26);
+      if (big) { const int y = top + (dh_ - 16) / 2; text(a, 57, y); text("M", 57, y + 9); }   // untereinander, mittig neben der Uhrzeit
+      else text(s.ampm ? "PM" : "AM", (COLS - 11) / 2, 26);
     }
     if (s.line) {
       char t[20];

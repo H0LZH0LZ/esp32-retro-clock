@@ -4,7 +4,7 @@
 
 Clock for the **LILYGO T-Display-S3** that switches between six vintage display technologies.
 
-<img src="docs/readme/retro-clock.gif" width="400" alt="All styles changing to 20:00">
+<img src="docs/readme/retro-clock-en.gif" width="400" alt="All styles changing to 8:00 PM">
 
 **[Project page with browser installation](https://h0lzh0lz.github.io/esp32-retro-clock/?lang=en)** · **[Demo](https://h0lzh0lz.github.io/esp32-retro-clock/demo/?lang=en)**
 
@@ -21,16 +21,16 @@ Clock for the **LILYGO T-Display-S3** that switches between six vintage display 
 <!-- Fixed column width: in a Markdown table the pictures end up in different sizes on a phone -->
 <table>
 <tr>
-<td align="center" width="50%"><b>Split-flap</b><br><img src="docs/readme/klappen.png" width="400" alt="Split-flap"></td>
-<td align="center" width="50%"><b>Nixie</b><br><img src="docs/readme/nixie.png" width="400" alt="Nixie"></td>
+<td align="center" width="50%"><b>Split-flap</b><br><img src="docs/readme/klappen-en.png" width="400" alt="Split-flap"></td>
+<td align="center" width="50%"><b>Nixie</b><br><img src="docs/readme/nixie-en.png" width="400" alt="Nixie"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>VFD</b><br><img src="docs/readme/vfd.png" width="400" alt="VFD"></td>
-<td align="center" width="50%"><b>LED</b><br><img src="docs/readme/led.png" width="400" alt="LED"></td>
+<td align="center" width="50%"><b>VFD</b><br><img src="docs/readme/vfd-en.png" width="400" alt="VFD"></td>
+<td align="center" width="50%"><b>LED</b><br><img src="docs/readme/led-en.png" width="400" alt="LED"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>LCD</b><br><img src="docs/readme/lcd.png" width="400" alt="LCD"></td>
-<td align="center" width="50%"><b>Dot matrix</b><br><img src="docs/readme/punktmatrix.png" width="400" alt="Dot matrix"></td>
+<td align="center" width="50%"><b>LCD</b><br><img src="docs/readme/lcd-en.png" width="400" alt="LCD"></td>
+<td align="center" width="50%"><b>Dot matrix</b><br><img src="docs/readme/punktmatrix-en.png" width="400" alt="Dot matrix"></td>
 </tr>
 </table>
 
@@ -66,7 +66,7 @@ In your home network at `http://retro-clock.local`, in the setup Wi-Fi at `http:
 | Colour of the dots | dot matrix only: any colour | amber |
 | Change style automatically | off, hourly or daily | off |
 | Seconds | on or off | off |
-| Weekday | on or off | on |
+| Weekday | on or off, not with the LED | on |
 | Date | on or off | on |
 | Hours | 24 or 12 hours | 24 |
 | Leading zero | 08:15 instead of 8:15 | on |
