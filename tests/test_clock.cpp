@@ -201,6 +201,36 @@ static void testWords() {
   }
 }
 
+// Stromzähler: Zählwerk und Scheibe mittig, die Scheibe dreht sich, die Walzen kommen richtig an
+static void testMeter() {
+  for (int mode = 0; mode < 8; mode++) {
+    Clock c, d;
+    std::vector<uint16_t> f(W * H), g(W * H);
+    for (Clock* k : {&c, &d}) { k->set.set(P_STYLE, STYLE_METER); k->set.set(P_SECONDS, mode & 1); k->set.set(P_WEEKDAY, mode >> 1 & 1); k->set.set(P_DATE, mode >> 1 & 1); k->set.set(P_H24, mode >> 2); }
+    c.setTime(at(9, 59, 59));
+    for (int k = 0; k < 40; k++) c.render(f.data(), 1000 + k * 50);
+    g = f;
+    c.setTime(at(10, 0, 0));
+    for (int k = 0; k < 60; k++) c.render(f.data(), 5000 + k * 50);
+    CHECK(f != g);
+    d.setTime(at(10, 0, 0));
+    d.render(g.data(), 1000);
+    CHECK(f == g);                                         // gedreht genau wie frisch gezeichnet
+    d.setTime(at(10, 0, 5));
+    CHECK(d.render(g.data(), 1020));
+    int x0 = W, x1 = 0, y0 = H, y1 = 0;
+    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (unpack(f[y * W + x]).g < 60) {
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+    if (abs(x0 - (W - 1 - x1)) > 1 || abs(y0 - (H - 1 - y1)) > 2) printf("Stromzähler, Fall %d: %d %d %d %d\n", mode, x0, x1, y0, y1);
+    CHECK(abs(x0 - (W - 1 - x1)) <= 1);
+    CHECK(abs(y0 - (H - 1 - y1)) <= 2);
+  }
+}
+
 // Ziffernlauf: läuft wirklich und endet genau auf der richtigen Uhrzeit
 static void testRun() {
   Clock c;
@@ -218,33 +248,38 @@ static void testAuto() {
   c.setTime(at(11, 59, 59));
   c.setTime(at(12, 0, 0));  CHECK(c.set[P_STYLE] == 0);
   c.set.set(P_AUTO, AUTO_HOURLY);
-  c.setTime(at(12, 59, 59)); c.setTime(at(13, 0, 0)); CHECK(c.set[P_STYLE] == 1);
-  c.setTime(at(13, 0, 1));   CHECK(c.set[P_STYLE] == 1);
-  c.setTime(at(17, 30, 0));  CHECK(c.set[P_STYLE] == 1);   // Uhr gestellt: kein Wechsel
+  c.setTime(at(12, 59, 59)); c.setTime(at(13, 0, 0)); CHECK(c.set[P_STYLE] == STYLE_METER);
+  c.setTime(at(13, 0, 1));   CHECK(c.set[P_STYLE] == STYLE_METER);
+  c.setTime(at(17, 30, 0));  CHECK(c.set[P_STYLE] == STYLE_METER);   // Uhr gestellt: kein Wechsel
   c.set.set(P_AUTO, AUTO_DAILY);
-  c.setTime(at(17, 59, 59)); c.setTime(at(18, 0, 0)); CHECK(c.set[P_STYLE] == 1);
-  c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == 2);
-  c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == 3);
+  c.setTime(at(17, 59, 59)); c.setTime(at(18, 0, 0)); CHECK(c.set[P_STYLE] == STYLE_METER);
+  c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_NIXIE);
+  c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_VFD);
   c.set.set(P_AUTOSET, 1 << STYLE_FLAP | 1 << STYLE_LCD);     // nur ausgewählte Stile
   c.set.set(P_STYLE, STYLE_FLAP);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_LCD);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_FLAP);
   c.set.set(P_AUTOSET, 1 << STYLE_FLAP);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_FLAP);
-  c.set.set(P_AUTOSET, 127);
-  c.set.set(P_STYLE, STYLE_COUNT - 1);
-  c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == 0);
+  c.set.set(P_AUTOSET, (1 << STYLE_COUNT) - 1);
+  c.set.set(P_STYLE, STYLE_WORDS);
+  c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_FLAP);
 }
 
 static void testKeys() {
+  int seen = 0;                                            // BOOT zeigt jeden Stil einmal, Klappen zuerst
+  Clock order;
+  CHECK(order.set[P_STYLE] == STYLE_FLAP);
+  for (int i = 0; i < STYLE_COUNT; i++) { seen |= 1 << order.set[P_STYLE]; order.press(Key::Boot, false, 0); }
+  CHECK(seen == (1 << STYLE_COUNT) - 1 && order.set[P_STYLE] == STYLE_FLAP);
   Clock c;
-  CHECK(c.press(Key::Boot, false, 0) == P_STYLE && c.set[P_STYLE] == 1);
+  CHECK(c.press(Key::Boot, false, 0) == P_STYLE && c.set[P_STYLE] == STYLE_METER);
   CHECK(c.press(Key::Key, false, 0) == -1 && c.dateShown());
   c.press(Key::Key, false, 0); CHECK(!c.dateShown());
   CHECK(c.press(Key::Key, true, 0) == P_BRIGHT && c.set[P_BRIGHT] == 100);
   c.press(Key::Key, true, 0); CHECK(c.set[P_BRIGHT] == 5);
   CHECK(c.press(Key::Boot, true, 0) == -1 && c.infoOn());
-  CHECK(c.press(Key::Boot, false, 0) == -1 && !c.infoOn() && c.set[P_STYLE] == 1);
+  CHECK(c.press(Key::Boot, false, 0) == -1 && !c.infoOn() && c.set[P_STYLE] == STYLE_METER);
   Settings s;
   s.set(P_BRIGHT, 9999); CHECK(s[P_BRIGHT] == 100);
   s.set(P_BRIGHT, -5);   CHECK(s[P_BRIGHT] == 5);
@@ -313,7 +348,7 @@ static void testOnlyChanged() {
 
 // Ziffern stehen mittig: Ränder links und rechts gleich, ohne Datumszeile auch oben und unten
 static void testCentered() {
-  for (int style = 0; style < STYLE_WORDS; style++)            // die Wortuhr hat keine Ziffern
+  for (int style = 0; style < STYLE_WORDS; style++)            // Wortuhr und Stromzähler prüft testMeter()/testWords()
     for (int mode = 0; mode < 8; mode++) {
       Clock c;
       std::vector<uint16_t> f(W * H);
@@ -341,7 +376,7 @@ static void testCentered() {
 }
 
 int main() {
-  testContent(); testNight(); testFade(); testAlarm(); testRun(); testWords(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
+  testContent(); testNight(); testFade(); testAlarm(); testRun(); testWords(); testMeter(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
   for (int i = 0; i < TZ_COUNT; i++) CHECK(TIMEZONES[i].name && TIMEZONES[i].posix && strlen(TIMEZONES[i].posix) < 48);
   printf("%d Prüfungen, %d Fehler\n", checks, failed);
   return failed ? 1 : 0;

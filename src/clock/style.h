@@ -29,6 +29,7 @@ struct Scene {                 // was gerade anzuzeigen ist, ohne jede Gestaltun
   bool    monthFirst = false;  // December 25 statt 25 December
   bool    flip = true;         // Klappen blättern durch die Zwischenwerte
   int8_t  hour = -1, minute = 0;   // für die Wortuhr, -1 = unbekannt
+  int16_t spin = 0;            // Stromzähler: Stellung der Scheibe, 1200 = eine Umdrehung je Minute
   bool    run = false;         // Ziffernlauf: schnell überblenden
 };
 
@@ -86,5 +87,6 @@ Style* makeLed();
 Style* makeLcd();
 Style* makeMatrix();
 Style* makeWords();
+Style* makeMeter();
 
 }  // namespace rc

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Retro-Uhr</title>
-<meta name="description" content="Retro-Uhr für das LILYGO T-Display-S3: Klappen, Nixie, VFD, LED, LCD, Punktmatrix und Wortuhr – live im Browser ausprobieren und direkt installieren.">
+<meta name="description" content="Retro-Uhr für das LILYGO T-Display-S3: Klappen, Nixie, VFD, LED, LCD, Punktmatrix, Wortuhr und Stromzähler – live im Browser ausprobieren und direkt installieren.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23222226'/%3E%3Cpath d='M10 7h12v18H10z' fill='none' stroke='%23ff9a3c' stroke-width='3'/%3E%3Cpath d='M4 16h24' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E">
 <script>
 /* Kopf-Skript: Darstellung, Sprache und Menüzustand vor dem ersten Zeichnen setzen.
@@ -297,6 +297,8 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
     <div class="shows" id="shows" tabindex="0" role="group">
      <figure><canvas data-style="0" width="320" height="170" role="img" aria-label="Klappen / Split-flap"></canvas>
       <figcaption data-l="de"><b>Klappen</b>Blättern wie am Bahnhof, auch Wochentag und Datum</figcaption><figcaption data-l="en"><b>Split-flap</b>Flipping like at the station, weekday and date too</figcaption></figure>
+     <figure><canvas data-style="7" width="320" height="170" role="img" aria-label="Stromzähler / Power meter"></canvas>
+      <figcaption data-l="de"><b>Stromzähler</b>Zählwerk mit Walzen, die Scheibe dreht sich einmal je Minute</figcaption><figcaption data-l="en"><b>Power meter</b>Rolling digits, the disc turns once a minute</figcaption></figure>
      <figure><canvas data-style="1" width="320" height="170" role="img" aria-label="Nixie / Nixie"></canvas>
       <figcaption data-l="de"><b>Nixie</b>Dunkelorange, weich überblendet, leise flackernd</figcaption><figcaption data-l="en"><b>Nixie</b>Dark orange, soft cross-fade, a slight flicker</figcaption></figure>
      <figure><canvas data-style="2" width="320" height="170" role="img" aria-label="VFD / VFD"></canvas>
@@ -313,9 +315,9 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
     <div class="dots" id="dots"><button type="button" id="prev">‹</button><button type="button" id="next">›</button></div>
     <p class="msg warn" id="noClock" hidden></p>
     <div class="lead">
-    <p class="ht"><span data-l="de">Eine Uhr, sieben Anzeigen von früher</span><span data-l="en">One clock, seven displays from the past</span></p>
-    <p data-l="de">Klappen wie am Bahnhof, glühende Nixie-Ziffern oder das Blaugrün des alten Videorekorders: Auf dem LILYGO T-Display-S3 schaltest du den Stil per Taste um. Wische durch die sieben Anzeigen: Sie laufen mit demselben Zeichencode wie das Board und zeigen deine Uhrzeit.</p>
-    <p data-l="en">Split-flaps like at the station, glowing Nixie digits or the blue-green of the old VCR: on the LILYGO T-Display-S3 a button switches the style. Swipe through the seven displays: they run the same drawing code as the board and show your time.</p>
+    <p class="ht"><span data-l="de">Eine Uhr, acht Anzeigen von früher</span><span data-l="en">One clock, eight displays from the past</span></p>
+    <p data-l="de">Klappen wie am Bahnhof, glühende Nixie-Ziffern oder das Blaugrün des alten Videorekorders: Auf dem LILYGO T-Display-S3 schaltest du den Stil per Taste um. Wische durch die acht Anzeigen: Sie laufen mit demselben Zeichencode wie das Board und zeigen deine Uhrzeit.</p>
+    <p data-l="en">Split-flaps like at the station, glowing Nixie digits or the blue-green of the old VCR: on the LILYGO T-Display-S3 a button switches the style. Swipe through the eight displays: they run the same drawing code as the board and show your time.</p>
     </div>
     <p class="go"><button type="button" class="demobtn sec" id="secs" aria-pressed="false"></button></p>
    </div>
@@ -463,7 +465,7 @@ pio run -t upload</code></pre>
     <!-- einstellungen-tab -->
     <h3><span data-l="de">Alle Einstellungen im Überblick</span><span data-l="en">All settings at a glance</span></h3>
     <div class="tw" data-l="de"><table><thead><tr><th>Einstellung</th><th>Bedeutung</th><th>Standard</th></tr></thead><tbody>
-     <tr><td data-th="Einstellung">Stil</td><td data-th="Bedeutung">Klappen, Nixie, VFD, LED, LCD, Punktmatrix oder Wortuhr</td><td data-th="Standard">Klappen</td></tr>
+     <tr><td data-th="Einstellung">Stil</td><td data-th="Bedeutung">Klappen, Stromzähler, Nixie, VFD, LED, LCD, Punktmatrix oder Wortuhr</td><td data-th="Standard">Klappen</td></tr>
      <tr><td data-th="Einstellung">Segmente je Ziffer</td><td data-th="Bedeutung">nur LED: 7 oder 16</td><td data-th="Standard">7</td></tr>
      <tr><td data-th="Einstellung">Farbe der Leuchtpunkte</td><td data-th="Bedeutung">nur Punktmatrix: beliebige Farbe</td><td data-th="Standard">Bernstein</td></tr>
      <tr><td data-th="Einstellung">Durch die Zwischenwerte blättern</td><td data-th="Bedeutung">nur Klappen: von 5 über 6, 7, 8, 9 auf 0, wie am Bahnhof</td><td data-th="Standard">ein</td></tr>
@@ -475,7 +477,7 @@ pio run -t upload</code></pre>
      <tr><td data-th="Einstellung">Datum</td><td data-th="Bedeutung">ein oder aus, nicht bei der Wortuhr</td><td data-th="Standard">ein</td></tr>
      <tr><td data-th="Einstellung">Stunden</td><td data-th="Bedeutung">24 oder 12 Stunden</td><td data-th="Standard">24</td></tr>
      <tr><td data-th="Einstellung">Führende Null</td><td data-th="Bedeutung">08:15 statt 8:15</td><td data-th="Standard">ein</td></tr>
-     <tr><td data-th="Einstellung">Doppelpunkt blinkt</td><td data-th="Bedeutung">nicht bei den Klappen, dort ist er aufgemalt</td><td data-th="Standard">ein</td></tr>
+     <tr><td data-th="Einstellung">Doppelpunkt blinkt</td><td data-th="Bedeutung">nicht bei Klappen und Stromzähler, dort ist er aufgemalt</td><td data-th="Standard">ein</td></tr>
      <tr><td data-th="Einstellung">Datumsformat</td><td data-th="Bedeutung">nach Sprache oder fest: 25.12.26, 25/12/26, 12/25/26, 26-12-25</td><td data-th="Standard">nach Sprache</td></tr>
      <tr><td data-th="Einstellung">Sprache auf dem Display</td><td data-th="Bedeutung">Deutsch oder Englisch</td><td data-th="Standard">Deutsch</td></tr>
      <tr><td data-th="Einstellung">Display um 180° drehen</td><td data-th="Bedeutung">für die USB-Buchse auf der anderen Seite</td><td data-th="Standard">aus</td></tr>
@@ -490,7 +492,7 @@ pio run -t upload</code></pre>
      <tr><td data-th="Einstellung">Passwort der Seite</td><td data-th="Bedeutung">mindestens 4 Zeichen, leer = keins</td><td data-th="Standard">keins</td></tr>
     </tbody></table></div>
     <div class="tw" data-l="en"><table><thead><tr><th>Setting</th><th>Meaning</th><th>Default</th></tr></thead><tbody>
-     <tr><td data-th="Setting">Look like</td><td data-th="Meaning">split-flap, Nixie, VFD, LED, LCD, dot matrix or word clock</td><td data-th="Default">split-flap</td></tr>
+     <tr><td data-th="Setting">Look like</td><td data-th="Meaning">split-flap, power meter, Nixie, VFD, LED, LCD, dot matrix or word clock</td><td data-th="Default">split-flap</td></tr>
      <tr><td data-th="Setting">Segments per digit</td><td data-th="Meaning">LED only: 7 or 16</td><td data-th="Default">7</td></tr>
      <tr><td data-th="Setting">Colour of the dots</td><td data-th="Meaning">dot matrix only: any colour</td><td data-th="Default">amber</td></tr>
      <tr><td data-th="Setting">Flip through the values in between</td><td data-th="Meaning">split-flap only: from 5 through 6, 7, 8, 9 to 0, like at the station</td><td data-th="Default">on</td></tr>
@@ -502,7 +504,7 @@ pio run -t upload</code></pre>
      <tr><td data-th="Setting">Date</td><td data-th="Meaning">on or off, not with the word clock</td><td data-th="Default">on</td></tr>
      <tr><td data-th="Setting">Hours</td><td data-th="Meaning">24 or 12 hours</td><td data-th="Default">24</td></tr>
      <tr><td data-th="Setting">Leading zero</td><td data-th="Meaning">08:15 instead of 8:15</td><td data-th="Default">on</td></tr>
-     <tr><td data-th="Setting">Blinking colon</td><td data-th="Meaning">not on the split-flap board, there it is painted on</td><td data-th="Default">on</td></tr>
+     <tr><td data-th="Setting">Blinking colon</td><td data-th="Meaning">not with split-flap and power meter, there it is painted on</td><td data-th="Default">on</td></tr>
      <tr><td data-th="Setting">Date format</td><td data-th="Meaning">by language or fixed: 25.12.26, 25/12/26, 12/25/26, 26-12-25</td><td data-th="Default">by language</td></tr>
      <tr><td data-th="Setting">Language on the display</td><td data-th="Meaning">German or English</td><td data-th="Default">German</td></tr>
      <tr><td data-th="Setting">Turn the display by 180°</td><td data-th="Meaning">for the USB socket on the other side</td><td data-th="Default">off</td></tr>

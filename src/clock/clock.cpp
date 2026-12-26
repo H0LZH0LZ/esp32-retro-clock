@@ -7,7 +7,16 @@ namespace rc {
 namespace {
 
 const char* const STYLE_NAMES[STYLE_COUNT][2] = {{"Klappen", "Split-flap"}, {"Nixie", "Nixie"}, {"VFD", "VFD"},
-                                                 {"LED", "LED"}, {"LCD", "LCD"}, {"Punktmatrix", "Dot matrix"}, {"Wortuhr", "Word clock"}};
+                                                 {"LED", "LED"}, {"LCD", "LCD"}, {"Punktmatrix", "Dot matrix"}, {"Wortuhr", "Word clock"},
+                                                 {"Stromzähler", "Power meter"}};
+// Reihenfolge für BOOT, automatischen Wechsel und alle Seiten: erst Mechanik, dann Leuchtanzeigen.
+// Die Nummern (StyleId) sind auf den Boards gespeichert und bleiben deshalb, wie sie sind.
+const uint8_t STYLE_ORDER[] = {STYLE_FLAP, STYLE_METER, STYLE_NIXIE, STYLE_VFD, STYLE_LED, STYLE_LCD, STYLE_MATRIX, STYLE_WORDS};
+static_assert(sizeof(STYLE_ORDER) == STYLE_COUNT, "Jeder Stil einmal");
+int nextStyle(int id) {
+  for (int i = 0; i < STYLE_COUNT; i++) if (STYLE_ORDER[i] == id) return STYLE_ORDER[(i + 1) % STYLE_COUNT];
+  return STYLE_FLAP;
+}
 constexpr uint32_t TOAST_MS = 1400, DATE_MS = 6000, WAKE_MS = 10000;
 constexpr uint32_t RING_MS = 5 * 60000, SNOOZE_MS = 9 * 60000;
 constexpr int BRIGHT_STEPS[] = {5, 10, 25, 50, 75, 100};
@@ -20,6 +29,7 @@ Style* makeStyle(int id) {
     case STYLE_LCD:   return makeLcd();
     case STYLE_MATRIX: return makeMatrix();
     case STYLE_WORDS: return makeWords();
+    case STYLE_METER: return makeMeter();
     default:          return makeFlap();
   }
 }
@@ -46,7 +56,7 @@ void Clock::setTime(const Time& t) {
     if (a == AUTO_HOURLY || (a == AUTO_DAILY && t.hour == 0)) {
       int next = set[P_STYLE];
       for (int i = 0; i < STYLE_COUNT; i++) {              // nächster Stil aus der Auswahl
-        next = (next + 1) % STYLE_COUNT;
+        next = nextStyle(next);
         if (set[P_AUTOSET] >> next & 1) break;
       }
       set.set(P_STYLE, next);
@@ -67,14 +77,14 @@ Scene Clock::scene() const {
   s.english = en;
   s.seg16 = set[P_SEG16] && set[P_STYLE] == STYLE_LED;
   s.dots = {uint8_t(set[P_DOT_R]), uint8_t(set[P_DOT_G]), uint8_t(set[P_DOT_B])};
-  if (time_.valid) { s.hour = time_.hour; s.minute = time_.minute; }
+  if (time_.valid) { s.hour = time_.hour; s.minute = time_.minute; s.spin = int16_t(time_.second * 20 + time_.ms / 50); }
   s.count = set[P_SECONDS] || dateOn_ ? 6 : 4;
   s.weekday = time_.valid ? time_.weekday : -1;
   s.showDay = (set[P_WEEKDAY] || dateOn_) && set[P_STYLE] != STYLE_LED;   // LED zeigt nur Ziffern
   s.showDate = set[P_DATE] && !dateOn_;
   s.line = s.showDay || s.showDate;
 
-  if (set[P_STYLE] == STYLE_NIXIE && !set[P_H24] && !dateOn_) s.line = true;   // AM/PM glüht in derselben Zeile
+  if ((set[P_STYLE] == STYLE_NIXIE || set[P_STYLE] == STYLE_METER) && !set[P_H24] && !dateOn_) s.line = true;   // AM/PM steht in derselben Zeile
 
   s.flip = set[P_FLIP];
   const int left = timerView_ ? timerLeft(now_) : -1;
@@ -219,7 +229,7 @@ int Clock::press(Key key, bool longPress, uint32_t now) {
   if (key == Key::Boot) {
     if (longPress) { showInfo(now, 30000); return -1; }
     if (infoOn_) { hideInfo(); return -1; }              // erst die Info schließen
-    set.set(P_STYLE, (set[P_STYLE] + 1) % STYLE_COUNT);
+    set.set(P_STYLE, nextStyle(set[P_STYLE]));
     toast(styleName(set[P_STYLE], en), -1, now);
     return P_STYLE;
   }

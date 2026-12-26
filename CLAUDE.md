@@ -2,7 +2,7 @@
 
 Uhr für das LILYGO T-Display-S3 mit umschaltbarem Retro-Stil: Klappen, Nixie, VFD und weitere.
 
-**Stand (2026-12-26):** Version 1.3 mit sanfter Nachtabsenkung, Stilauswahl, blätternden Klappen, Nixie-Ziffernlauf, Wecker, Timer, Seitenpasswort und Wortuhr. Tests, Demo und Seiten am PC
+**Stand (2026-12-26):** Version 1.4 mit sanfter Nachtabsenkung, Stilauswahl, blätternden Klappen, Nixie-Ziffernlauf, Wecker, Timer, Seitenpasswort, Wortuhr und Stromzähler. Tests, Demo und Seiten am PC
 geprüft, **noch nicht am Board getestet**. Der Auftrag steht in [`STARTAUFTRAG.md`](STARTAUFTRAG.md), spätere
 Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 
@@ -26,6 +26,9 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 - Passwort der Einstellungsseite: `src/auth.*`, Schlüssel in `X-Token`; über das Setup-WLAN immer ohne, damit man sich nicht aussperrt.
 - `-fno-gcse` in `platformio.ini` nicht entfernen, sonst bricht GCC 8.4 beim Zeichencode ab.
 - Wortuhr (`style_words.cpp`, Wörter in `words.h`, getestet mit `testWords()`): deutsch und englisch, in 5-Minuten-Schritten, **ohne Punkte in den Ecken** (Wunsch vom 2026-12-26), Datum mit KEY als Schild, Timer in Ziffern.
+- Stromzähler (`style_meter.cpp`) nach Fotos echter Zähler (vom Nutzer): weiße Ziffern auf schwarzen Walzen, Sekunden im roten Feld, Läuferscheibe dreht einmal je Minute, Datum und AM/PM auf dem Typenschild. Keine Markennamen.
+- **Reihenfolge der Stile** überall gleich: Klappen (bleibt immer zuerst, Wunsch des Nutzers), Stromzähler, Nixie, VFD, LED, LCD, Punktmatrix, Wortuhr. Sie steht in `STYLE_ORDER` (`clock.cpp`), die Nummern (`StyleId`) sind auf Boards gespeichert und werden nie umsortiert.
+- **Immer acht Stile**, gerade Anzahl (Wunsch). Keine Zeigeruhr, die gibt es in der Oszi-Uhr.
 - **Kein Flip-Dot** (war kurz in 1.3.0, sah der Punktmatrix zu ähnlich) und keine Binäruhr (Entscheidungen vom 2026-12-26).
 
 ### Aufbau
@@ -38,7 +41,7 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 | `web/project.html` | Projektseite |
 | `tools/build_web.sh` | baut alles nach `site/`, mit `NO_FIRMWARE=1` nur die Seiten |
 
-- **Neuer Stil:** Datei `style_x.cpp`, `makeX()` in `style.h`, `StyleId` in `settings.h`, `STYLE_NAMES` und `makeStyle()` in
+- **Neuer Stil:** Datei `style_x.cpp`, `makeX()` in `style.h`, `StyleId` in `settings.h`, `STYLE_NAMES`, `STYLE_ORDER` und `makeStyle()` in
   `clock.cpp`, Auswahl in `web/index.html`, `figure` in der Bühne von `web/project.html` (wischbar, Punkte entstehen von selbst), Name in `tools/make_gif.py`.
 - **Compiler (GCC 8.4):** bricht bei Funktionen mit sehr vielen Gleitkommawerten mit „insn does not satisfy its
   constraints“ ab, deshalb `-fno-gcse`. Hilft das nicht, die Funktion aufteilen oder vereinfachen. Nach Änderungen am Zeichencode immer `pio run`.
