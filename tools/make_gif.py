@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/img"
 W, H = 320, 170
 HEAD = len(b"P6 320 170 255\n")
-STYLES = ["klappen", "nixie", "vfd", "led", "lcd", "punktmatrix"]
+STYLES = {"klappen": 0, "nixie": 1, "vfd": 2, "led": 3, "lcd": 4, "punktmatrix": 5, "flipdot": 15, "wortuhr": 6}   # Nummern wie in tests/preview.cpp
 
 
 def frames(exe, *args):
@@ -35,7 +35,7 @@ def main():
         sources = sorted(map(str, (ROOT / "src/clock").glob("*.cpp")))
         subprocess.run([os.environ.get("CXX", "g++"), "-std=c++17", "-O2", "-o", exe, str(ROOT / "tests/preview.cpp"), *sources], check=True)
         films = {"": [], "-en": []}
-        for i, name in enumerate(STYLES):
+        for name, i in STYLES.items():
             for suffix, seconds, line in (("", 0, 3), ("-sekunden", 1, 3), ("-pur", 0, 0)):
                 img = frames(exe, i, seconds, line, 0, 1, 20, 48, 37, 200, 10, 1)[0]
                 img.resize((W * 2, H * 2), Image.NEAREST).save(OUT / f"{name}{suffix}.png", optimize=True)

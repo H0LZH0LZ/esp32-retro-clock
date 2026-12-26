@@ -7,7 +7,7 @@ namespace rc {
 namespace {
 
 const char* const STYLE_NAMES[STYLE_COUNT][2] = {{"Klappen", "Split-flap"}, {"Nixie", "Nixie"}, {"VFD", "VFD"},
-                                                 {"LED", "LED"}, {"LCD", "LCD"}, {"Punktmatrix", "Dot matrix"}};
+                                                 {"LED", "LED"}, {"LCD", "LCD"}, {"Punktmatrix", "Dot matrix"}, {"Wortuhr", "Word clock"}};
 constexpr uint32_t TOAST_MS = 1400, DATE_MS = 6000, WAKE_MS = 10000;
 constexpr uint32_t RING_MS = 5 * 60000, SNOOZE_MS = 9 * 60000;
 constexpr int BRIGHT_STEPS[] = {5, 10, 25, 50, 75, 100};
@@ -19,6 +19,7 @@ Style* makeStyle(int id) {
     case STYLE_LED:   return makeLed();
     case STYLE_LCD:   return makeLcd();
     case STYLE_MATRIX: return makeMatrix();
+    case STYLE_WORDS: return makeWords();
     default:          return makeFlap();
   }
 }
@@ -66,6 +67,8 @@ Scene Clock::scene() const {
   s.english = en;
   s.seg16 = set[P_SEG16] && set[P_STYLE] == STYLE_LED;
   s.dots = {uint8_t(set[P_DOT_R]), uint8_t(set[P_DOT_G]), uint8_t(set[P_DOT_B])};
+  s.discs = set[P_DISCS];
+  if (time_.valid) { s.hour = time_.hour; s.minute = time_.minute; }
   s.count = set[P_SECONDS] || dateOn_ ? 6 : 4;
   s.weekday = time_.valid ? time_.weekday : -1;
   s.showDay = (set[P_WEEKDAY] || dateOn_) && set[P_STYLE] != STYLE_LED;   // LED zeigt nur Ziffern
@@ -224,6 +227,14 @@ int Clock::press(Key key, bool longPress, uint32_t now) {
   if (!longPress) {
     if (infoOn_) { hideInfo(); return -1; }
     if (timerOn_) { timerView_ = !timerView_; return -1; }
+    if (set[P_STYLE] == STYLE_WORDS) {                   // hat keine Ziffern: Datum als Schild
+      char t[40];
+      if (!time_.valid) return -1;
+      snprintf(t, sizeof(t), en ? "%s, %d %s" : "%s, %d. %s", DAYS[en][time_.weekday], time_.day, MONTHS[en][time_.month - 1]);
+      toast(t, -1, now);
+      toastUntil_ = now + DATE_MS;
+      return -1;
+    }
     dateOn_ = !dateOn_;
     dateUntil_ = now + DATE_MS;
     return -1;

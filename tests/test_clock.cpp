@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include "../src/clock/clock.h"
+#include "../src/clock/words.h"
 #include "../src/timezones.h"
 
 using namespace rc;
@@ -157,6 +158,49 @@ static void testAlarm() {
   t.startTimer(now, 1); t.stopTimer(); t.render(f.data(), now += 70000); CHECK(t.ringing() == Clock::Ring::None);
 }
 
+// Wortuhr: der Satz, wie er im Buchstabenfeld steht
+static std::string sentence(int h, int m, bool en, int day = -1, int half = -1) {
+  words::Word w[8];
+  const int n = words::select(h, m, en, day, half, w);
+  std::string o;
+  for (int i = 0; i < n; i++) {
+    const char* p = words::GRID[en][w[i].row];
+    for (int k = 0; k < w[i].col; k++) nextUtf8(p);
+    const char* from = p;
+    for (int k = 0; k < w[i].len; k++) nextUtf8(p);
+    o += (i ? " " : "") + std::string(from, p);
+  }
+  return o;
+}
+
+static void testWords() {
+  for (int en = 0; en < 2; en++) for (const char* row : words::GRID[en]) {
+    int n = 0;
+    while (*row) { nextUtf8(row); n++; }
+    CHECK(n == words::COLS);
+  }
+  CHECK(sentence(20, 0, false) == "ES IST ACHT UHR");
+  CHECK(sentence(13, 2, false) == "ES IST EIN UHR");
+  CHECK(sentence(1, 5, false) == "ES IST FÜNF NACH EINS");
+  CHECK(sentence(12, 30, false) == "ES IST HALB EINS");
+  CHECK(sentence(20, 26, false) == "ES IST FÜNF VOR HALB NEUN");
+  CHECK(sentence(20, 37, false) == "ES IST FÜNF NACH HALB NEUN");
+  CHECK(sentence(23, 45, false, 6) == "ES IST VIERTEL VOR ZWÖLF SO");
+  CHECK(sentence(0, 20, false) == "ES IST ZWANZIG NACH ZWÖLF");
+  CHECK(sentence(9, 50, false) == "ES IST ZEHN VOR ZEHN");
+  CHECK(sentence(20, 0, true) == "IT IS EIGHT OCLOCK");
+  CHECK(sentence(20, 35, true, 4, 1) == "IT IS TWENTY FIVE TO NINE PM FR");
+  CHECK(sentence(0, 30, true, -1, 0) == "IT IS HALF PAST TWELVE AM");
+  CHECK(sentence(11, 55, true) == "IT IS FIVE TO TWELVE");
+  // Jede Stunde in beiden Sprachen
+  static const char* const DE[12] = {"ZWÖLF", "EINS", "ZWEI", "DREI", "VIER", "FÜNF", "SECHS", "SIEBEN", "ACHT", "NEUN", "ZEHN", "ELF"};
+  static const char* const EN[12] = {"TWELVE", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN"};
+  for (int h = 0; h < 24; h++) {
+    CHECK(sentence(h, 10, false) == std::string("ES IST ZEHN NACH ") + DE[h % 12]);
+    CHECK(sentence(h, 15, true) == std::string("IT IS QUARTER PAST ") + EN[h % 12]);
+  }
+}
+
 // Ziffernlauf: läuft wirklich und endet genau auf der richtigen Uhrzeit
 static void testRun() {
   Clock c;
@@ -187,7 +231,7 @@ static void testAuto() {
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_FLAP);
   c.set.set(P_AUTOSET, 1 << STYLE_FLAP);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_FLAP);
-  c.set.set(P_AUTOSET, 63);
+  c.set.set(P_AUTOSET, 127);
   c.set.set(P_STYLE, STYLE_COUNT - 1);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == 0);
 }
@@ -215,7 +259,7 @@ static void testDraw() {
     uint32_t now = 0xFFFFF000u;                              // millis() läuft dabei über
     c.render(f.data(), now);
     for (int i = 0; i < 32; i++) {
-      c.set.set(P_SECONDS, i & 1); c.set.set(P_WEEKDAY, i >> 1 & 1); c.set.set(P_DATE, i >> 2 & 1); c.set.set(P_SEG16, i >> 3 & 1);
+      c.set.set(P_SECONDS, i & 1); c.set.set(P_WEEKDAY, i >> 1 & 1); c.set.set(P_DATE, i >> 2 & 1); c.set.set(P_SEG16, i >> 3 & 1); c.set.set(P_DISCS, i >> 1 & 1);
       if (i % 5 == 4) c.press(Key::Key, false, now);
       c.set.set(P_LANG, i >> 4 & 1); c.set.set(P_H24, i % 3 > 0); c.set.set(P_DATEFMT, i % 5);
       for (int k = 0; k < 12; k++) { now += 80; c.setTime(at(9 + k, 59 - k, k, k * 80)); c.render(f.data(), now); }
@@ -269,7 +313,7 @@ static void testOnlyChanged() {
 
 // Ziffern stehen mittig: Ränder links und rechts gleich, ohne Datumszeile auch oben und unten
 static void testCentered() {
-  for (int style = 0; style < STYLE_COUNT; style++)
+  for (int style = 0; style < STYLE_WORDS; style++)            // die Wortuhr hat keine Ziffern
     for (int mode = 0; mode < 8; mode++) {
       Clock c;
       std::vector<uint16_t> f(W * H);
@@ -297,7 +341,7 @@ static void testCentered() {
 }
 
 int main() {
-  testContent(); testNight(); testFade(); testAlarm(); testRun(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
+  testContent(); testNight(); testFade(); testAlarm(); testRun(); testWords(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
   for (int i = 0; i < TZ_COUNT; i++) CHECK(TIMEZONES[i].name && TIMEZONES[i].posix && strlen(TIMEZONES[i].posix) < 48);
   printf("%d Prüfungen, %d Fehler\n", checks, failed);
   return failed ? 1 : 0;

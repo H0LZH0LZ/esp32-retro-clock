@@ -36,7 +36,7 @@ td.k { font-weight: 700; }
 .qr svg { width: 22mm; height: 22mm; flex: none; }
 .more { margin-top: auto; padding: 2.5mm 4mm; border: .4mm solid var(--accent); border-radius: 2mm; text-align: center; line-height: 1.6; }
 a { color: inherit; text-decoration: none; }
-.pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.pics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
 .pics figure { margin: 0; }
 .pics img { width: 100%; display: block; background: #0c0c0e; border-radius: 1.2mm; }
 .pics img.h { width: auto; height: 27.5mm; margin: 0 auto; }

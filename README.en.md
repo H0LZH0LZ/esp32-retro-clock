@@ -2,7 +2,7 @@
 
 🇩🇪 [Deutsch](README.md) · 🇬🇧 **English**
 
-Clock for the **LILYGO T-Display-S3** that switches between six vintage display technologies.
+Clock for the **LILYGO T-Display-S3** that switches between seven displays from the past.
 
 <img src="docs/readme/retro-clock-en.gif" width="400" alt="All styles changing to 8:00 PM">
 
@@ -13,7 +13,7 @@ Clock for the **LILYGO T-Display-S3** that switches between six vintage display 
 ## Features
 
 - time with or without seconds, 12 or 24 hours, weekday and date switchable separately
-- style by button, in the browser or automatically (hourly, daily, with a selection), LED with 7 or 16 segments, dot matrix in any colour
+- style by button, in the browser or automatically (hourly, daily, with a selection), LED with 7 or 16 segments, dot matrix in any colour, also as flip-dot
 - sets itself over the internet, including daylight saving time; without internet it takes the time from your phone
 - brightness with a soft transition into the night, completely off if you like
 - alarm and timer with a flashing display
@@ -32,6 +32,10 @@ Clock for the **LILYGO T-Display-S3** that switches between six vintage display 
 <tr>
 <td align="center" width="50%"><b>LCD</b><br><img src="docs/readme/lcd-en.png" width="400" alt="LCD"></td>
 <td align="center" width="50%"><b>Dot matrix</b><br><img src="docs/readme/punktmatrix-en.png" width="400" alt="Dot matrix"></td>
+</tr>
+<tr>
+<td align="center" width="50%"><b>Dot matrix as flip-dot</b><br><img src="docs/readme/flipdot-en.png" width="400" alt="Dot matrix as flip-dot"></td>
+<td align="center" width="50%"><b>Word clock</b><br><img src="docs/readme/wortuhr-en.png" width="400" alt="Word clock"></td>
 </tr>
 </table>
 
@@ -64,19 +68,20 @@ In your home network at `http://retro-clock.local`, in the setup Wi-Fi at `http:
 
 | Setting | Meaning | Default |
 |---|---|---|
-| Look like | split-flap, Nixie, VFD, LED, LCD or dot matrix | split-flap |
+| Look like | split-flap, Nixie, VFD, LED, LCD, dot matrix or word clock | split-flap |
 | Segments per digit | LED only: 7 or 16 | 7 |
 | Colour of the dots | dot matrix only: any colour | amber |
+| Flip-dot | dot matrix only: turning discs instead of lights | off |
 | Flip through the values in between | split-flap only: from 5 through 6, 7, 8, 9 to 0, like at the station | on |
 | Run through all digits | Nixie only: once, shortly after the hour | on |
 | Change style automatically | off, hourly or daily | off |
 | These styles take part | selection for the automatic change | all |
-| Seconds | on or off | off |
+| Seconds | on or off, not with the word clock | off |
 | Weekday | on or off, not with the LED | on |
-| Date | on or off | on |
+| Date | on or off, not with the word clock | on |
 | Hours | 24 or 12 hours | 24 |
 | Leading zero | 08:15 instead of 8:15 | on |
-| Blinking colon | not on the split-flap board, there it is painted on | on |
+| Blinking colon | not with split-flap and flip-dot | on |
 | Date format | by language or fixed: 25.12.26, 25/12/26, 12/25/26, 26-12-25 | by language |
 | Language on the display | German or English | German |
 | Turn the display by 180° | for the USB socket on the other side | off |

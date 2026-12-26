@@ -2,7 +2,7 @@
 
 🇩🇪 **Deutsch** · 🇬🇧 [English](README.en.md)
 
-Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sechs alten Techniken umschalten lässt.
+Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sieben Anzeigen von früher umschalten lässt.
 
 <img src="docs/readme/retro-clock.gif" width="400" alt="Alle Stile beim Wechsel auf 20:00">
 
@@ -13,7 +13,7 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sechs alten Te
 ## Funktionen
 
 - Uhrzeit mit oder ohne Sekunden, 12 oder 24 Stunden, Wochentag und Datum einzeln schaltbar
-- Stil per Taste, im Browser oder von selbst (stündlich, täglich, mit Auswahl), LED mit 7 oder 16 Segmenten, Punktmatrix in beliebiger Farbe
+- Stil per Taste, im Browser oder von selbst (stündlich, täglich, mit Auswahl), LED mit 7 oder 16 Segmenten, Punktmatrix in beliebiger Farbe, auch als Flip-Dot
 - stellt sich über das Internet, samt Sommerzeit; ohne Internet übernimmt sie die Uhrzeit vom Handy
 - Helligkeit mit sanftem Übergang in die Nacht, auf Wunsch ganz aus
 - Wecker und Timer mit blinkendem Display
@@ -32,6 +32,10 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen sechs alten Te
 <tr>
 <td align="center" width="50%"><b>LCD</b><br><img src="docs/readme/lcd.png" width="400" alt="LCD"></td>
 <td align="center" width="50%"><b>Punktmatrix</b><br><img src="docs/readme/punktmatrix.png" width="400" alt="Punktmatrix"></td>
+</tr>
+<tr>
+<td align="center" width="50%"><b>Punktmatrix als Flip-Dot</b><br><img src="docs/readme/flipdot.png" width="400" alt="Punktmatrix als Flip-Dot"></td>
+<td align="center" width="50%"><b>Wortuhr</b><br><img src="docs/readme/wortuhr.png" width="400" alt="Wortuhr"></td>
 </tr>
 </table>
 
@@ -64,19 +68,20 @@ Im Heimnetz unter `http://retro-clock.local`, im Setup-WLAN unter `http://192.16
 
 | Einstellung | Bedeutung | Standard |
 |---|---|---|
-| Stil | Klappen, Nixie, VFD, LED, LCD oder Punktmatrix | Klappen |
+| Stil | Klappen, Nixie, VFD, LED, LCD, Punktmatrix oder Wortuhr | Klappen |
 | Segmente je Ziffer | nur LED: 7 oder 16 | 7 |
 | Farbe der Leuchtpunkte | nur Punktmatrix: beliebige Farbe | Bernstein |
+| Flip-Dot | nur Punktmatrix: klappende Scheiben statt Leuchtpunkte | aus |
 | Durch die Zwischenwerte blättern | nur Klappen: von 5 über 6, 7, 8, 9 auf 0, wie am Bahnhof | ein |
 | Ziffern durchlaufen | nur Nixie: einmal kurz nach der vollen Stunde | ein |
 | Stil von selbst wechseln | aus, stündlich oder täglich | aus |
 | Diese Stile machen mit | Auswahl für den automatischen Wechsel | alle |
-| Sekunden | ein oder aus | aus |
+| Sekunden | ein oder aus, nicht bei der Wortuhr | aus |
 | Wochentag | ein oder aus, nicht bei der LED | ein |
-| Datum | ein oder aus | ein |
+| Datum | ein oder aus, nicht bei der Wortuhr | ein |
 | Stunden | 24 oder 12 Stunden | 24 |
 | Führende Null | 08:15 statt 8:15 | ein |
-| Doppelpunkt blinkt | nicht bei den Klappen, dort ist er aufgemalt | ein |
+| Doppelpunkt blinkt | nicht bei Klappen und Flip-Dot | ein |
 | Datumsformat | nach Sprache oder fest: 25.12.26, 25/12/26, 12/25/26, 26-12-25 | nach Sprache |
 | Sprache auf dem Display | Deutsch oder Englisch | Deutsch |
 | Display um 180° drehen | für die USB-Buchse auf der anderen Seite | aus |

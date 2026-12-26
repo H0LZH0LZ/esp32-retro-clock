@@ -122,7 +122,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 .demo{max-width:520px;margin:12px auto 0;padding:10px 12px;border-left:3px solid var(--acc);border-radius:var(--rad);background:var(--card);font-size:14px}
 .demo button{margin-top:10px}
 input[type=time],.card select{width:100%;min-height:44px;padding:8px 12px;font-size:17px;font-weight:400;border:1px solid var(--line);border-bottom-color:var(--mute);border-radius:var(--rad);background:var(--card2);color:var(--fg)}
-.seg.six{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}.seg.six label{background:var(--card2);border:0!important}.seg.six input:checked+label{background:var(--acc)}
+.seg.six{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}.seg.six label:last-child{grid-column:1/-1}.seg.six label{background:var(--card2);border:0!important}.seg.six input:checked+label{background:var(--acc)}
 input[type=color]{height:44px;padding:4px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);cursor:pointer}
 #login{position:fixed;inset:64px 0 0;z-index:25;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;background:var(--bg)}
 #login form{width:100%;max-width:420px}
@@ -149,30 +149,31 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <h2 id="s_style" data-i="s_style">Stil</h2>
 <section class="card">
 <span class="lbl" data-i="style">Anzeige wie</span>
-<div class="seg six" id="style"><input type="radio" name="style" id="style0" value="0"><label for="style0" data-i="st0">Klappen</label><input type="radio" name="style" id="style1" value="1"><label for="style1" data-i="st1">Nixie</label><input type="radio" name="style" id="style2" value="2"><label for="style2" data-i="st2">VFD</label><input type="radio" name="style" id="style3" value="3"><label for="style3" data-i="st3">LED</label><input type="radio" name="style" id="style4" value="4"><label for="style4" data-i="st4">LCD</label><input type="radio" name="style" id="style5" value="5"><label for="style5" data-i="st5">Punktmatrix</label></div>
+<div class="seg six" id="style"><input type="radio" name="style" id="style0" value="0"><label for="style0" data-i="st0">Klappen</label><input type="radio" name="style" id="style1" value="1"><label for="style1" data-i="st1">Nixie</label><input type="radio" name="style" id="style2" value="2"><label for="style2" data-i="st2">VFD</label><input type="radio" name="style" id="style3" value="3"><label for="style3" data-i="st3">LED</label><input type="radio" name="style" id="style4" value="4"><label for="style4" data-i="st4">LCD</label><input type="radio" name="style" id="style5" value="5"><label for="style5" data-i="st5">Punktmatrix</label><input type="radio" name="style" id="style6" value="6"><label for="style6" data-i="st6">Wortuhr</label></div>
 <div id="flipbox"><div class="chk"><input type="checkbox" id="flip"><label for="flip" data-i="flip">Durch die Zwischenwerte blättern</label></div></div>
 <div id="runbox"><div class="chk"><input type="checkbox" id="nixrun"><label for="nixrun" data-i="nixrun">Zur vollen Stunde alle Ziffern durchlaufen</label></div></div>
 <div id="dotbox"><label for="dots" data-i="dots">Farbe der Leuchtpunkte</label>
-<div class="inl"><input type="color" id="dots"><button type="button" class="sec" id="dotDef" data-i="dotdef">Bernstein</button></div></div>
+<div class="inl"><input type="color" id="dots"><button type="button" class="sec" id="dotDef" data-i="dotdef">Bernstein</button></div>
+<div class="chk"><input type="checkbox" id="discs"><label for="discs" data-i="discs">Flip-Dot: klappende Scheiben statt Leuchtpunkte</label></div></div>
 <div id="segbox"><span class="lbl" data-i="seg16">Segmente je Ziffer</span>
 <div class="seg" id="seg16"><input type="radio" name="seg16" id="seg160" value="0"><label for="seg160">7</label><input type="radio" name="seg16" id="seg161" value="1"><label for="seg161">16</label></div></div>
 <span class="lbl" data-i="auto">Stil von selbst wechseln</span>
 <div class="seg" id="auto"><input type="radio" name="auto" id="auto0" value="0"><label for="auto0" data-i="au0">Aus</label><input type="radio" name="auto" id="auto1" value="1"><label for="auto1" data-i="au1">Stündlich</label><input type="radio" name="auto" id="auto2" value="2"><label for="auto2" data-i="au2">Täglich</label></div>
 <div id="autobox"><span class="lbl" data-i="autoset">Diese Stile machen mit</span>
-<div class="seg six" id="autoset"><input type="checkbox" id="autoset0"><label for="autoset0" data-i="st0">Klappen</label><input type="checkbox" id="autoset1"><label for="autoset1" data-i="st1">Nixie</label><input type="checkbox" id="autoset2"><label for="autoset2" data-i="st2">VFD</label><input type="checkbox" id="autoset3"><label for="autoset3" data-i="st3">LED</label><input type="checkbox" id="autoset4"><label for="autoset4" data-i="st4">LCD</label><input type="checkbox" id="autoset5"><label for="autoset5" data-i="st5">Punktmatrix</label></div></div>
+<div class="seg six" id="autoset"><input type="checkbox" id="autoset0"><label for="autoset0" data-i="st0">Klappen</label><input type="checkbox" id="autoset1"><label for="autoset1" data-i="st1">Nixie</label><input type="checkbox" id="autoset2"><label for="autoset2" data-i="st2">VFD</label><input type="checkbox" id="autoset3"><label for="autoset3" data-i="st3">LED</label><input type="checkbox" id="autoset4"><label for="autoset4" data-i="st4">LCD</label><input type="checkbox" id="autoset5"><label for="autoset5" data-i="st5">Punktmatrix</label><input type="checkbox" id="autoset6"><label for="autoset6" data-i="st6">Wortuhr</label></div></div>
 </section>
 
 <h2 id="s_show" data-i="s_show">Anzeige</h2>
 <section class="card">
 <div class="chk"><input type="checkbox" id="seconds"><label for="seconds" data-i="seconds">Sekunden</label></div>
 <div class="chk"><input type="checkbox" id="weekday"><label for="weekday" data-i="weekday">Wochentag</label></div>
-<small data-i="h_weekday">Nicht bei der LED, sie zeigt nur Ziffern.</small>
+<small data-i="h_weekday">Nicht bei der LED, sie zeigt nur Ziffern. Die Wortuhr zeigt nur Uhrzeit (in 5-Minuten-Schritten) und Wochentag.</small>
 <div class="chk"><input type="checkbox" id="date"><label for="date" data-i="date">Datum</label></div>
 <span class="lbl" data-i="h24">Stunden</span>
 <div class="seg" id="h24"><input type="radio" name="h24" id="h241" value="1"><label for="h241" data-i="h1">24 Stunden</label><input type="radio" name="h24" id="h240" value="0"><label for="h240" data-i="h0">12 Stunden</label></div>
 <div class="chk"><input type="checkbox" id="zero"><label for="zero" data-i="zero">Führende Null (08:15 statt 8:15)</label></div>
 <div class="chk"><input type="checkbox" id="blink"><label for="blink" data-i="blink">Doppelpunkt blinkt</label></div>
-<small data-i="h_blink">Nicht bei den Klappen, dort ist er aufgemalt.</small>
+<small data-i="h_blink">Nicht bei Klappen und Flip-Dot.</small>
 <label for="datefmt" data-i="datefmt">Datumsformat</label>
 <select id="datefmt"><option value="0"></option><option value="1">25.12.26</option><option value="2">25/12/26</option><option value="3">12/25/26</option><option value="4">26-12-25</option></select>
 <span class="lbl" data-i="lang">Sprache auf dem Display</span>
@@ -290,8 +291,8 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 const EN={title:'Retro Clock',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',
 s_style:'Style',s_show:'Display',s_light:'Brightness',s_time:'Time',s_alarm:'Alarm and timer',s_access:'Access',s_wifi:'Wi-Fi',s_status:'Status',s_logt:'Log',s_reset:'Reset',
 kboot:'short: style · long: Wi-Fi',kkey:'short: date · long: brightness',cap:'Live picture of the display. The buttons work like those on the board.',
-style:'Look like',st0:'Split-flap',st5:'Dot matrix',seg16:'Segments per digit',dots:'Colour of the dots',dotdef:'Amber',flip:'Flip through the values in between',nixrun:'Run through all digits on the hour',autoset:'These styles take part',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
-seconds:'Seconds',weekday:'Weekday',h_weekday:'Not with the LED, it only shows digits.',date:'Date',h24:'Hours',h1:'24 hours',h0:'12 hours',zero:'Leading zero (08:15 instead of 8:15)',blink:'Blinking colon',h_blink:'Not on the split-flap board, there it is painted on.',
+style:'Look like',st0:'Split-flap',st5:'Dot matrix',st6:'Word clock',discs:'Flip-dot: turning discs instead of lights',seg16:'Segments per digit',dots:'Colour of the dots',dotdef:'Amber',flip:'Flip through the values in between',nixrun:'Run through all digits on the hour',autoset:'These styles take part',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
+seconds:'Seconds',weekday:'Weekday',h_weekday:'Not with the LED, it only shows digits. The word clock only shows time (in 5-minute steps) and weekday.',date:'Date',h24:'Hours',h1:'24 hours',h0:'12 hours',zero:'Leading zero (08:15 instead of 8:15)',blink:'Blinking colon',h_blink:'Not with split-flap and flip-dot.',
 datefmt:'Date format',lang:'Language on the display',rot:'Turn the display by 180°',
 bright:'Brightness',night:'Dim at night',nfrom:'From',nto:'To',nbright:'Brightness at night',h_nbright:'Far left turns the display off. A button press then switches it on for 10 seconds.',nfade:'Soft transition',h_nfade:'This is how long the brightness glides down from the start and up again from the end.',
 alarm:'Alarm',altime:'Alarm time',aldays:'On these days',h_aldays:'No day selected: the alarm only rings once.',timer:'Timer, minutes',h_ring:'The board has no speaker: the display flashes brightly for up to 5 minutes. BOOT switches it off, KEY delays the alarm by 9 minutes.',
@@ -379,7 +380,7 @@ if(!window.DEMO)live();
  b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();down()}});
  b.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();up()}})});
 // ---- Einstellungen ----
-const RANGES=['bright','nbright','nfade'],MULTI=['autoset','aldays'],CHECKS=['flip','nixrun','alarm','seconds','weekday','date','zero','blink','night','rot'],SEGS=['style','seg16','auto','h24','lang'],TIMES=['nfrom','nto','altime'];
+const RANGES=['bright','nbright','nfade'],MULTI=['autoset','aldays'],CHECKS=['discs','flip','nixrun','alarm','seconds','weekday','date','zero','blink','night','rot'],SEGS=['style','seg16','auto','h24','lang'],TIMES=['nfrom','nto','altime'];
 const DOTS=['dotr','dotg','dotb'],rgb=h=>Object.fromEntries(DOTS.map((k,i)=>[k,parseInt(h.substr(1+2*i,2),16)]));
 let picking=false;   // solange die Farbauswahl offen ist, nicht dazwischenfunken
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
