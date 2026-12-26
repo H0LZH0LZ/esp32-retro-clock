@@ -78,40 +78,63 @@ private:
   uint8_t lit_[W * ROWS] = {}, all_[W * ROWS] = {};
 };
 
-// Ziffern mit 7 (oder 16) Segmenten, Buchstaben immer mit 16
+// Ziffern mit 7 (oder 16) Segmenten. Buchstaben sind freier gezeichnet als im Original: Querstriche
+// durchgehend und Schrägen in voller Strichstärke, sonst wären sie in dieser Größe schlecht lesbar.
 class SegmentLine : public TextLine {
 protected:
   int advance(char c) const override { return int(scale() * (c == '.' ? 8 : c == ' ' ? 13 : c == '/' ? 19 : 22) + .5f); }
 
   void begin(char c) override {
-    static const struct { char c; uint16_t bits; } LETTERS[] = {
-      {'A', SA | SB | SC | SE | SF | SG}, {'D', SA | SB | SC | SD | SI | SL}, {'E', SA | SD | SE | SF | SG}, {'F', SA | SE | SF | SG},
-      {'H', SB | SC | SE | SF | SG}, {'I', SA | SD | SI | SL}, {'M', SB | SC | SE | SF | SH | SJ}, {'N', SB | SC | SE | SF | SH | SM},
-      {'O', SA | SB | SC | SD | SE | SF}, {'R', SA | SB | SE | SF | SG | SM}, {'S', SA | SC | SD | SF | SG},
-      {'T', SA | SI | SL}, {'U', SB | SC | SD | SE | SF}, {'W', SB | SC | SE | SF | SK | SM}, {'-', SG},
+    // Schrägen von der Mitte aus: 1 nach oben links, 2 oben rechts, 4 unten rechts, 8 unten links.
+    // 16: durchgehender Strich in der Mitte, 32: Bogen des D
+    static const struct { char c; uint16_t bits; uint8_t slants; } LETTERS[] = {
+      {'A', SA | SB | SC | SE | SF | SG, 0}, {'D', 0, 32}, {'E', SA | SD | SE | SF | SG, 0},
+      {'F', SA | SE | SF | SG, 0}, {'H', SB | SC | SE | SF | SG, 0}, {'I', SA | SD, 16}, {'M', SB | SC | SE | SF, 1 | 2},
+      {'N', SB | SC | SE | SF, 1 | 4}, {'O', SA | SB | SC | SD | SE | SF, 0}, {'R', SA | SB | SE | SF | SG, 4},
+      {'S', SA | SC | SD | SF | SG, 0}, {'T', SA, 16}, {'U', SB | SC | SD | SE | SF, 0}, {'W', SB | SC | SE | SF, 4 | 8},
+      {'-', SG, 0},
     };
     const float k = scale();
     shape_ = {14.5f * k, look_.height, look_.stroke, .9f * k, .8f};
     digit_ = c >= '0' && c <= '9';
-    split_ = sixteen_ || !digit_;
+    split_ = sixteen_ && digit_;
+    slants_ = 0;
     bits_ = digit_ ? (sixteen_ ? DIGITS16 : DIGITS7)[c - '0'] : 0;
-    for (const auto& l : LETTERS) if (l.c == c) bits_ = l.bits;
+    for (const auto& l : LETTERS) if (l.c == c) { bits_ = l.bits; slants_ = l.slants; }
   }
 
   float distance(char c, float x, float y) const override {
     const float k = scale();
     if (c == '.') return hypotf(x, y - 11.2f * k) - 1.9f * k;
     if (c == '/') return segmentDistance(x, y, -4 * k, 11 * k, 4 * k, -11 * k) - 1.2f * k;
-    return shape_.distance(bits_, x, y, split_);
+    float d = shape_.distance(bits_, x, y, split_);
+    if (slants_ >= 16) { const float e = extra(x, y) - look_.stroke * .5f; return e < d ? e : d; }
+    for (int i = 0; i < 4; i++) {
+      if (!(slants_ >> i & 1)) continue;
+      const float sx = i == 0 || i == 3 ? -1 : 1, sy = i < 2 ? -1 : 1;
+      const float e = segmentDistance(x, y, 0, sy * look_.stroke * .3f, sx * (shape_.w / 2 - look_.stroke * .55f), sy * (shape_.h / 2 - look_.stroke * .6f)) - look_.stroke * .5f;
+      if (e < d) d = e;
+    }
+    return d;
   }
   // Bei Buchstaben ohne die inneren Segmente, sonst sind sie unlesbar
   float outline(char, float x, float y) const override {
-    return bits_ ? shape_.distance(sixteen_ && digit_ ? SIXTEEN : SEVEN, x, y, split_) : 1e3f;
+    return bits_ || slants_ ? shape_.distance(sixteen_ && digit_ ? SIXTEEN : SEVEN, x, y, split_) : 1e3f;
   }
 
 private:
+  float extra(float x, float y) const {      // Abstand zur Strichmitte
+    const float a = (shape_.w - look_.stroke) / 2, b = (shape_.h - look_.stroke) / 2;
+    if (slants_ & 16) return segmentDistance(x, y, 0, -b, 0, b);
+    const float px[7] = {-a, a * .3f, a, a, a * .3f, -a, -a}, py[7] = {-b, -b, -b * .55f, b * .55f, b, b, -b};
+    float d = 1e3f;
+    for (int i = 0; i < 6; i++) { const float e = segmentDistance(x, y, px[i], py[i], px[i + 1], py[i + 1]); if (e < d) d = e; }
+    return d;
+  }
+
   SegmentShape shape_ = {};
   uint16_t     bits_ = 0;
+  uint8_t      slants_ = 0;
   bool         digit_ = false, split_ = false;
 };
 
