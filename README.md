@@ -76,7 +76,7 @@ Im Heimnetz unter `http://retro-clock.local`, im Setup-WLAN unter `http://192.16
 | Stil von selbst wechseln | aus, stündlich oder täglich | aus |
 | Diese Stile machen mit | Auswahl für den automatischen Wechsel | alle |
 | Sekunden | ein oder aus, nicht bei der Wortuhr | aus |
-| Wochentag | ein oder aus, nicht bei der LED | ein |
+| Wochentag | ein oder aus, nicht bei LED und Wortuhr | ein |
 | Datum | ein oder aus, nicht bei der Wortuhr | ein |
 | Stunden | 24 oder 12 Stunden | 24 |
 | Führende Null | 08:15 statt 8:15 | ein |

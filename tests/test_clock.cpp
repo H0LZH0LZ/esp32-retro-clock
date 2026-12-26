@@ -159,9 +159,9 @@ static void testAlarm() {
 }
 
 // Wortuhr: der Satz, wie er im Buchstabenfeld steht
-static std::string sentence(int h, int m, bool en, int day = -1, int half = -1) {
+static std::string sentence(int h, int m, bool en, int half = -1) {
   words::Word w[8];
-  const int n = words::select(h, m, en, day, half, w);
+  const int n = words::select(h, m, en, half, w);
   std::string o;
   for (int i = 0; i < n; i++) {
     const char* p = words::GRID[en][w[i].row];
@@ -185,12 +185,12 @@ static void testWords() {
   CHECK(sentence(12, 30, false) == "ES IST HALB EINS");
   CHECK(sentence(20, 26, false) == "ES IST FÜNF VOR HALB NEUN");
   CHECK(sentence(20, 37, false) == "ES IST FÜNF NACH HALB NEUN");
-  CHECK(sentence(23, 45, false, 6) == "ES IST VIERTEL VOR ZWÖLF SO");
+  CHECK(sentence(23, 45, false) == "ES IST VIERTEL VOR ZWÖLF");
   CHECK(sentence(0, 20, false) == "ES IST ZWANZIG NACH ZWÖLF");
   CHECK(sentence(9, 50, false) == "ES IST ZEHN VOR ZEHN");
   CHECK(sentence(20, 0, true) == "IT IS EIGHT OCLOCK");
-  CHECK(sentence(20, 35, true, 4, 1) == "IT IS TWENTY FIVE TO NINE PM FR");
-  CHECK(sentence(0, 30, true, -1, 0) == "IT IS HALF PAST TWELVE AM");
+  CHECK(sentence(20, 35, true, 1) == "IT IS TWENTY FIVE TO NINE PM");
+  CHECK(sentence(0, 30, true, 0) == "IT IS HALF PAST TWELVE AM");
   CHECK(sentence(11, 55, true) == "IT IS FIVE TO TWELVE");
   // Jede Stunde in beiden Sprachen
   static const char* const DE[12] = {"ZWÖLF", "EINS", "ZWEI", "DREI", "VIER", "FÜNF", "SECHS", "SIEBEN", "ACHT", "NEUN", "ZEHN", "ELF"};

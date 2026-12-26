@@ -9,11 +9,11 @@ namespace words {
 
 const char* const GRID[2][ROWS] = {
   {"ESKISTAFÜNFZEHNB", "VIERTELOZWANZIGU", "NACHRVORTHALBMIK", "EINSZWEIDREIVIER",
-   "FÜNFSECHSSIEBENL", "ACHTNEUNZEHNELFA", "ZWÖLFAUHRWOCHEKT", "MODIMIDOFRSASOXP"},
+   "FÜNFSECHSSIEBENL", "ACHTNEUNZEHNELFA", "ZWÖLFAUHRTEKMIPA"},
   {"ITKISATENQUARTER", "TWENTYFIVEOHALFB", "PASTXTOLONETWOKM", "THREEFOURFIVESIX",
-   "SEVENEIGHTNINERA", "TENELEVENTWELVEO", "OCLOCKUAMDPMSWEK", "MOTUWETHFRSASUZN"}};
+   "SEVENEIGHTNINERA", "TENELEVENTWELVEO", "OCLOCKUAMDPMSWEK"}};
 
-int select(int hour, int minute, bool english, int weekday, int half, Word* out) {
+int select(int hour, int minute, bool english, int half, Word* out) {
   int n = 0;
   auto add = [&](Word w) { out[n++] = w; };
   const int step = minute / 5;
@@ -56,7 +56,6 @@ int select(int hour, int minute, bool english, int weekday, int half, Word* out)
     else add(HOURS[h]);
     if (!step) add({6, 6, 3});                               // UHR
   }
-  if (weekday >= 0) add({7, uint8_t(weekday * 2), 2});
   return n;
 }
 
@@ -64,7 +63,7 @@ int select(int hour, int minute, bool english, int weekday, int half, Word* out)
 
 namespace {
 
-constexpr int CELL_W = 19, CELL_H = 20, LEFT = (W - words::COLS * CELL_W) / 2, TOP = (H - words::ROWS * CELL_H) / 2;
+constexpr int CELL_W = 19, CELL_H = 23, LEFT = (W - words::COLS * CELL_W) / 2, TOP = (H - words::ROWS * CELL_H) / 2;
 constexpr uint32_t FADE_MS = 700;
 const Rgb LIT = {255, 234, 196}, DARK = {46, 46, 51}, BACK = {11, 11, 13};
 constexpr int LIGHTS = words::COLS * words::ROWS;
@@ -85,7 +84,7 @@ public:
     bool want[LIGHTS] = {};
     if (s.hour >= 0) {
       words::Word w[8];
-      const int n = words::select(s.hour, s.minute, s.english, s.showDay ? s.weekday : -1, s.ampm, w);
+      const int n = words::select(s.hour, s.minute, s.english, s.ampm, w);
       for (int i = 0; i < n; i++) for (int k = 0; k < w[i].len; k++) want[w[i].row * words::COLS + w[i].col + k] = true;
     }
     if (memcmp(want, to_, sizeof(want))) {
@@ -114,18 +113,18 @@ private:
   static void raise(uint8_t& p, int v) { const int n = p + v; p = uint8_t(n > 255 ? 255 : n); }
 
   void letter(uint32_t code, int x0, int y0, int level) {
-    const Glyph* g = FONT_S.find(code);
+    const Glyph* g = FONT_W.find(code);
     if (!g) return;
-    const int x = x0 + (CELL_W - g->w) / 2, y = y0 + (CELL_H - FONT_S.height) / 2 + g->y, m = level ? 4 : 0;
+    const int x = x0 + (CELL_W - g->w) / 2, y = y0 + (CELL_H - FONT_W.height) / 2 + g->y, m = level ? 4 : 0;
     for (int j = -m; j < g->h + m; j++)
       for (int i = -m; i < g->w + m; i++) {
         const int px = x + i, py = y + j;
         if (px < 0 || py < 0 || px >= W || py >= H) continue;
-        const int a = FONT_S.alpha(*g, i, j);
+        const int a = FONT_W.alpha(*g, i, j);
         raise(dim_[py * W + px], a * 17);
         if (!level) continue;
         int halo = 0;
-        for (int b = -3; b <= 3; b += 2) for (int d = -3; d <= 3; d += 2) halo += FONT_S.alpha(*g, i + d, j + b);
+        for (int b = -3; b <= 3; b += 2) for (int d = -3; d <= 3; d += 2) halo += FONT_W.alpha(*g, i + d, j + b);
         raise(light_[py * W + px], (a * 17 + halo * 2 / 5) * level / 255);
       }
   }

@@ -25,7 +25,7 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 - Wecker und Timer stecken in `Clock` (ohne Hardware, getestet): Das Display blinkt einmal je Sekunde umgekehrt, höchstens 5 Minuten.
 - Passwort der Einstellungsseite: `src/auth.*`, Schlüssel in `X-Token`; über das Setup-WLAN immer ohne, damit man sich nicht aussperrt.
 - `-fno-gcse` in `platformio.ini` nicht entfernen, sonst bricht GCC 8.4 beim Zeichencode ab.
-- Wortuhr (`style_words.cpp`, Wörter in `words.h`, getestet mit `testWords()`): deutsch und englisch, in 5-Minuten-Schritten, **ohne Punkte in den Ecken** (Wunsch vom 2026-12-26), Datum mit KEY als Schild, Timer in Ziffern.
+- Wortuhr (`style_words.cpp`, Wörter in `words.h`, getestet mit `testWords()`): deutsch und englisch, in 5-Minuten-Schritten, **nur die Uhrzeit, ohne Wochentag und ohne Punkte in den Ecken** (Wunsch vom 2026-12-26), Datum nur mit KEY als Schild, Timer in Ziffern.
 - Stromzähler (`style_meter.cpp`) nach Fotos echter Zähler (vom Nutzer): weiße Ziffern auf schwarzen Walzen, Sekunden im roten Feld, Läuferscheibe dreht einmal je Minute, Datum und AM/PM auf dem Typenschild. Keine Markennamen.
 - **Reihenfolge der Stile** überall gleich: Klappen (immer zuerst), Nixie, VFD, LED, LCD, Punktmatrix, am Ende Stromzähler und Wortuhr, weil sie nicht so realistisch sind (Wunsch des Nutzers). Sie steht in `STYLE_ORDER` (`clock.cpp`), die Nummern (`StyleId`) sind auf Boards gespeichert und werden nie umsortiert.
 - Beim Stilwechsel **kein Name** auf dem Display (Wunsch vom 2026-12-26).

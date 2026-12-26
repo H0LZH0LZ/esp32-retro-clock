@@ -76,7 +76,7 @@ In your home network at `http://retro-clock.local`, in the setup Wi-Fi at `http:
 | Change style automatically | off, hourly or daily | off |
 | These styles take part | selection for the automatic change | all |
 | Seconds | on or off, not with the word clock | off |
-| Weekday | on or off, not with the LED | on |
+| Weekday | on or off, not with LED and word clock | on |
 | Date | on or off, not with the word clock | on |
 | Hours | 24 or 12 hours | 24 |
 | Leading zero | 08:15 instead of 8:15 | on |
