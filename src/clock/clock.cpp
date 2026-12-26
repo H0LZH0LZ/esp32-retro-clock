@@ -87,7 +87,7 @@ Scene Clock::scene() const {
     s.count = left >= 3600 ? 6 : 4;
     s.weekday = -1;
     s.showDay = s.showDate = false;
-    s.line = set[P_STYLE] != STYLE_LED && set[P_STYLE] != STYLE_VFD;      // die haben keinen Platz für Text
+    s.line = set[P_STYLE] != STYLE_LED;                    // zeigt nur Ziffern
     copy(s.label, sizeof(s.label), "TIMER");
     copy(s.caption, sizeof(s.caption), "Timer");
     const int part[3] = {left / 3600, left / 60 % 60, left % 60};
