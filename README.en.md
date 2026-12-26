@@ -36,8 +36,17 @@ Clock for the **LILYGO T-Display-S3** that switches between six vintage display 
 
 ## Installation
 
-1. Open the [project page](https://h0lzh0lz.github.io/esp32-retro-clock/?lang=en#installation) in Chrome or Edge on a PC, connect the board, “Install firmware”.
-2. **Setting up Wi-Fi:** connect your phone to the Wi-Fi `Retro-Clock`, open `http://192.168.4.1` and choose your network. The page is then at `http://retro-clock.local`.
+**Quick start:** two pages for printing, [English](docs/Quick-start.pdf) and [German](docs/Schnellstart.pdf)
+
+- **In the browser (easiest):** open the [project page](https://h0lzh0lz.github.io/esp32-retro-clock/?lang=en#installation) in Chrome or Edge on a PC, connect the board, “Install firmware”. When updating, leave the erase box unticked to keep your settings.
+- **Arduino IDE:** unpack [RetroClock.zip](https://h0lzh0lz.github.io/esp32-retro-clock/arduino/RetroClock.zip), open `RetroClock/RetroClock.ino`. Install “esp32 by Espressif” in the Boards Manager (checked with 3.3.12) and *LovyanGFX* 1.3.1 in the Library Manager. Board *LilyGo T-Display-S3*, *USB CDC On Boot*: *Enabled*, upload.
+- **PlatformIO:** clone the repository, then `pio run -t upload`.
+
+Board not detected? Hold `BOOT`, press `RST`, release `BOOT` and try again.
+
+### Set up
+
+Connect your phone to the Wi-Fi `Retro-Clock`, open `http://192.168.4.1` and choose your network. The page is then at `http://retro-clock.local`.
 
 ## Operation
 

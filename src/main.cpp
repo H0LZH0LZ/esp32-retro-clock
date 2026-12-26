@@ -89,11 +89,19 @@ static bool validName(const String& s, size_t max, bool dots) {
 
 static void startNtp() {
   strlcpy(ntpBuffer, ntpServer.c_str(), sizeof(ntpBuffer));
+#if ESP_IDF_VERSION_MAJOR >= 5   // Arduino-Core 3.x (Arduino IDE)
+  esp_sntp_stop();
+  esp_sntp_setoperatingmode(ESP_SNTP_OPMODE_POLL);
+  esp_sntp_setservername(0, ntpBuffer);
+  esp_sntp_setservername(1, NTP_FALLBACK);
+  esp_sntp_init();
+#else                            // Arduino-Core 2.x (PlatformIO)
   sntp_stop();
   sntp_setoperatingmode(SNTP_OPMODE_POLL);
   sntp_setservername(0, ntpBuffer);
   sntp_setservername(1, NTP_FALLBACK);
   sntp_init();
+#endif
 }
 
 bool setHost(const String& name) {

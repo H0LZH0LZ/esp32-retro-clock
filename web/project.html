@@ -253,6 +253,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  a.row{min-height:0}
  footer.copy{margin:0}
 }
+.lh{grid-column:1/-1;margin:10px 0 -4px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -310,7 +311,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
     <p data-l="de">Klappen wie am Bahnhof, glühende Nixie-Ziffern oder das Blaugrün des alten Videorekorders: Auf dem LILYGO T-Display-S3 schaltest du den Stil per Taste um. Wische durch die sechs Anzeigen: Sie laufen mit demselben Zeichencode wie das Board und zeigen deine Uhrzeit.</p>
     <p data-l="en">Split-flaps like at the station, glowing Nixie digits or the blue-green of the old VCR: on the LILYGO T-Display-S3 a button switches the style. Swipe through the six displays: they run the same drawing code as the board and show your time.</p>
     </div>
-    <p class="go"><button type="button" class="demobtn sec" id="secs" aria-pressed="false"></button><a class="demobtn" href="demo/" target="_blank" rel="noopener"><span data-l="de">Demo mit allen Einstellungen</span><span data-l="en">Demo with all settings</span> ↗</a></p>
+    <p class="go"><button type="button" class="demobtn sec" id="secs" aria-pressed="false"></button></p>
    </div>
   </section>
  </div>
@@ -318,10 +319,21 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <div class="grp">
   <h2 id="links" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
   <section class="tiles">
-   <a class="row" href="https://github.com/H0LZH0LZ/esp32-retro-clock" target="_blank" rel="noopener"><span><span class="t">GitHub</span><small class="note" data-l="de">Quellcode und Anleitung</small><small class="note" data-l="en">Source code and guide</small></span></a>
-   <a class="row" href="demo/" target="_blank" rel="noopener"><span><span class="t">Demo</span><small class="note" data-l="de">Einstellungsseite des Boards im Browser</small><small class="note" data-l="en">The board’s settings page in the browser</small></span></a>
-   <a class="row" href="#installation"><span><span class="t"><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span></span><small class="note" data-l="de">Direkt aus dem Browser auf das Board</small><small class="note" data-l="en">Straight from the browser to the board</small></span></a>
-   <a class="row" href="https://github.com/H0LZH0LZ/esp32-retro-clock/blob/main/STARTAUFTRAG.md" target="_blank" rel="noopener"><span><span class="t"><span data-l="de">Startauftrag</span><span data-l="en">Project brief</span></span><small class="note" data-l="de">Was geplant war und noch Idee ist</small><small class="note" data-l="en">What was planned (German)</small></span></a>
+   <a class="row" href="demo/" target="_blank" rel="noopener"><span><span class="t">Demo</span><small class="note"><span data-l="de">Einstellungsseite und Display im Browser ausprobieren, ohne Board</span><span data-l="en">Try the settings page and display in the browser, no board needed</span></small></span></a>
+   <a class="row" data-l="de" href="https://github.com/H0LZH0LZ/esp32-retro-clock" target="_blank" rel="noopener"><span><span class="t">GitHub</span><small class="note">Quellcode und Anleitung</small></span></a>
+   <a class="row" data-l="en" href="https://github.com/H0LZH0LZ/esp32-retro-clock/blob/main/README.en.md" target="_blank" rel="noopener"><span><span class="t">GitHub</span><small class="note">Source code and guide</small></span></a>
+   <a class="row" data-l="de" href="Schnellstart.pdf" target="_blank"><span><span class="t">Schnellstart (PDF)</span><small class="note">Zwei Seiten A4 zum Ausdrucken</small></span></a>
+   <a class="row" data-l="en" href="Quick-start.pdf" target="_blank"><span><span class="t">Quick start (PDF)</span><small class="note">Two A4 pages for printing</small></span></a>
+   <p class="lh"><span data-l="de">Installieren</span><span data-l="en">Install</span></p>
+   <a class="row" href="#installation"><span><span class="t"><span data-l="de">Im Browser</span><span data-l="en">In the browser</span></span><small class="note"><span data-l="de">Fertige Firmware mit Chrome oder Edge aufspielen</span><span data-l="en">Install the ready-made firmware with Chrome or Edge</span></small></span></a>
+   <a class="row" data-l="de" href="#arduino"><span><span class="t">Arduino IDE</span><small class="note">ZIP laden, öffnen, hochladen</small></span></a>
+   <a class="row" data-l="en" href="#arduino-en"><span><span class="t">Arduino IDE</span><small class="note">Get the ZIP, open it, upload</small></span></a>
+   <a class="row" data-l="de" href="#platformio"><span><span class="t">PlatformIO</span><small class="note">Mit einem Befehl bauen und aufspielen</small></span></a>
+   <a class="row" data-l="en" href="#platformio-en"><span><span class="t">PlatformIO</span><small class="note">Build and upload with one command</small></span></a>
+   <p class="lh"><span data-l="de">Vorbilder und Quellen</span><span data-l="en">Inspiration and sources</span></p>
+   <a class="row" href="https://github.com/southsko/TDisplayS3-FlipClock" target="_blank" rel="noopener"><span><span class="t">TDisplayS3-FlipClock</span><small class="note"><span data-l="de">Idee: Klappuhr für dasselbe Board</span><span data-l="en">Idea: flip clock for the same board</span></small></span></a>
+   <a class="row" href="https://github.com/owendrew/fakeNixie" target="_blank" rel="noopener"><span><span class="t">fakeNixie</span><small class="note"><span data-l="de">Idee: Nixie-Ziffern auf dem Display</span><span data-l="en">Idea: Nixie digits on a display</span></small></span></a>
+   <a class="row" href="https://github.com/H0LZH0LZ/esp32-retro-clock/blob/main/STARTAUFTRAG.md" target="_blank" rel="noopener"><span><span class="t"><span data-l="de">Startauftrag</span><span data-l="en">Project brief</span></span><small class="note"><span data-l="de">Was geplant war und noch Idee ist</span><span data-l="en">What was planned (German)</span></small></span></a>
   </section>
  </div>
 
@@ -374,10 +386,15 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 </esp-web-install-button></div>
 <div class="step"><b class="n">4</b><div>Beim ersten Mal das Löschen des Geräts bestätigen. Bei einem Update <b>nicht</b> löschen, dann bleiben WLAN und Einstellungen erhalten.</div></div>
 <div class="step"><b class="n">5</b><div>Zum Schluss <kbd>RST</kbd> drücken.</div></div>
-<h3>Mit PlatformIO</h3><p>Für eigene Änderungen:</p><pre><code>git clone https://github.com/H0LZH0LZ/esp32-retro-clock
+<h3 id="arduino">Mit der Arduino IDE</h3>
+<div class="step"><b class="n">1</b><div><a href="arduino/RetroClock.zip" download>RetroClock.zip</a> herunterladen und entpacken.</div></div>
+<div class="step"><b class="n">2</b><div>Im <b>Boardverwalter</b> „esp32 by Espressif“ installieren (geprüft mit 3.3.12), im <b>Bibliotheksverwalter</b> <b>LovyanGFX</b> 1.3.1.</div></div>
+<div class="step"><b class="n">3</b><div><code>RetroClock/RetroClock.ino</code> öffnen, Board <b>LilyGo T-Display-S3</b> wählen, <b>USB CDC On Boot</b> auf „Enabled“ stellen und hochladen.</div></div>
+<h3 id="platformio">Mit PlatformIO</h3>
+<p>Für eigene Änderungen. Bibliotheken und Compiler lädt PlatformIO beim ersten Bauen selbst.</p><pre><code>git clone https://github.com/H0LZH0LZ/esp32-retro-clock
 cd esp32-retro-clock
 pio run -t upload</code></pre>
-   </div>
+</div>
    <div data-l="en">
 <h3>In the browser</h3>
 <div class="step"><b class="n">1</b><div>Open this page in <b>Chrome or Edge on a computer</b>.</div></div>
@@ -390,10 +407,15 @@ pio run -t upload</code></pre>
 </esp-web-install-button></div>
 <div class="step"><b class="n">4</b><div>The first time, confirm erasing the device. For an update do <b>not</b> erase, then Wi-Fi and settings are kept.</div></div>
 <div class="step"><b class="n">5</b><div>Finally press <kbd>RST</kbd>.</div></div>
-<h3>With PlatformIO</h3><p>For your own changes:</p><pre><code>git clone https://github.com/H0LZH0LZ/esp32-retro-clock
+<h3 id="arduino-en">With the Arduino IDE</h3>
+<div class="step"><b class="n">1</b><div>Download <a href="arduino/RetroClock.zip" download>RetroClock.zip</a> and unpack it.</div></div>
+<div class="step"><b class="n">2</b><div>In the <b>Boards Manager</b> install “esp32 by Espressif” (checked with 3.3.12), in the <b>Library Manager</b> <b>LovyanGFX</b> 1.3.1.</div></div>
+<div class="step"><b class="n">3</b><div>Open <code>RetroClock/RetroClock.ino</code>, select the board <b>LilyGo T-Display-S3</b>, set <b>USB CDC On Boot</b> to “Enabled” and upload.</div></div>
+<h3 id="platformio-en">With PlatformIO</h3>
+<p>For your own changes. PlatformIO fetches libraries and compiler on the first build.</p><pre><code>git clone https://github.com/H0LZH0LZ/esp32-retro-clock
 cd esp32-retro-clock
 pio run -t upload</code></pre>
-   </div>
+</div>
   </section>
  </div>
 

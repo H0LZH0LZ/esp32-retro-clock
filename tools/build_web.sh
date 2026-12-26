@@ -28,6 +28,9 @@ if [ -z "${NO_FIRMWARE:-}" ]; then
   cp "$build/bootloader.bin" "$build/partitions.bin" "$build/firmware.bin" "$OUT/firmware/"
   cp "$core/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin" "$OUT/firmware/"
 fi
+python3 tools/gen_pages.py device
+python3 tools/make_arduino.py "$OUT/arduino"
+cp docs/Schnellstart.pdf docs/Quick-start.pdf "$OUT/"
 version="$(python3 tools/version.py)"
 sed "s/__VERSION__/$version/" web/manifest.json > "$OUT/manifest.json"
 sed -i.bak "s/__VERSION__/$version/" "$OUT/index.html" && rm "$OUT/index.html.bak"
