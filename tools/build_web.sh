@@ -28,7 +28,7 @@ if [ -z "${NO_FIRMWARE:-}" ]; then
   cp "$build/bootloader.bin" "$build/partitions.bin" "$build/firmware.bin" "$OUT/firmware/"
   cp "$core/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin" "$OUT/firmware/"
 fi
-version="$(sed -n 's/.*FIRMWARE_VERSION "\(.*\)".*/\1/p' src/config.h)"
+version="$(python3 tools/version.py)"
 sed "s/__VERSION__/$version/" web/manifest.json > "$OUT/manifest.json"
 sed -i.bak "s/__VERSION__/$version/" "$OUT/index.html" && rm "$OUT/index.html.bak"
 echo "Fertig: $OUT (Version $version)"

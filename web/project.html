@@ -430,6 +430,48 @@ pio run -t upload</code></pre>
 <p>Everything from the overview is set there, plus date format, time zone, time server, rotation by 180° and the name in the network. The page shows the live picture of the display, status and log. Try it without a board in the <a href="demo/" target="_blank" rel="noopener">demo</a>.</p>
 <div class="note">The settings page has no password of its own: anyone in the same Wi-Fi can change the clock. It never shows saved Wi-Fi passwords. Only the password of the setup Wi-Fi appears with the Wi-Fi info on the display.</div>
    </div>
+    <!-- einstellungen-tab -->
+    <h3><span data-l="de">Alle Einstellungen im Überblick</span><span data-l="en">All settings at a glance</span></h3>
+    <div class="tw" data-l="de"><table><thead><tr><th>Einstellung</th><th>Bedeutung</th><th>Standard</th></tr></thead><tbody>
+     <tr><td data-th="Einstellung">Stil</td><td data-th="Bedeutung">Klappen, Nixie, VFD, LED, LCD oder Punktmatrix</td><td data-th="Standard">Klappen</td></tr>
+     <tr><td data-th="Einstellung">Segmente je Ziffer</td><td data-th="Bedeutung">nur LED: 16 oder 7</td><td data-th="Standard">16</td></tr>
+     <tr><td data-th="Einstellung">Farbe der Leuchtpunkte</td><td data-th="Bedeutung">nur Punktmatrix: beliebige Farbe</td><td data-th="Standard">Bernstein</td></tr>
+     <tr><td data-th="Einstellung">Stil von selbst wechseln</td><td data-th="Bedeutung">aus, stündlich oder täglich</td><td data-th="Standard">aus</td></tr>
+     <tr><td data-th="Einstellung">Sekunden</td><td data-th="Bedeutung">ein oder aus</td><td data-th="Standard">aus</td></tr>
+     <tr><td data-th="Einstellung">Wochentag</td><td data-th="Bedeutung">ein oder aus</td><td data-th="Standard">ein</td></tr>
+     <tr><td data-th="Einstellung">Datum</td><td data-th="Bedeutung">ein oder aus</td><td data-th="Standard">ein</td></tr>
+     <tr><td data-th="Einstellung">Stunden</td><td data-th="Bedeutung">24 oder 12 Stunden</td><td data-th="Standard">24</td></tr>
+     <tr><td data-th="Einstellung">Führende Null</td><td data-th="Bedeutung">08:15 statt 8:15</td><td data-th="Standard">ein</td></tr>
+     <tr><td data-th="Einstellung">Doppelpunkt blinkt</td><td data-th="Bedeutung">nicht bei den Klappen, dort ist er aufgemalt</td><td data-th="Standard">ein</td></tr>
+     <tr><td data-th="Einstellung">Datumsformat</td><td data-th="Bedeutung">nach Sprache oder fest: 25.12.26, 25/12/26, 12/25/26, 26-12-25</td><td data-th="Standard">nach Sprache</td></tr>
+     <tr><td data-th="Einstellung">Sprache auf dem Display</td><td data-th="Bedeutung">Deutsch oder Englisch</td><td data-th="Standard">Deutsch</td></tr>
+     <tr><td data-th="Einstellung">Display um 180° drehen</td><td data-th="Bedeutung">für die USB-Buchse auf der anderen Seite</td><td data-th="Standard">aus</td></tr>
+     <tr><td data-th="Einstellung">Helligkeit</td><td data-th="Bedeutung">5 bis 100 %</td><td data-th="Standard">80 %</td></tr>
+     <tr><td data-th="Einstellung">Nachts abdunkeln</td><td data-th="Bedeutung">mit Beginn, Ende und eigener Helligkeit (1 bis 100 %)</td><td data-th="Standard">aus; 22 bis 6 Uhr, 10 %</td></tr>
+     <tr><td data-th="Einstellung">Zeitzone</td><td data-th="Bedeutung">24 Zonen, Sommerzeit stellt sich von selbst um</td><td data-th="Standard">Europe/Berlin</td></tr>
+     <tr><td data-th="Einstellung">Zeitserver (NTP)</td><td data-th="Bedeutung">eigener Server möglich, z. B. der Router</td><td data-th="Standard">de.pool.ntp.org</td></tr>
+     <tr><td data-th="Einstellung">Name im Netz</td><td data-th="Bedeutung">Adresse der Seite, dahinter gehört immer <code>.local</code></td><td data-th="Standard">retro-clock</td></tr>
+    </tbody></table></div>
+    <div class="tw" data-l="en"><table><thead><tr><th>Setting</th><th>Meaning</th><th>Default</th></tr></thead><tbody>
+     <tr><td data-th="Setting">Look like</td><td data-th="Meaning">split-flap, Nixie, VFD, LED, LCD or dot matrix</td><td data-th="Default">split-flap</td></tr>
+     <tr><td data-th="Setting">Segments per digit</td><td data-th="Meaning">LED only: 16 or 7</td><td data-th="Default">16</td></tr>
+     <tr><td data-th="Setting">Colour of the dots</td><td data-th="Meaning">dot matrix only: any colour</td><td data-th="Default">amber</td></tr>
+     <tr><td data-th="Setting">Change style automatically</td><td data-th="Meaning">off, hourly or daily</td><td data-th="Default">off</td></tr>
+     <tr><td data-th="Setting">Seconds</td><td data-th="Meaning">on or off</td><td data-th="Default">off</td></tr>
+     <tr><td data-th="Setting">Weekday</td><td data-th="Meaning">on or off</td><td data-th="Default">on</td></tr>
+     <tr><td data-th="Setting">Date</td><td data-th="Meaning">on or off</td><td data-th="Default">on</td></tr>
+     <tr><td data-th="Setting">Hours</td><td data-th="Meaning">24 or 12 hours</td><td data-th="Default">24</td></tr>
+     <tr><td data-th="Setting">Leading zero</td><td data-th="Meaning">08:15 instead of 8:15</td><td data-th="Default">on</td></tr>
+     <tr><td data-th="Setting">Blinking colon</td><td data-th="Meaning">not on the split-flap board, there it is painted on</td><td data-th="Default">on</td></tr>
+     <tr><td data-th="Setting">Date format</td><td data-th="Meaning">by language or fixed: 25.12.26, 25/12/26, 12/25/26, 26-12-25</td><td data-th="Default">by language</td></tr>
+     <tr><td data-th="Setting">Language on the display</td><td data-th="Meaning">German or English</td><td data-th="Default">German</td></tr>
+     <tr><td data-th="Setting">Turn the display by 180°</td><td data-th="Meaning">for the USB socket on the other side</td><td data-th="Default">off</td></tr>
+     <tr><td data-th="Setting">Brightness</td><td data-th="Meaning">5 to 100 %</td><td data-th="Default">80 %</td></tr>
+     <tr><td data-th="Setting">Dim at night</td><td data-th="Meaning">with start, end and its own brightness (1 to 100 %)</td><td data-th="Default">off; 22:00 to 6:00, 10 %</td></tr>
+     <tr><td data-th="Setting">Time zone</td><td data-th="Meaning">24 zones, daylight saving time changes by itself</td><td data-th="Default">Europe/Berlin</td></tr>
+     <tr><td data-th="Setting">Time server (NTP)</td><td data-th="Meaning">your own server is possible, e.g. the router</td><td data-th="Default">de.pool.ntp.org</td></tr>
+     <tr><td data-th="Setting">Name in the network</td><td data-th="Meaning">address of the page, always followed by <code>.local</code></td><td data-th="Default">retro-clock</td></tr>
+    </tbody></table></div>
   </section>
  </div>
 

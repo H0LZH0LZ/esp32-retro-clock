@@ -36,6 +36,73 @@ Clock for the **LILYGO T-Display-S3** that switches between six vintage display 
 | BOOT | next style | show Wi-Fi info, open setup Wi-Fi |
 | KEY | date large for a few seconds | brightness |
 
+### Settings in the browser
+
+In your home network at `http://retro-clock.local`, in the setup Wi-Fi at `http://192.168.4.1`. Without a board you can try everything in the [demo](https://h0lzh0lz.github.io/esp32-retro-clock/demo/?lang=en).
+
+| Setting | Meaning | Default |
+|---|---|---|
+| Look like | split-flap, Nixie, VFD, LED, LCD or dot matrix | split-flap |
+| Segments per digit | LED only: 16 or 7 | 16 |
+| Colour of the dots | dot matrix only: any colour | amber |
+| Change style automatically | off, hourly or daily | off |
+| Seconds | on or off | off |
+| Weekday | on or off | on |
+| Date | on or off | on |
+| Hours | 24 or 12 hours | 24 |
+| Leading zero | 08:15 instead of 8:15 | on |
+| Blinking colon | not on the split-flap board, there it is painted on | on |
+| Date format | by language or fixed: 25.12.26, 25/12/26, 12/25/26, 26-12-25 | by language |
+| Language on the display | German or English | German |
+| Turn the display by 180° | for the USB socket on the other side | off |
+| Brightness | 5 to 100 % | 80 % |
+| Dim at night | with start, end and its own brightness (1 to 100 %) | off; 22:00 to 6:00, 10 % |
+| Time zone | 24 zones, daylight saving time changes by itself | Europe/Berlin |
+| Time server (NTP) | your own server is possible, e.g. the router | de.pool.ntp.org |
+| Name in the network | address of the page, always followed by `.local` | retro-clock |
+
+Everything takes effect at once and stays saved. The page also shows a live picture of the display, the status and a log. “Settings to defaults” keeps Wi-Fi, network name and time server, “Delete everything” does not.
+
+**Wi-Fi:** up to 8 networks can be saved, the board picks the strongest. The ESP32 only supports 2.4 GHz. You can set a password for the setup Wi-Fi (8 to 63 characters). Forgotten? Long-press `BOOT`, the display shows it.
+
+**Security:** the page has no password of its own: anyone on the same Wi-Fi can change the settings. It never shows saved Wi-Fi passwords.
+
+## Hardware
+
+You only need the [LILYGO T-Display-S3](https://github.com/Xinyuan-LilyGO/T-Display-S3) and a USB-C data cable, no wiring. The AMOLED, Pro and Long versions are **not suitable**, they have different displays. The touch version should work, but the touch screen is not used.
+
+| | |
+|---|---|
+| Chip | ESP32-S3R8, 16 MB flash, 8 MB PSRAM |
+| Display | 1.9″ LCD, ST7789, 320 × 170 pixels, 8-bit parallel bus |
+| Data D0 to D7 | GPIO 39, 40, 41, 42, 45, 46, 47, 48 |
+| WR / RD / DC / CS / RST | GPIO 8 / 9 / 7 / 6 / 5 |
+| Backlight / display power | GPIO 38 / 15 |
+| Buttons BOOT / KEY | GPIO 0 / 14 |
+
+## How it works
+
+The drawing code in `src/clock` knows neither Arduino nor Wi-Fi. It writes into a frame buffer of 320 × 170 pixels. The same files run on the board, in the tests on a PC and as WebAssembly on the project page.
+
+There are no image files: Nixie wires and segments are calculated from strokes, including their glow, when a style is switched on. Per frame the light is only added up and coloured.
+
+Display and buttons run on one processor core, Wi-Fi and the settings page on the other. That keeps the animation smooth during a request.
+
+A new style is one file with one class, see `src/clock/style.h`.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| No port to choose | Hold `BOOT`, tap `RST`, release `BOOT` and try again. Otherwise try another USB cable, some only charge. |
+| Display stays dark after installing | Press `RST` or unplug the board briefly. |
+| Only dashes or nothing instead of the time | The clock does not know the time yet: set up Wi-Fi or use **Take the time from this device** on the settings page. Nixie stays dark until then. |
+| Time is off by hours | Check the time zone on the settings page. |
+| Picture glitches | Lower `LCD_FREQ` in `src/board.h` to 16000000. |
+| Without internet the clock is wrong after a power cut | The board has no backup battery for the time. Either set up Wi-Fi or take the time from your phone again. |
+| `retro-clock.local` does not open | Long-press `BOOT` and enter the IP address shown in the browser. Some routers and guest networks block `.local` names. |
+| Your home network is not in the list | The ESP32 only supports 2.4 GHz. Check on the router whether this band is switched on. |
+
 ## Building it yourself
 
 ```
@@ -47,6 +114,20 @@ python3 tools/make_gif.py    # pictures for this README
 ```
 
 The drawing code in `src/clock` runs without hardware. A new style is one file with one class, see [`style.h`](src/clock/style.h).
+
+### Structure
+
+| Path | Content |
+|---|---|
+| `src/clock/` | drawing code without hardware: `clock` sequence, `style_*` one style each, `canvas` and `light` drawing and glow, `settings.h` settings |
+| `src/` | firmware: `main` start and tasks, `net` Wi-Fi, `web` interface, `button` buttons, `board.h` pins, `timezones.h` time zones |
+| `web/` | settings page, project page, ESP Web Tools, simulated device for the demo |
+| `emu/` | connects the drawing code to the pages as WebAssembly |
+| `tests/`, `tools/` | tests on a PC, building pages, fonts and pictures |
+
+### Version
+
+The last digit counts by itself: every commit that changes code or web pages raises it by one, pure text and documentation changes do not. For a bigger step, set the base version `FIRMWARE_VERSION` in `src/config.h` by hand, for example to `1.3.0`. `python3 tools/version.py` shows the current number.
 
 ## Origin and licenses
 
