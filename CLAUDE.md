@@ -14,7 +14,7 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 - Akzentfarbe von Projektseite, Demo, Einstellungsseite, Schnellstart (immer schwarz) und der Kachel auf der Übersichtsseite: schwarz im hellen, weiß im dunklen Modus.
 - Nixie **ohne Glasröhren**.
 - LED umschaltbar zwischen 7 (Standard, Wunsch vom 2026-12-26) und 16 Segmenten. Vorbild sind Fotos echter Module (vom Nutzer): ausgeschaltete Segmente grau, eingeschaltete gleichmäßig rot, Dezimalpunkt. Nur die Anzeige auf Schwarz, keine Gehäusekanten; die Datumszeile sieht genauso aus (Grau dort gedämpft), **ohne Wochentag**. AM/PM als zwei beschriftete Lämpchen, mit dem Datum zusammen mittig.
-- **Datum in der Technik der Uhrzeit** (Wunsch vom 2026-12-26), gemeinsame Zeile in `src/clock/line.h`: VFD und LCD kleine Segmentziffern, Nixie glühende Drähte samt AM/PM.
+- **Datum in der Technik der Uhrzeit** (Wunsch vom 2026-12-26), gemeinsame Zeile in `src/clock/line.h`, immer oben (VFD: Wochentage unter der Uhrzeit; Ausnahme Stromzähler: Typenschild unten): VFD und LCD kleine Segmentziffern, Nixie glühende Drähte samt AM/PM.
 - Punktmatrix: AM/PM immer in der oberen Zeile, hinter dem Datum oder allein mittig, dafür entfällt dort das Jahr, wenn auch der Wochentag gezeigt wird.
 - Englische Anleitung und README zeigen Bilder mit englischem Datum und 12-Stunden-Zeit (`*-en.png`, aus `tools/make_gif.py`).
 - Sekunden, Wochentag und Datum einzeln über die Einstellungsseite. KEY kurz zeigt das Datum 6 s groß.
@@ -27,7 +27,7 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 - `-fno-gcse` in `platformio.ini` nicht entfernen, sonst bricht GCC 8.4 beim Zeichencode ab.
 - Wortuhr (`style_words.cpp`, Wörter in `words.h`, getestet mit `testWords()`): deutsch und englisch, in 5-Minuten-Schritten, **nur die Uhrzeit, ohne Wochentag und ohne Punkte in den Ecken** (Wunsch vom 2026-12-26), Datum nur mit KEY als Schild, Timer in Ziffern.
 - Stromzähler (`style_meter.cpp`) nach Fotos echter Zähler (vom Nutzer): weiße Ziffern auf schwarzen Walzen, Sekunden im roten Feld, Läuferscheibe dreht einmal je Minute, Datum und AM/PM auf dem Typenschild. Keine Markennamen.
-- **Reihenfolge der Stile** überall gleich: Klappen (immer zuerst), Nixie, VFD, LED, LCD, Punktmatrix, am Ende Stromzähler und Wortuhr, weil sie nicht so realistisch sind (Wunsch des Nutzers). Sie steht in `STYLE_ORDER` (`clock.cpp`), die Nummern (`StyleId`) sind auf Boards gespeichert und werden nie umsortiert.
+- **Reihenfolge der Stile** überall gleich: Klappen (immer zuerst), Nixie, VFD, LED, LCD, Punktmatrix, am Ende Wortuhr und Stromzähler, weil sie nicht so realistisch sind (Wunsch des Nutzers). Sie steht in `STYLE_ORDER` (`clock.cpp`), die Nummern (`StyleId`) sind auf Boards gespeichert und werden nie umsortiert.
 - Beim Stilwechsel **kein Name** auf dem Display (Wunsch vom 2026-12-26).
 - **Immer acht Stile**, gerade Anzahl (Wunsch). Keine Zeigeruhr, die gibt es in der Oszi-Uhr.
 - **Kein Flip-Dot** (war kurz in 1.3.0, sah der Punktmatrix zu ähnlich) und keine Binäruhr (Entscheidungen vom 2026-12-26).

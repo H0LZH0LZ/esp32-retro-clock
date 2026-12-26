@@ -262,7 +262,7 @@ static void testAuto() {
   c.set.set(P_AUTOSET, 1 << STYLE_FLAP);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_FLAP);
   c.set.set(P_AUTOSET, (1 << STYLE_COUNT) - 1);
-  c.set.set(P_STYLE, STYLE_WORDS);
+  c.set.set(P_STYLE, STYLE_METER);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_FLAP);
 }
 

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/img"
 W, H = 320, 170
 HEAD = len(b"P6 320 170 255\n")
-STYLES = {"klappen": 0, "nixie": 1, "vfd": 2, "led": 3, "lcd": 4, "punktmatrix": 5, "stromzaehler": 7, "wortuhr": 6}
+STYLES = {"klappen": 0, "nixie": 1, "vfd": 2, "led": 3, "lcd": 4, "punktmatrix": 5, "wortuhr": 6, "stromzaehler": 7}
 
 
 def frames(exe, *args):

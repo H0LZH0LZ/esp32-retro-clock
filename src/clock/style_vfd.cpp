@@ -20,13 +20,14 @@ protected:
   void prepare(const Scene& s) override {
     big_ = s.count == 4;
     if (big_) shape_ = {47, 94, 8.6f, 2, .45f}; else shape_ = {32, 66, 6.2f, 1.6f, .45f};
-    const int rows = s.showDay + s.showDate;               // Wochentage darüber, Datum darunter
+    const int rows = s.showDay + s.showDate;               // Datum darüber wie bei Nixie, LED und LCD, Wochentage darunter
     const float gap = evenGap(shape_.h + s.showDay * CAP_S + s.showDate * TEXT, rows + 1);
-    const float top = gap + (s.showDay ? CAP_S + gap : 0);
+    const float top = gap + (s.showDate ? TEXT + gap : 0), end = top + shape_.h;
     cy_ = top + shape_.h / 2;
-    dayY_ = int(gap + .5f) - CAP_S_TOP;
-    dateY_ = int(H - gap - TEXT / 2.f + .5f) - TextLine::ROWS / 2;
-    halfY_ = s.showDate ? dateY_ + (TextLine::ROWS - CAP_S) / 2 - CAP_S_TOP : int(top + shape_.h + (H - top - shape_.h - CAP_S) / 2) - CAP_S_TOP;
+    dayY_ = int(H - gap - CAP_S + .5f) - CAP_S_TOP;
+    dateY_ = int(gap + TEXT / 2.f + .5f) - TextLine::ROWS / 2;
+    // AM/PM bei sechs Ziffern: in der Datumszeile, sonst dort, wo neben der Uhrzeit Platz ist
+    halfY_ = (s.showDate ? dateY_ + (TextLine::ROWS - CAP_S) / 2 : s.showDay ? int(top - CAP_S) / 2 : int(end + (H - end - CAP_S) / 2)) - CAP_S_TOP;
     sep_ = s.sep;
     glow_.set(92, 3.2f, 44, 11);
   }
@@ -65,7 +66,7 @@ protected:
     Canvas c(nullptr);
     if (s.showDay && s.weekday >= 0) addText(FONT_S, dayX(c, s, s.weekday), dayY_, SHORT_DAYS[s.english][s.weekday], 255);
     updateText(s);
-    for (int i = 0; i < W * TextLine::ROWS; i++) if (line_.lit(i) && dateY_ + i / W < H) addLight(i % W, dateY_ + i / W, line_.lit(i));
+    for (int i = 0; i < W * TextLine::ROWS; i++) if (line_.lit(i) && dateY_ + i / W >= 0) addLight(i % W, dateY_ + i / W, line_.lit(i));
     if (s.ampm >= 0) addText(FONT_S, ampmX(s, s.ampm), ampmY(s.ampm), s.ampm ? "PM" : "AM", 255);
   }
 

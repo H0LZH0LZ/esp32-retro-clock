@@ -34,8 +34,8 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen acht Anzeigen 
 <td align="center" width="50%"><b>Punktmatrix</b><br><img src="docs/readme/punktmatrix.png" width="400" alt="Punktmatrix"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>Stromzähler</b><br><img src="docs/readme/stromzaehler.png" width="400" alt="Stromzähler"></td>
 <td align="center" width="50%"><b>Wortuhr</b><br><img src="docs/readme/wortuhr.png" width="400" alt="Wortuhr"></td>
+<td align="center" width="50%"><b>Stromzähler</b><br><img src="docs/readme/stromzaehler.png" width="400" alt="Stromzähler"></td>
 </tr>
 </table>
 
@@ -68,7 +68,7 @@ Im Heimnetz unter `http://retro-clock.local`, im Setup-WLAN unter `http://192.16
 
 | Einstellung | Bedeutung | Standard |
 |---|---|---|
-| Stil | Klappen, Nixie, VFD, LED, LCD, Punktmatrix, Stromzähler oder Wortuhr | Klappen |
+| Stil | Klappen, Nixie, VFD, LED, LCD, Punktmatrix, Wortuhr oder Stromzähler | Klappen |
 | Segmente je Ziffer | nur LED: 7 oder 16 | 7 |
 | Farbe der Leuchtpunkte | nur Punktmatrix: beliebige Farbe | Bernstein |
 | Durch die Zwischenwerte blättern | nur Klappen: von 5 über 6, 7, 8, 9 auf 0, wie am Bahnhof | ein |

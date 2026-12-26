@@ -8,7 +8,7 @@ namespace {
 
 // Reihenfolge für BOOT, automatischen Wechsel und alle Seiten: erst die echten Uhren, dann die Fantasien.
 // Die Nummern (StyleId) sind auf den Boards gespeichert und bleiben deshalb, wie sie sind.
-const uint8_t STYLE_ORDER[] = {STYLE_FLAP, STYLE_NIXIE, STYLE_VFD, STYLE_LED, STYLE_LCD, STYLE_MATRIX, STYLE_METER, STYLE_WORDS};
+const uint8_t STYLE_ORDER[] = {STYLE_FLAP, STYLE_NIXIE, STYLE_VFD, STYLE_LED, STYLE_LCD, STYLE_MATRIX, STYLE_WORDS, STYLE_METER};
 static_assert(sizeof(STYLE_ORDER) == STYLE_COUNT, "Jeder Stil einmal");
 int nextStyle(int id) {
   for (int i = 0; i < STYLE_COUNT; i++) if (STYLE_ORDER[i] == id) return STYLE_ORDER[(i + 1) % STYLE_COUNT];
