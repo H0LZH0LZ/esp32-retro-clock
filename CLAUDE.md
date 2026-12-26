@@ -11,7 +11,7 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 ### Entscheidungen nach dem Startauftrag
 - Je Stil **eine feste Farbe**, keine Farbauswahl (Ausnahme Punktmatrix): Klappen schwarz mit weißen Ziffern, Nixie dunkelorange, VFD blaugrün,
   LED rot, LCD graugrün, Punktmatrix frei wählbar, Standard Bernstein.
-- Akzentfarbe von Projektseite, Demo und Einstellungsseite: schwarz im hellen, weiß im dunklen Modus.
+- Akzentfarbe von Projektseite, Demo, Einstellungsseite, Schnellstart (immer schwarz) und der Kachel auf der Übersichtsseite: schwarz im hellen, weiß im dunklen Modus.
 - Nixie **ohne Glasröhren**.
 - LED umschaltbar zwischen 16 (Standard) und 7 Segmenten. Segmente sollen echt aussehen: Gehrung, schmale Fugen.
 - Sekunden, Wochentag und Datum einzeln über die Einstellungsseite. KEY kurz zeigt das Datum 6 s groß.
