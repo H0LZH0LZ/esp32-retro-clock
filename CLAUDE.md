@@ -29,7 +29,7 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 | `tools/build_web.sh` | baut alles nach `site/`, mit `NO_FIRMWARE=1` nur die Seiten |
 
 - **Neuer Stil:** Datei `style_x.cpp`, `makeX()` in `style.h`, `StyleId` in `settings.h`, `STYLE_NAMES` und `makeStyle()` in
-  `clock.cpp`, Auswahl in `web/index.html`, Kachel in `web/project.html`, Name in `tools/make_gif.py`.
+  `clock.cpp`, Auswahl in `web/index.html`, `figure` in der Bühne von `web/project.html` (wischbar, Punkte entstehen von selbst), Name in `tools/make_gif.py`.
 - **Compiler (GCC 8.4):** bricht bei Funktionen mit sehr vielen Gleitkommawerten mit „insn does not satisfy its
   constraints“ ab. Dann die Funktion aufteilen oder vereinfachen. Nach Änderungen am Zeichencode immer `pio run`.
 

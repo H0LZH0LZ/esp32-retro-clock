@@ -135,17 +135,26 @@ h2.coll::after{content:"";margin-left:auto;margin-right:12px;width:8px;height:8p
 .hero{padding:24px;border-top:4px solid var(--acc)}
 .hero p{margin:0 0 10px}
 .hero .ht{font-size:26px;font-weight:700;line-height:1.2;text-wrap:balance}
-.shows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 16px;margin:22px 0 14px}
-.shows figure{margin:0;text-align:center}
-.shows canvas{display:block;width:100%;height:auto;aspect-ratio:320/170;padding:6px;background:#0c0c0e;border-radius:10px;box-shadow:inset 0 0 0 1px #2a2a2e}
-.shows figcaption{margin-top:8px;font-size:14px;line-height:1.4;color:var(--mute)}
-.shows figcaption b{display:block;font-size:15px;color:var(--fg)}
+/* Bühne: eine Anzeige groß, die übrigen liegen seitlich daneben; Wischen, Pfeile und Punkte wie bei der Oszilloskop-Uhr */
+.shows{display:grid;max-width:620px;margin:20px auto 0;overflow:hidden;border-radius:12px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.shows.drag{cursor:grabbing}
+.shows figure{grid-area:1/1;margin:0;text-align:center;transition:transform .32s cubic-bezier(.25,.7,.3,1)}
+.shows.drag figure,.shows figure.jump{transition:none}
+.shows canvas{display:block;width:100%;height:auto;aspect-ratio:320/170;padding:8px;background:#0c0c0e;border-radius:12px;box-shadow:inset 0 0 0 1px #2a2a2e}
+.shows figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:var(--mute)}
+.shows figcaption b{display:block;font-size:18px;color:var(--fg)}
+.dots{display:flex;align-items:center;justify-content:center;margin:4px auto 8px}
+.dots button{min-width:0;width:44px;height:44px;padding:0;border:0;border-radius:var(--rad);background:transparent;color:var(--fg);font-size:26px;line-height:1;cursor:pointer}
+.dots button:hover{background:var(--hov)}
+.dots .dot{display:flex;align-items:center;justify-content:center;flex:0 1 44px}
+.dots .dot::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mute);opacity:.35}
+.dots .dot[aria-current="true"]::before{width:12px;height:12px;background:var(--acc);opacity:1}
 .hero .go{text-align:center;margin:0}
 .demobtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;padding:8px 18px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);font-weight:600;text-decoration:none}
 .hero .go{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:center}.demobtn.sec{background:var(--card2);color:var(--fg);border:1px solid var(--line);font-size:16px;cursor:pointer}
 .demobtn:hover{filter:brightness(1.1)}
 .demobtn.sec:hover{background:var(--hov);filter:none}
-@media (max-width:640px){.hero{padding:20px 16px}.shows{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.shows canvas{padding:4px}}
+@media (max-width:640px){.hero{padding:20px 16px}.shows canvas{padding:5px}}
 
 /* Kacheln „Links & Dokumente“ */
 section.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;background:none!important;border:0!important;padding:0!important}
@@ -230,7 +239,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  :root,:root[data-theme]{--bg:#fff;--card:#fff;--card2:#f2f2f5;--fg:#000;--mute:#38383d;--line:#d0d0d6;--hov:#e9e9ee;--acc:#5f6368;--accfg:#fff;--warn:#c2410c;--warnbg:#fbece4}
  html,body{background:#fff}
  body{padding:0}
- #prog,#menuBtn,#nav,#shade,#allBtn,.flash,.demobtn,.navc{display:none!important}
+ #prog,#menuBtn,#nav,#shade,#allBtn,.dots,.flash,.demobtn,.navc{display:none!important}
  main,html.navoff main{margin:0!important;padding:0!important;max-width:none}
  main>h1{position:static;height:auto;padding:0 0 12px;border:0;font-size:22px}
  main>h1::before{display:none}
@@ -279,9 +288,9 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <section class="intro">
    <div class="hero">
     <p class="ht"><span data-l="de">Eine Uhr, sechs alte Anzeigetechniken</span><span data-l="en">One clock, six vintage display technologies</span></p>
-    <p data-l="de">Klappen wie am Bahnhof, glühende Nixie-Ziffern oder das Blaugrün des alten Videorekorders: Auf dem LILYGO T-Display-S3 schaltest du den Stil per Taste um. Die Anzeigen hier laufen mit demselben Zeichencode wie das Board und zeigen deine Uhrzeit.</p>
-    <p data-l="en">Split-flaps like at the station, glowing Nixie digits or the blue-green of the old VCR: on the LILYGO T-Display-S3 a button switches the style. The displays here run the same drawing code as the board and show your time.</p>
-    <div class="shows">
+    <p data-l="de">Klappen wie am Bahnhof, glühende Nixie-Ziffern oder das Blaugrün des alten Videorekorders: Auf dem LILYGO T-Display-S3 schaltest du den Stil per Taste um. Wische durch die sechs Anzeigen: Sie laufen mit demselben Zeichencode wie das Board und zeigen deine Uhrzeit.</p>
+    <p data-l="en">Split-flaps like at the station, glowing Nixie digits or the blue-green of the old VCR: on the LILYGO T-Display-S3 a button switches the style. Swipe through the six displays: they run the same drawing code as the board and show your time.</p>
+    <div class="shows" id="shows" tabindex="0" role="group">
      <figure><canvas data-style="0" width="320" height="170" role="img" aria-label="Klappen / Split-flap"></canvas>
       <figcaption data-l="de"><b>Klappen</b>Nur geänderte Ziffern klappen um, mit kurzem Nachfedern</figcaption><figcaption data-l="en"><b>Split-flap</b>Only changed digits flip, with a short bounce</figcaption></figure>
      <figure><canvas data-style="1" width="320" height="170" role="img" aria-label="Nixie / Nixie"></canvas>
@@ -295,6 +304,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
      <figure><canvas data-style="5" width="320" height="170" role="img" aria-label="Punktmatrix / Dot matrix"></canvas>
       <figcaption data-l="de"><b>Punktmatrix</b>Leuchtpunkte in beliebiger Farbe, die Ziffern rollen durch</figcaption><figcaption data-l="en"><b>Dot matrix</b>Dots in any colour, the digits roll through</figcaption></figure>
     </div>
+    <div class="dots" id="dots"><button type="button" id="prev">‹</button><button type="button" id="next">›</button></div>
     <p class="msg warn" id="noClock" hidden></p>
     <p class="go"><button type="button" class="demobtn sec" id="secs" aria-pressed="false"></button><a class="demobtn" href="demo/" target="_blank" rel="noopener"><span data-l="de">Demo mit allen Einstellungen</span><span data-l="en">Demo with all settings</span> ↗</a></p>
    </div>
@@ -724,7 +734,65 @@ window.addEventListener('afterprint', function () {
     $('#noClock').textContent = T('Die Anzeigen können in diesem Browser nicht gestartet werden.', 'The displays cannot be started in this browser.');
     views.forEach(function (v) { v.set('lang', lang() === 'en' ? 1 : 0); });
   }
-  onLang.push(text);
+  /* Bühne: pos ist die Nummer der Anzeige in der Mitte, beim Ziehen auch dazwischen. Reihum ohne Ende. */
+  var stage = $('#shows'), slides = $$('figure', stage), n = slides.length, pos = 0, dots = [];
+  function offset(i, p) { return ((i - p + n / 2) % n + n) % n - n / 2; }   // Abstand zur Mitte, -n/2 bis n/2
+  function place(p) {
+    slides.forEach(function (f, i) {
+      var d = offset(i, p);
+      // Wer hinten herum auf die andere Seite wechselt, springt unsichtbar statt durchs Bild zu fahren
+      f.classList.toggle('jump', f.off === undefined || Math.abs(f.off - (p - pos) - d) > 0.01);
+      f.off = d;
+      f.style.transform = 'translateX(' + (d * 104).toFixed(2) + '%)';
+    });
+    pos = p;
+  }
+  function go(p) {
+    place(p);
+    var cur = ((Math.round(p) % n) + n) % n;
+    slides.forEach(function (f, i) { f.setAttribute('aria-hidden', i === cur ? 'false' : 'true'); });
+    dots.forEach(function (b, i) { b.setAttribute('aria-current', i === cur ? 'true' : 'false'); });
+  }
+  slides.forEach(function (f, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'dot';
+    b.addEventListener('click', function () { go(pos + offset(i, pos)); });   // auf dem kürzeren Weg
+    $('#dots').insertBefore(b, $('#next'));
+    dots.push(b);
+  });
+  $('#prev').addEventListener('click', function () { go(pos - 1); });
+  $('#next').addEventListener('click', function () { go(pos + 1); });
+  stage.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); go(pos + (e.key === 'ArrowRight' ? 1 : -1)); }
+  });
+  // Finger und Maus: Die Anzeige folgt, ab 40 Punkten wird geblättert. Senkrechtes Wischen scrollt die Seite.
+  var x0 = null, base = 0, moved = false;
+  stage.addEventListener('pointerdown', function (e) { if (e.button === 0 && e.isPrimary) { x0 = e.clientX; base = pos; moved = false; } });
+  stage.addEventListener('pointermove', function (e) {
+    if (x0 === null || !e.isPrimary) { return; }
+    var dx = e.clientX - x0;
+    if (!moved && Math.abs(dx) < 6) { return; }
+    if (!moved) { moved = true; stage.classList.add('drag'); stage.setPointerCapture(e.pointerId); }
+    place(base - Math.max(-1, Math.min(1, dx / stage.clientWidth)));
+  });
+  function release(e) {
+    if (x0 === null || !e.isPrimary) { return; }
+    var dx = e.clientX - x0;
+    x0 = null;
+    stage.classList.remove('drag');
+    if (moved) { go(base + (e.type === 'pointerup' && Math.abs(dx) >= 40 ? (dx < 0 ? 1 : -1) : 0)); }
+  }
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  function labels() {
+    stage.setAttribute('aria-label', T('Anzeigen: wischen oder Pfeiltasten', 'Displays: swipe or use the arrow keys'));
+    $('#prev').setAttribute('aria-label', T('Vorige Anzeige', 'Previous display'));
+    $('#next').setAttribute('aria-label', T('Nächste Anzeige', 'Next display'));
+    dots.forEach(function (b, i) { b.setAttribute('aria-label', $('figcaption[data-l="' + lang() + '"] b', slides[i]).textContent); });
+  }
+  go(0);
+
+  onLang.push(text, labels);
   $$('.shows canvas').forEach(function (cv) {
     var v = new ClockView(cv);
     views.push(v);
