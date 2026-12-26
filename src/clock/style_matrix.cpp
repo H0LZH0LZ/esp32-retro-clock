@@ -1,5 +1,7 @@
 // Punktmatrix: 64x34 Leuchtpunkte in frei wählbarer Farbe. Ändert sich eine Ziffer, rollt die neue
 // von unten herein. Gezeichnet werden nur Punkte, die ihren Zustand geändert haben.
+#include <stdio.h>
+#include <string.h>
 #include "style.h"
 
 namespace rc {
@@ -34,15 +36,15 @@ public:
     last_ = s;
     for (auto& row : next_) for (bool& p : row) p = false;
 
-    const bool big = count_ == 4;
-    dw_ = big ? (s.ampm < 0 ? 12 : 10) : 7;
+    // AM/PM steht in der Zeile mit dem Datum; nur ohne diese Zeile neben oder unter der Uhrzeit
+    const bool big = count_ == 4, apart = s.ampm >= 0 && !s.line;
+    dw_ = big ? (apart ? 10 : 12) : 7;
     dh_ = big ? (s.line ? 21 : 26) : 16;
     const int gap = 2, sep = big ? 8 : 6;             // überall 2 Punkte Abstand, auch zum Doppelpunkt
     const int total = count_ * dw_ + count_ / 2 * gap + (count_ / 2 - 1) * sep;
-    // Zeilen gleichmäßig verteilt; bei sechs Ziffern steht AM/PM als dritte Zeile darunter
-    const int textY = big ? 2 : s.ampm < 0 ? 3 : 1;
-    const int top = s.line ? (big ? 11 : s.ampm < 0 ? 14 : 9) : (ROWS - dh_) / 2;
-    int x = big && s.ampm >= 0 ? 2 : (COLS - total) / 2;
+    // Zeilen gleichmäßig verteilt
+    const int textY = big ? 2 : 3, top = s.line ? (big ? 11 : 14) : (ROWS - dh_) / 2;
+    int x = big && apart ? 2 : (COLS - total) / 2;
     for (int i = 0; i < count_; i++) {
       Cell& k = cell_[i];
       if (k.to != s.digit[i]) { k.from = k.to; k.to = s.digit[i]; k.start = now; k.rolling = true; }
@@ -56,18 +58,22 @@ public:
       if (i % 2 == 0) x += gap;
       else if (i + 1 < count_) { if (s.sepOn) separator(s.sep, x, sep, top); x += sep; }
     }
-    if (s.ampm >= 0) {
+    if (apart) {
       const char a[2] = {s.ampm ? 'P' : 'A', 0};
       if (big) { const int y = top + (dh_ - 16) / 2; text(a, 57, y); text("M", 57, y + 9); }   // untereinander, mittig neben der Uhrzeit
       else text(s.ampm ? "PM" : "AM", (COLS - 11) / 2, 26);
     }
     if (s.line) {
-      char t[20];
-      size_t n = 0;
-      for (const char* p = s.showDay && s.weekday >= 0 ? SHORT_DAYS[s.english][s.weekday] : ""; *p; p++) t[n++] = *p;
-      if (n && s.shortDate[0]) t[n++] = ' ';
-      for (const char* p = s.shortDate; *p; p++) t[n++] = *p;
-      t[n] = 0;
+      const char* day = s.showDay && s.weekday >= 0 ? SHORT_DAYS[s.english][s.weekday] : "";
+      char date[10];
+      snprintf(date, sizeof(date), "%s", s.shortDate);
+      if (s.ampm >= 0 && day[0] && date[0]) {              // Wochentag, Datum und AM/PM: dann ist für das Jahr kein Platz
+        if (date[2] == '-') memmove(date, date + 3, 6);    // 26-12-25 -> 12-25
+        else date[date[2] == '.' ? 6 : 5] = 0;             // 25.12.26 -> 25.12.
+      }
+      char t[24];
+      const char* half = s.ampm < 0 ? "" : s.ampm ? "PM" : "AM";
+      snprintf(t, sizeof(t), "%s%s%s%s%s", day, day[0] && date[0] ? " " : "", date, half[0] && (day[0] || date[0]) ? " " : "", half);
       const int w = width(t);
       text(t, (COLS - w) / 2, textY);
     }

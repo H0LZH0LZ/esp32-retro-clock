@@ -69,9 +69,15 @@ private:
   static constexpr float SLOPE = .14f, LAMP = 2.9f;             // Neigung, Radius der Lämpchen
   int textY_ = 0;
 
-  // Mit Datum untereinander links daneben, sonst nebeneinander mittig über der Uhrzeit
+  static constexpr int AMPM_W = 30, AMPM_GAP = 14;               // Lämpchen samt Beschriftung, Abstand zum Datum
+  static int textWidth(const char* t) {
+    int w = 0;
+    for (; *t; t++) w += advance(*t);
+    return w;
+  }
+  // Mit Datum untereinander links daneben, beides zusammen mittig; sonst nebeneinander über der Uhrzeit
   static float ampmX(const Canvas& c, const Scene& s, int k) {
-    if (s.line) return 9;
+    if (s.line) return (W - textWidth(s.date) - AMPM_W - AMPM_GAP) / 2.f + LAMP;
     const int w = 6 + c.textWidth(FONT_S, "PM"), gap = 18;
     return W / 2.f + (k ? gap / 2.f + LAMP : -gap / 2.f - w);
   }
@@ -82,7 +88,9 @@ private:
 
   // Die Zeile ändert sich nur einmal am Tag, deshalb als fertige Maske aufheben
   void updateText(const Scene& s) {
-    if (!strcmp(s.date, text_) && textSixteen_ == sixteen_) return;
+    const int shift = s.ampm < 0 ? 0 : (AMPM_W + AMPM_GAP) / 2;
+    if (!strcmp(s.date, text_) && textSixteen_ == sixteen_ && shift_ == shift) return;
+    shift_ = shift;
     snprintf(text_, sizeof(text_), "%s", s.date);
     textSixteen_ = sixteen_;
     buildText();
@@ -92,9 +100,7 @@ private:
     const SegmentShape small = {14.5f, 26, 3, .9f, .8f};
     memset(line_, 0, sizeof(line_));
     memset(off_, 0, sizeof(off_));
-    int w = 0;
-    for (const char* p = text_; *p; p++) w += advance(*p);
-    float cx = (W - w) / 2.f;
+    float cx = (W - textWidth(text_)) / 2.f + shift_;
     for (const char* p = text_; *p; cx += advance(*p++)) {
       const float mid = cx + advance(*p) / 2.f;
       const uint16_t b = bits(*p);
@@ -116,6 +122,7 @@ private:
 
   char    text_[12] = "";
   bool    textSixteen_ = false;
+  int     shift_ = 0;                                  // Datum rückt für AM/PM nach rechts
   uint8_t line_[W * TEXT_H] = {}, off_[W * TEXT_H] = {};   // leuchtende und alle Segmente der Zeile
 };
 
