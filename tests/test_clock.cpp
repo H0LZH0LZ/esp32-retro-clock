@@ -248,13 +248,13 @@ static void testAuto() {
   c.setTime(at(11, 59, 59));
   c.setTime(at(12, 0, 0));  CHECK(c.set[P_STYLE] == 0);
   c.set.set(P_AUTO, AUTO_HOURLY);
-  c.setTime(at(12, 59, 59)); c.setTime(at(13, 0, 0)); CHECK(c.set[P_STYLE] == STYLE_METER);
-  c.setTime(at(13, 0, 1));   CHECK(c.set[P_STYLE] == STYLE_METER);
-  c.setTime(at(17, 30, 0));  CHECK(c.set[P_STYLE] == STYLE_METER);   // Uhr gestellt: kein Wechsel
+  c.setTime(at(12, 59, 59)); c.setTime(at(13, 0, 0)); CHECK(c.set[P_STYLE] == STYLE_NIXIE);
+  c.setTime(at(13, 0, 1));   CHECK(c.set[P_STYLE] == STYLE_NIXIE);
+  c.setTime(at(17, 30, 0));  CHECK(c.set[P_STYLE] == STYLE_NIXIE);   // Uhr gestellt: kein Wechsel
   c.set.set(P_AUTO, AUTO_DAILY);
-  c.setTime(at(17, 59, 59)); c.setTime(at(18, 0, 0)); CHECK(c.set[P_STYLE] == STYLE_METER);
-  c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_NIXIE);
+  c.setTime(at(17, 59, 59)); c.setTime(at(18, 0, 0)); CHECK(c.set[P_STYLE] == STYLE_NIXIE);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_VFD);
+  c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_LED);
   c.set.set(P_AUTOSET, 1 << STYLE_FLAP | 1 << STYLE_LCD);     // nur ausgewählte Stile
   c.set.set(P_STYLE, STYLE_FLAP);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_LCD);
@@ -273,13 +273,13 @@ static void testKeys() {
   for (int i = 0; i < STYLE_COUNT; i++) { seen |= 1 << order.set[P_STYLE]; order.press(Key::Boot, false, 0); }
   CHECK(seen == (1 << STYLE_COUNT) - 1 && order.set[P_STYLE] == STYLE_FLAP);
   Clock c;
-  CHECK(c.press(Key::Boot, false, 0) == P_STYLE && c.set[P_STYLE] == STYLE_METER);
+  CHECK(c.press(Key::Boot, false, 0) == P_STYLE && c.set[P_STYLE] == STYLE_NIXIE);
   CHECK(c.press(Key::Key, false, 0) == -1 && c.dateShown());
   c.press(Key::Key, false, 0); CHECK(!c.dateShown());
   CHECK(c.press(Key::Key, true, 0) == P_BRIGHT && c.set[P_BRIGHT] == 100);
   c.press(Key::Key, true, 0); CHECK(c.set[P_BRIGHT] == 5);
   CHECK(c.press(Key::Boot, true, 0) == -1 && c.infoOn());
-  CHECK(c.press(Key::Boot, false, 0) == -1 && !c.infoOn() && c.set[P_STYLE] == STYLE_METER);
+  CHECK(c.press(Key::Boot, false, 0) == -1 && !c.infoOn() && c.set[P_STYLE] == STYLE_NIXIE);
   Settings s;
   s.set(P_BRIGHT, 9999); CHECK(s[P_BRIGHT] == 100);
   s.set(P_BRIGHT, -5);   CHECK(s[P_BRIGHT] == 5);

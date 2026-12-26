@@ -23,18 +23,18 @@ Clock for the **LILYGO T-Display-S3** that switches between eight displays from 
 <table>
 <tr>
 <td align="center" width="50%"><b>Split-flap</b><br><img src="docs/readme/klappen-en.png" width="400" alt="Split-flap"></td>
-<td align="center" width="50%"><b>Power meter</b><br><img src="docs/readme/stromzaehler-en.png" width="400" alt="Power meter"></td>
-</tr>
-<tr>
 <td align="center" width="50%"><b>Nixie</b><br><img src="docs/readme/nixie-en.png" width="400" alt="Nixie"></td>
+</tr>
+<tr>
 <td align="center" width="50%"><b>VFD</b><br><img src="docs/readme/vfd-en.png" width="400" alt="VFD"></td>
-</tr>
-<tr>
 <td align="center" width="50%"><b>LED</b><br><img src="docs/readme/led-en.png" width="400" alt="LED"></td>
-<td align="center" width="50%"><b>LCD</b><br><img src="docs/readme/lcd-en.png" width="400" alt="LCD"></td>
 </tr>
 <tr>
+<td align="center" width="50%"><b>LCD</b><br><img src="docs/readme/lcd-en.png" width="400" alt="LCD"></td>
 <td align="center" width="50%"><b>Dot matrix</b><br><img src="docs/readme/punktmatrix-en.png" width="400" alt="Dot matrix"></td>
+</tr>
+<tr>
+<td align="center" width="50%"><b>Power meter</b><br><img src="docs/readme/stromzaehler-en.png" width="400" alt="Power meter"></td>
 <td align="center" width="50%"><b>Word clock</b><br><img src="docs/readme/wortuhr-en.png" width="400" alt="Word clock"></td>
 </tr>
 </table>
@@ -68,7 +68,7 @@ In your home network at `http://retro-clock.local`, in the setup Wi-Fi at `http:
 
 | Setting | Meaning | Default |
 |---|---|---|
-| Look like | split-flap, power meter, Nixie, VFD, LED, LCD, dot matrix or word clock | split-flap |
+| Look like | split-flap, Nixie, VFD, LED, LCD, dot matrix, power meter or word clock | split-flap |
 | Segments per digit | LED only: 7 or 16 | 7 |
 | Colour of the dots | dot matrix only: any colour | amber |
 | Flip through the values in between | split-flap only: from 5 through 6, 7, 8, 9 to 0, like at the station | on |
