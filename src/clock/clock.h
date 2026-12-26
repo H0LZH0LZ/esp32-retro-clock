@@ -89,6 +89,5 @@ private:
   int      infoCount_ = 0;
 };
 
-const char* styleName(int style, bool english);
 
 }  // namespace rc

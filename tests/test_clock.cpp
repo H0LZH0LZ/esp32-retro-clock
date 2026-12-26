@@ -272,6 +272,17 @@ static void testKeys() {
   CHECK(order.set[P_STYLE] == STYLE_FLAP);
   for (int i = 0; i < STYLE_COUNT; i++) { seen |= 1 << order.set[P_STYLE]; order.press(Key::Boot, false, 0); }
   CHECK(seen == (1 << STYLE_COUNT) - 1 && order.set[P_STYLE] == STYLE_FLAP);
+  {                                                        // BOOT: kein Schild, sofort nur der neue Stil
+    Clock a, b;
+    std::vector<uint16_t> f(W * H), g(W * H);
+    a.set.set(P_STYLE, STYLE_VFD); b.set.set(P_STYLE, STYLE_LED);
+    a.setTime(at(12, 34, 0)); b.setTime(at(12, 34, 0));
+    a.render(f.data(), 1000); a.press(Key::Key, true, 1010); a.render(f.data(), 1020);
+    b.press(Key::Key, true, 1010); b.render(g.data(), 5000);   // gleiche Helligkeit, Schild schon weg
+    a.press(Key::Boot, false, 1030);
+    for (int k = 0; k < 40; k++) { a.render(f.data(), 1040 + k * 20); b.render(g.data(), 5000 + k * 20); }
+    CHECK(f == g);
+  }
   Clock c;
   CHECK(c.press(Key::Boot, false, 0) == P_STYLE && c.set[P_STYLE] == STYLE_NIXIE);
   CHECK(c.press(Key::Key, false, 0) == -1 && c.dateShown());

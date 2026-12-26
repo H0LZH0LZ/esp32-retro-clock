@@ -6,9 +6,6 @@
 namespace rc {
 namespace {
 
-const char* const STYLE_NAMES[STYLE_COUNT][2] = {{"Klappen", "Split-flap"}, {"Nixie", "Nixie"}, {"VFD", "VFD"},
-                                                 {"LED", "LED"}, {"LCD", "LCD"}, {"Punktmatrix", "Dot matrix"}, {"Wortuhr", "Word clock"},
-                                                 {"Stromzähler", "Power meter"}};
 // Reihenfolge für BOOT, automatischen Wechsel und alle Seiten: erst die echten Uhren, dann die Fantasien.
 // Die Nummern (StyleId) sind auf den Boards gespeichert und bleiben deshalb, wie sie sind.
 const uint8_t STYLE_ORDER[] = {STYLE_FLAP, STYLE_NIXIE, STYLE_VFD, STYLE_LED, STYLE_LCD, STYLE_MATRIX, STYLE_METER, STYLE_WORDS};
@@ -45,8 +42,6 @@ const char* const MONTHS[2][12] = {
   {"Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"},
   {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"}};
 const char* const SHORT_DAYS[2][7] = {{"MO", "DI", "MI", "DO", "FR", "SA", "SO"}, {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"}};
-
-const char* styleName(int style, bool english) { return STYLE_NAMES[clampi(style, 0, STYLE_COUNT - 1)][english]; }
 
 void Clock::setTime(const Time& t) {
   // Automatischer Stilwechsel genau beim Wechsel von Stunde oder Tag. Größere Sprünge (Uhr gestellt,
@@ -230,7 +225,7 @@ int Clock::press(Key key, bool longPress, uint32_t now) {
     if (longPress) { showInfo(now, 30000); return -1; }
     if (infoOn_) { hideInfo(); return -1; }              // erst die Info schließen
     set.set(P_STYLE, nextStyle(set[P_STYLE]));
-    toast(styleName(set[P_STYLE], en), -1, now);
+    toastOn_ = false;                                    // kein Name, der neue Stil spricht für sich
     return P_STYLE;
   }
   if (!longPress) {

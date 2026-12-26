@@ -1,5 +1,5 @@
 // Gemeinsame Schnittstelle aller Anzeigestile. Ein neuer Stil braucht nur eine Klasse, die
-// draw() umsetzt, und einen Eintrag in makeStyle() (clock.cpp) sowie in STYLE_NAMES.
+// draw() umsetzt, und einen Eintrag in makeStyle() und STYLE_ORDER (clock.cpp).
 #pragma once
 #include <string.h>
 #include "canvas.h"
