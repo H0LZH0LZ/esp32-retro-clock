@@ -8,12 +8,8 @@ namespace {
 
 // Reihenfolge für BOOT, automatischen Wechsel und alle Seiten: erst die echten Uhren, dann die Fantasien.
 // Die Nummern (StyleId) sind auf den Boards gespeichert und bleiben deshalb, wie sie sind.
-const uint8_t STYLE_ORDER[] = {STYLE_FLAP, STYLE_NIXIE, STYLE_VFD, STYLE_LED, STYLE_LCD, STYLE_MATRIX, STYLE_WORDS, STYLE_METER};
+const uint8_t STYLE_ORDER[] = {STYLE_FLAP, STYLE_NIXIE, STYLE_VFD, STYLE_LED, STYLE_LCD, STYLE_MATRIX, STYLE_WORDS, STYLE_METER, STYLE_PCB};
 static_assert(sizeof(STYLE_ORDER) == STYLE_COUNT, "Jeder Stil einmal");
-int nextStyle(int id) {
-  for (int i = 0; i < STYLE_COUNT; i++) if (STYLE_ORDER[i] == id) return STYLE_ORDER[(i + 1) % STYLE_COUNT];
-  return STYLE_FLAP;
-}
 constexpr uint32_t TOAST_MS = 1400, DATE_MS = 6000, WAKE_MS = 10000;
 constexpr uint32_t RING_MS = 5 * 60000, SNOOZE_MS = 9 * 60000;
 constexpr int BRIGHT_STEPS[] = {5, 10, 25, 50, 75, 100};
@@ -27,6 +23,7 @@ Style* makeStyle(int id) {
     case STYLE_MATRIX: return makeMatrix();
     case STYLE_WORDS: return makeWords();
     case STYLE_METER: return makeMeter();
+    case STYLE_PCB: return makePcb();
     default:          return makeFlap();
   }
 }
@@ -43,18 +40,23 @@ const char* const MONTHS[2][12] = {
   {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"}};
 const char* const SHORT_DAYS[2][7] = {{"MO", "DI", "MI", "DO", "FR", "SA", "SO"}, {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"}};
 
+int Clock::nextStyle() const {
+  int at = 0;
+  for (int i = 0; i < STYLE_COUNT; i++) if (STYLE_ORDER[i] == set[P_STYLE]) at = i;
+  for (int i = 1; i <= STYLE_COUNT; i++) {
+    const int id = STYLE_ORDER[(at + i) % STYLE_COUNT];
+    if (set[P_STYLES] >> id & 1) return id;
+  }
+  return set[P_STYLE];
+}
+
 void Clock::setTime(const Time& t) {
   // Automatischer Stilwechsel genau beim Wechsel von Stunde oder Tag. Größere Sprünge (Uhr gestellt,
   // andere Zeitzone) zählen nicht als Wechsel.
   if (time_.valid && t.valid && t.hour != time_.hour && t.minute == 0 && time_.minute == 59) {
     const int a = set[P_AUTO];
     if (a == AUTO_HOURLY || (a == AUTO_DAILY && t.hour == 0)) {
-      int next = set[P_STYLE];
-      for (int i = 0; i < STYLE_COUNT; i++) {              // nächster Stil aus der Auswahl
-        next = nextStyle(next);
-        if (set[P_AUTOSET] >> next & 1) break;
-      }
-      set.set(P_STYLE, next);
+      set.set(P_STYLE, nextStyle());
     }
   }
   const int minute = t.hour * 60 + t.minute;
@@ -72,7 +74,8 @@ Scene Clock::scene() const {
   s.english = en;
   s.seg16 = set[P_SEG16] && set[P_STYLE] == STYLE_LED;
   s.dots = {uint8_t(set[P_DOT_R]), uint8_t(set[P_DOT_G]), uint8_t(set[P_DOT_B])};
-  if (time_.valid) { s.hour = time_.hour; s.minute = time_.minute; s.spin = int16_t(time_.second * 20 + time_.ms / 50); }
+  if (time_.valid) { s.hour = time_.hour; s.minute = time_.minute; s.spin = int16_t(time_.second * 20 + time_.ms / 50); s.tick = int16_t(time_.second * 40 + time_.ms / 25); }
+  s.pcb = {uint8_t(set[P_PCB_R]), uint8_t(set[P_PCB_G]), uint8_t(set[P_PCB_B])};
   s.count = set[P_SECONDS] || dateOn_ ? 6 : 4;
   s.weekday = time_.valid ? time_.weekday : -1;
   s.showDay = (set[P_WEEKDAY] || dateOn_) && set[P_STYLE] != STYLE_LED;   // LED zeigt nur Ziffern
@@ -224,7 +227,7 @@ int Clock::press(Key key, bool longPress, uint32_t now) {
   if (key == Key::Boot) {
     if (longPress) { showInfo(now, 30000); return -1; }
     if (infoOn_) { hideInfo(); return -1; }              // erst die Info schließen
-    set.set(P_STYLE, nextStyle(set[P_STYLE]));
+    set.set(P_STYLE, nextStyle());
     toastOn_ = false;                                    // kein Name, der neue Stil spricht für sich
     return P_STYLE;
   }

@@ -2,7 +2,7 @@
 
 🇩🇪 [Deutsch](README.md) · 🇬🇧 **English**
 
-Clock for the **LILYGO T-Display-S3** that switches between eight displays from the past.
+Clock for the **LILYGO T-Display-S3** that switches between nine styles.
 
 <img src="docs/readme/retro-clock-en.gif" width="400" alt="All styles changing to 8:00 PM">
 
@@ -13,7 +13,7 @@ Clock for the **LILYGO T-Display-S3** that switches between eight displays from 
 ## Features
 
 - time with or without seconds, 12 or 24 hours, weekday and date switchable separately
-- style by button, in the browser or automatically (hourly, daily, with a selection), LED with 7 or 16 segments, dot matrix in any colour
+- style by button, in the browser or automatically (hourly, daily), tick the ones that take part, LED with 7 or 16 segments, dot matrix and circuit board in any colour
 - sets itself over the internet, including daylight saving time; without internet it takes the time from your phone
 - brightness with a soft transition into the night, completely off if you like
 - alarm and timer with a flashing display
@@ -37,6 +37,9 @@ Clock for the **LILYGO T-Display-S3** that switches between eight displays from 
 <td align="center" width="50%"><b>Word clock</b><br><img src="docs/readme/wortuhr-en.png" width="400" alt="Word clock"></td>
 <td align="center" width="50%"><b>Power meter</b><br><img src="docs/readme/stromzaehler-en.png" width="400" alt="Power meter"></td>
 </tr>
+<tr>
+<td align="center" colspan="2"><b>Circuit board</b><br><img src="docs/readme/platine-en.png" width="400" alt="Circuit board"></td>
+</tr>
 </table>
 
 ## Installation
@@ -57,7 +60,7 @@ Connect your phone to the Wi-Fi `Retro-Clock`, open `http://192.168.4.1` and cho
 
 | Button | short | long (0.7 s) |
 |---|---|---|
-| BOOT | next style | show Wi-Fi info, open setup Wi-Fi |
+| BOOT | next style that is switched on | show Wi-Fi info, open setup Wi-Fi |
 | KEY | date large for a few seconds | brightness |
 
 When the alarm rings the display flashes brightly, as the board has no speaker. `BOOT` switches it off, `KEY` delays it by 9 minutes, after 5 minutes it stops by itself. While the timer is running, a short press on `KEY` switches between timer and time. If the display is completely off at night, the first button press only switches it on for 10 seconds.
@@ -68,13 +71,14 @@ In your home network at `http://retro-clock.local`, in the setup Wi-Fi at `http:
 
 | Setting | Meaning | Default |
 |---|---|---|
-| Look like | split-flap, Nixie, VFD, LED, LCD, dot matrix, word clock or power meter | split-flap |
+| Look like | split-flap, Nixie, VFD, LED, LCD, dot matrix, word clock, power meter or circuit board | split-flap |
+| Styles switched on | tick each style, only these are shown by BOOT and the automatic change | split-flap, Nixie, LCD |
 | Segments per digit | LED only: 7 or 16 | 7 |
 | Colour of the dots | dot matrix only: any colour | amber |
+| Colour of the board | circuit board only: blue, magenta, green, red, black or your own colour | blue |
 | Flip through the values in between | split-flap only: from 5 through 6, 7, 8, 9 to 0, like at the station | on |
 | Run through all digits | Nixie only: once, shortly after the hour | on |
 | Change style automatically | off, hourly or daily | off |
-| These styles take part | selection for the automatic change | all |
 | Seconds | on or off, not with the word clock | off |
 | Weekday | on or off, not with LED and word clock | on |
 | Date | on or off, not with the word clock | on |
@@ -177,4 +181,4 @@ Own code: [MIT](LICENSE).
 | Raleway | font of the web pages | SIL OFL 1.1 |
 | [pool.ntp.org](https://www.ntppool.org/) | time | – |
 
-Ideas only, no code taken: [TDisplayS3-FlipClock](https://github.com/southsko/TDisplayS3-FlipClock), [fakeNixie](https://github.com/owendrew/fakeNixie) (GPL 3.0).
+Ideas only, no code taken: [TDisplayS3-FlipClock](https://github.com/southsko/TDisplayS3-FlipClock), [fakeNixie](https://github.com/owendrew/fakeNixie) (GPL 3.0), [PCBClock](https://github.com/VolosR/PCBDesignClock) by VolosR (look of the circuit board).

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Retro-Uhr</title>
-<meta name="description" content="Retro-Uhr für das LILYGO T-Display-S3: Klappen, Nixie, VFD, LED, LCD, Punktmatrix, Wortuhr und Stromzähler – live im Browser ausprobieren und direkt installieren.">
+<meta name="description" content="Retro-Uhr für das LILYGO T-Display-S3: Klappen, Nixie, VFD, LED, LCD, Punktmatrix, Wortuhr, Stromzähler und Platine – live im Browser ausprobieren und direkt installieren.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23222226'/%3E%3Cpath d='M10 7h12v18H10z' fill='none' stroke='%23ff9a3c' stroke-width='3'/%3E%3Cpath d='M4 16h24' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E">
 <script>
 /* Kopf-Skript: Darstellung, Sprache und Menüzustand vor dem ersten Zeichnen setzen.
@@ -311,13 +311,15 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
       <figcaption data-l="de"><b>Wortuhr</b>Die Uhrzeit als Satz, in Schritten von 5 Minuten</figcaption><figcaption data-l="en"><b>Word clock</b>The time as a sentence, in steps of 5 minutes</figcaption></figure>
      <figure><canvas data-style="7" width="320" height="170" role="img" aria-label="Stromzähler / Power meter"></canvas>
       <figcaption data-l="de"><b>Stromzähler</b>Zählwerk mit Walzen, die Scheibe dreht sich einmal je Minute</figcaption><figcaption data-l="en"><b>Power meter</b>Rolling digits, the disc turns once a minute</figcaption></figure>
+     <figure><canvas data-style="8" width="320" height="170" role="img" aria-label="Platine / Circuit board"></canvas>
+      <figcaption data-l="de"><b>Platine</b>Jede Sekunde läuft ein Impuls zur CPU, Farbe frei wählbar</figcaption><figcaption data-l="en"><b>Circuit board</b>Every second a pulse runs to the CPU, in any colour</figcaption></figure>
     </div>
     <div class="dots" id="dots"><button type="button" id="prev">‹</button><button type="button" id="next">›</button></div>
     <p class="msg warn" id="noClock" hidden></p>
     <div class="lead">
-    <p class="ht"><span data-l="de">Eine Uhr, acht Anzeigen von früher</span><span data-l="en">One clock, eight displays from the past</span></p>
-    <p data-l="de">Klappen wie am Bahnhof, glühende Nixie-Ziffern oder das Blaugrün des alten Videorekorders: Auf dem LILYGO T-Display-S3 schaltest du den Stil per Taste um. Wische durch die acht Anzeigen: Sie laufen mit demselben Zeichencode wie das Board und zeigen deine Uhrzeit.</p>
-    <p data-l="en">Split-flaps like at the station, glowing Nixie digits or the blue-green of the old VCR: on the LILYGO T-Display-S3 a button switches the style. Swipe through the eight displays: they run the same drawing code as the board and show your time.</p>
+    <p class="ht"><span data-l="de">Eine Uhr, neun Stile</span><span data-l="en">One clock, nine styles</span></p>
+    <p data-l="de">Klappen wie am Bahnhof, glühende Nixie-Ziffern oder das Blaugrün des alten Videorekorders: Auf dem LILYGO T-Display-S3 schaltest du den Stil per Taste um. Wische durch die neun Stile: Sie laufen mit demselben Zeichencode wie das Board und zeigen deine Uhrzeit.</p>
+    <p data-l="en">Split-flaps like at the station, glowing Nixie digits or the blue-green of the old VCR: on the LILYGO T-Display-S3 a button switches the style. Swipe through the nine styles: they run the same drawing code as the board and show your time.</p>
     </div>
     <p class="go"><button type="button" class="demobtn sec" id="secs" aria-pressed="false"></button></p>
    </div>
@@ -341,6 +343,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    <p class="lh"><span data-l="de">Vorbilder und Quellen</span><span data-l="en">Inspiration and sources</span></p>
    <a class="row" href="https://github.com/southsko/TDisplayS3-FlipClock" target="_blank" rel="noopener"><span><span class="t">TDisplayS3-FlipClock</span><small class="note"><span data-l="de">Idee: Klappuhr für dasselbe Board</span><span data-l="en">Idea: flip clock for the same board</span></small></span></a>
    <a class="row" href="https://github.com/owendrew/fakeNixie" target="_blank" rel="noopener"><span><span class="t">fakeNixie</span><small class="note"><span data-l="de">Idee: Nixie-Ziffern auf dem Display</span><span data-l="en">Idea: Nixie digits on a display</span></small></span></a>
+   <a class="row" href="https://github.com/VolosR/PCBDesignClock" target="_blank" rel="noopener"><span><span class="t">PCBClock</span><small class="note"><span data-l="de">Idee und Aussehen der Platine, von VolosR</span><span data-l="en">Idea and look of the circuit board, by VolosR</span></small></span></a>
    <a class="row" href="https://github.com/H0LZH0LZ/esp32-retro-clock/blob/main/STARTAUFTRAG.md" target="_blank" rel="noopener"><span><span class="t"><span data-l="de">Startauftrag</span><span data-l="en">Project brief</span></span><small class="note"><span data-l="de">Was geplant war und noch Idee ist</span><span data-l="en">What was planned (German)</span></small></span></a>
   </section>
  </div>
@@ -349,7 +352,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <h2 id="ueberblick" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">1</span><span data-l="de">Überblick</span><span data-l="en">Overview</span></h2>
   <section class="doc">
    <div data-l="de">
-<ul><li><b>Uhrzeit</b> mit oder ohne Sekunden, 12 oder 24 Stunden</li><li><b>Wochentag und Datum</b> einzeln ein- und ausschaltbar</li><li><b>Stil</b> per Taste, im Browser oder von selbst: stündlich oder täglich, mit den Stilen deiner Wahl</li><li><b>Helligkeit</b> einstellbar, nachts gleitet sie auf Wunsch herunter, bis das Display ganz aus ist</li><li><b>Wecker und Timer</b> mit hell blinkendem Display</li><li><b>Stellt sich selbst</b> über das Internet, samt Sommerzeit. Ohne Internet übernimmt sie die Uhrzeit vom Handy.</li><li><b>Deutsch und Englisch</b> auf Display und Einstellungsseite</li></ul>
+<ul><li><b>Uhrzeit</b> mit oder ohne Sekunden, 12 oder 24 Stunden</li><li><b>Wochentag und Datum</b> einzeln ein- und ausschaltbar</li><li><b>Stil</b> per Taste, im Browser oder von selbst: stündlich oder täglich, per Haken nur die Stile deiner Wahl</li><li><b>Helligkeit</b> einstellbar, nachts gleitet sie auf Wunsch herunter, bis das Display ganz aus ist</li><li><b>Wecker und Timer</b> mit hell blinkendem Display</li><li><b>Stellt sich selbst</b> über das Internet, samt Sommerzeit. Ohne Internet übernimmt sie die Uhrzeit vom Handy.</li><li><b>Deutsch und Englisch</b> auf Display und Einstellungsseite</li></ul>
    </div>
    <div data-l="en">
 <ul><li><b>Time</b> with or without seconds, 12 or 24 hours</li><li><b>Weekday and date</b> can be switched on and off separately</li><li><b>Style</b> by button, in the browser or automatically: hourly or daily, with the styles you choose</li><li><b>Brightness</b> adjustable, at night it can glide down until the display is completely off</li><li><b>Alarm and timer</b> with a brightly flashing display</li><li><b>Sets itself</b> over the internet, including daylight saving time. Without internet it takes the time from your phone.</li><li><b>German and English</b> on the display and the settings page</li></ul>
@@ -432,7 +435,7 @@ pio run -t upload</code></pre>
   <section class="doc">
    <div data-l="de">
 <div class="tw"><table><thead><tr><th>Taste</th><th>Kurz</th><th>Lang (0,7 s)</th></tr></thead><tbody>
-<tr><td data-th="Taste"><kbd>BOOT</kbd></td><td data-th="Kurz">nächster Stil</td><td data-th="Lang (0,7 s)">WLAN-Info anzeigen, Setup-WLAN für 5 Minuten öffnen</td></tr>
+<tr><td data-th="Taste"><kbd>BOOT</kbd></td><td data-th="Kurz">nächster eingeschalteter Stil</td><td data-th="Lang (0,7 s)">WLAN-Info anzeigen, Setup-WLAN für 5 Minuten öffnen</td></tr>
 <tr><td data-th="Taste"><kbd>KEY</kbd></td><td data-th="Kurz">Datum einige Sekunden groß zeigen</td><td data-th="Lang (0,7 s)">Helligkeit in Stufen</td></tr>
 </tbody></table></div>
 <p>Klingelt der Wecker, blinkt das Display hell, denn das Board hat keinen Lautsprecher. <kbd>BOOT</kbd> schaltet aus, <kbd>KEY</kbd> verschiebt um 9 Minuten, nach 5 Minuten hört es von selbst auf. Läuft der Timer, wechselt <kbd>KEY</kbd> kurz zwischen Timer und Uhrzeit. Ist das Display nachts ganz aus, schaltet der erste Tastendruck es nur für 10 Sekunden ein.</p>
@@ -448,7 +451,7 @@ pio run -t upload</code></pre>
    </div>
    <div data-l="en">
 <div class="tw"><table><thead><tr><th>Button</th><th>Short</th><th>Long (0.7 s)</th></tr></thead><tbody>
-<tr><td data-th="Button"><kbd>BOOT</kbd></td><td data-th="Short">next style</td><td data-th="Long (0.7 s)">show Wi-Fi info, open the setup Wi-Fi for 5 minutes</td></tr>
+<tr><td data-th="Button"><kbd>BOOT</kbd></td><td data-th="Short">next style that is switched on</td><td data-th="Long (0.7 s)">show Wi-Fi info, open the setup Wi-Fi for 5 minutes</td></tr>
 <tr><td data-th="Button"><kbd>KEY</kbd></td><td data-th="Short">show the date large for a few seconds</td><td data-th="Long (0.7 s)">brightness in steps</td></tr>
 </tbody></table></div>
 <p>When the alarm rings the display flashes brightly, as the board has no speaker. <kbd>BOOT</kbd> switches it off, <kbd>KEY</kbd> delays it by 9 minutes, after 5 minutes it stops by itself. While the timer is running, a short press on <kbd>KEY</kbd> switches between timer and time. If the display is completely off at night, the first button press only switches it on for 10 seconds.</p>
@@ -465,13 +468,14 @@ pio run -t upload</code></pre>
     <!-- einstellungen-tab -->
     <h3><span data-l="de">Alle Einstellungen im Überblick</span><span data-l="en">All settings at a glance</span></h3>
     <div class="tw" data-l="de"><table><thead><tr><th>Einstellung</th><th>Bedeutung</th><th>Standard</th></tr></thead><tbody>
-     <tr><td data-th="Einstellung">Stil</td><td data-th="Bedeutung">Klappen, Nixie, VFD, LED, LCD, Punktmatrix, Wortuhr oder Stromzähler</td><td data-th="Standard">Klappen</td></tr>
+     <tr><td data-th="Einstellung">Stil</td><td data-th="Bedeutung">Klappen, Nixie, VFD, LED, LCD, Punktmatrix, Wortuhr, Stromzähler oder Platine</td><td data-th="Standard">Klappen</td></tr>
+     <tr><td data-th="Einstellung">Eingeschaltete Stile</td><td data-th="Bedeutung">Haken je Stil, nur diese zeigen BOOT und der automatische Wechsel</td><td data-th="Standard">Klappen, Nixie, LCD</td></tr>
      <tr><td data-th="Einstellung">Segmente je Ziffer</td><td data-th="Bedeutung">nur LED: 7 oder 16</td><td data-th="Standard">7</td></tr>
      <tr><td data-th="Einstellung">Farbe der Leuchtpunkte</td><td data-th="Bedeutung">nur Punktmatrix: beliebige Farbe</td><td data-th="Standard">Bernstein</td></tr>
+     <tr><td data-th="Einstellung">Farbe der Platine</td><td data-th="Bedeutung">nur Platine: Blau, Magenta, Grün, Rot, Schwarz oder eigene Farbe</td><td data-th="Standard">Blau</td></tr>
      <tr><td data-th="Einstellung">Durch die Zwischenwerte blättern</td><td data-th="Bedeutung">nur Klappen: von 5 über 6, 7, 8, 9 auf 0, wie am Bahnhof</td><td data-th="Standard">ein</td></tr>
      <tr><td data-th="Einstellung">Ziffern durchlaufen</td><td data-th="Bedeutung">nur Nixie: einmal kurz nach der vollen Stunde</td><td data-th="Standard">ein</td></tr>
      <tr><td data-th="Einstellung">Stil von selbst wechseln</td><td data-th="Bedeutung">aus, stündlich oder täglich</td><td data-th="Standard">aus</td></tr>
-     <tr><td data-th="Einstellung">Diese Stile machen mit</td><td data-th="Bedeutung">Auswahl für den automatischen Wechsel</td><td data-th="Standard">alle</td></tr>
      <tr><td data-th="Einstellung">Sekunden</td><td data-th="Bedeutung">ein oder aus, nicht bei der Wortuhr</td><td data-th="Standard">aus</td></tr>
      <tr><td data-th="Einstellung">Wochentag</td><td data-th="Bedeutung">ein oder aus, nicht bei LED und Wortuhr</td><td data-th="Standard">ein</td></tr>
      <tr><td data-th="Einstellung">Datum</td><td data-th="Bedeutung">ein oder aus, nicht bei der Wortuhr</td><td data-th="Standard">ein</td></tr>
@@ -492,13 +496,14 @@ pio run -t upload</code></pre>
      <tr><td data-th="Einstellung">Passwort der Seite</td><td data-th="Bedeutung">mindestens 4 Zeichen, leer = keins</td><td data-th="Standard">keins</td></tr>
     </tbody></table></div>
     <div class="tw" data-l="en"><table><thead><tr><th>Setting</th><th>Meaning</th><th>Default</th></tr></thead><tbody>
-     <tr><td data-th="Setting">Look like</td><td data-th="Meaning">split-flap, Nixie, VFD, LED, LCD, dot matrix, word clock or power meter</td><td data-th="Default">split-flap</td></tr>
+     <tr><td data-th="Setting">Look like</td><td data-th="Meaning">split-flap, Nixie, VFD, LED, LCD, dot matrix, word clock, power meter or circuit board</td><td data-th="Default">split-flap</td></tr>
+     <tr><td data-th="Setting">Styles switched on</td><td data-th="Meaning">tick each style, only these are shown by BOOT and the automatic change</td><td data-th="Default">split-flap, Nixie, LCD</td></tr>
      <tr><td data-th="Setting">Segments per digit</td><td data-th="Meaning">LED only: 7 or 16</td><td data-th="Default">7</td></tr>
      <tr><td data-th="Setting">Colour of the dots</td><td data-th="Meaning">dot matrix only: any colour</td><td data-th="Default">amber</td></tr>
+     <tr><td data-th="Setting">Colour of the board</td><td data-th="Meaning">circuit board only: blue, magenta, green, red, black or your own colour</td><td data-th="Default">blue</td></tr>
      <tr><td data-th="Setting">Flip through the values in between</td><td data-th="Meaning">split-flap only: from 5 through 6, 7, 8, 9 to 0, like at the station</td><td data-th="Default">on</td></tr>
      <tr><td data-th="Setting">Run through all digits</td><td data-th="Meaning">Nixie only: once, shortly after the hour</td><td data-th="Default">on</td></tr>
      <tr><td data-th="Setting">Change style automatically</td><td data-th="Meaning">off, hourly or daily</td><td data-th="Default">off</td></tr>
-     <tr><td data-th="Setting">These styles take part</td><td data-th="Meaning">selection for the automatic change</td><td data-th="Default">all</td></tr>
      <tr><td data-th="Setting">Seconds</td><td data-th="Meaning">on or off, not with the word clock</td><td data-th="Default">off</td></tr>
      <tr><td data-th="Setting">Weekday</td><td data-th="Meaning">on or off, not with LED and word clock</td><td data-th="Default">on</td></tr>
      <tr><td data-th="Setting">Date</td><td data-th="Meaning">on or off, not with the word clock</td><td data-th="Default">on</td></tr>
@@ -580,6 +585,7 @@ pio run -t upload</code></pre>
 <tr><td><a href="https://www.ntppool.org/" target="_blank" rel="noopener">pool.ntp.org</a></td><td><span data-l="de">Uhrzeit</span><span data-l="en">time</span></td><td>–</td></tr>
 <tr><td><a href="https://github.com/southsko/TDisplayS3-FlipClock" target="_blank" rel="noopener">TDisplayS3-FlipClock</a></td><td><span data-l="de">nur Idee der Klappuhr, kein Code</span><span data-l="en">idea of the flip clock only, no code</span></td><td><span data-l="de">keine angegeben</span><span data-l="en">none stated</span></td></tr>
 <tr><td><a href="https://github.com/owendrew/fakeNixie" target="_blank" rel="noopener">fakeNixie</a></td><td><span data-l="de">nur Idee der Nixie-Ziffern, kein Code</span><span data-l="en">idea of the Nixie digits only, no code</span></td><td>GPL 3.0</td></tr>
+<tr><td><a href="https://github.com/VolosR/PCBDesignClock" target="_blank" rel="noopener">PCBClock (VolosR)</a></td><td><span data-l="de">Aussehen der Platine nachempfunden, selbst gezeichnet, kein Code und keine Bilder</span><span data-l="en">look of the circuit board, drawn from scratch, no code or images</span></td><td><span data-l="de">keine Angabe</span><span data-l="en">not stated</span></td></tr>
 </tbody></table></div>
   </section>
  </div>

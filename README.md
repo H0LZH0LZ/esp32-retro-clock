@@ -2,7 +2,7 @@
 
 🇩🇪 **Deutsch** · 🇬🇧 [English](README.en.md)
 
-Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen acht Anzeigen von früher umschalten lässt.
+Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen neun Stilen umschalten lässt.
 
 <img src="docs/readme/retro-clock.gif" width="400" alt="Alle Stile beim Wechsel auf 20:00">
 
@@ -13,7 +13,7 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen acht Anzeigen 
 ## Funktionen
 
 - Uhrzeit mit oder ohne Sekunden, 12 oder 24 Stunden, Wochentag und Datum einzeln schaltbar
-- Stil per Taste, im Browser oder von selbst (stündlich, täglich, mit Auswahl), LED mit 7 oder 16 Segmenten, Punktmatrix in beliebiger Farbe
+- Stil per Taste, im Browser oder von selbst (stündlich, täglich), per Haken wählst du, welche mitmachen, LED mit 7 oder 16 Segmenten, Punktmatrix und Platine in beliebiger Farbe
 - stellt sich über das Internet, samt Sommerzeit; ohne Internet übernimmt sie die Uhrzeit vom Handy
 - Helligkeit mit sanftem Übergang in die Nacht, auf Wunsch ganz aus
 - Wecker und Timer mit blinkendem Display
@@ -37,6 +37,9 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen acht Anzeigen 
 <td align="center" width="50%"><b>Wortuhr</b><br><img src="docs/readme/wortuhr.png" width="400" alt="Wortuhr"></td>
 <td align="center" width="50%"><b>Stromzähler</b><br><img src="docs/readme/stromzaehler.png" width="400" alt="Stromzähler"></td>
 </tr>
+<tr>
+<td align="center" colspan="2"><b>Platine</b><br><img src="docs/readme/platine.png" width="400" alt="Platine"></td>
+</tr>
 </table>
 
 ## Installation
@@ -57,7 +60,7 @@ Handy mit dem WLAN `Retro-Clock` verbinden, `http://192.168.4.1` öffnen, eigene
 
 | Taste | kurz | lang (0,7 s) |
 |---|---|---|
-| BOOT | nächster Stil | WLAN-Info anzeigen, Setup-WLAN öffnen |
+| BOOT | nächster eingeschalteter Stil | WLAN-Info anzeigen, Setup-WLAN öffnen |
 | KEY | Datum einige Sekunden groß | Helligkeit |
 
 Klingelt der Wecker, blinkt das Display hell, denn das Board hat keinen Lautsprecher. `BOOT` schaltet aus, `KEY` verschiebt um 9 Minuten, nach 5 Minuten hört es von selbst auf. Läuft der Timer, wechselt `KEY` kurz zwischen Timer und Uhrzeit. Ist das Display nachts ganz aus, schaltet der erste Tastendruck es nur für 10 Sekunden ein.
@@ -68,13 +71,14 @@ Im Heimnetz unter `http://retro-clock.local`, im Setup-WLAN unter `http://192.16
 
 | Einstellung | Bedeutung | Standard |
 |---|---|---|
-| Stil | Klappen, Nixie, VFD, LED, LCD, Punktmatrix, Wortuhr oder Stromzähler | Klappen |
+| Stil | Klappen, Nixie, VFD, LED, LCD, Punktmatrix, Wortuhr, Stromzähler oder Platine | Klappen |
+| Eingeschaltete Stile | Haken je Stil, nur diese zeigen BOOT und der automatische Wechsel | Klappen, Nixie, LCD |
 | Segmente je Ziffer | nur LED: 7 oder 16 | 7 |
 | Farbe der Leuchtpunkte | nur Punktmatrix: beliebige Farbe | Bernstein |
+| Farbe der Platine | nur Platine: Blau, Magenta, Grün, Rot, Schwarz oder eigene Farbe | Blau |
 | Durch die Zwischenwerte blättern | nur Klappen: von 5 über 6, 7, 8, 9 auf 0, wie am Bahnhof | ein |
 | Ziffern durchlaufen | nur Nixie: einmal kurz nach der vollen Stunde | ein |
 | Stil von selbst wechseln | aus, stündlich oder täglich | aus |
-| Diese Stile machen mit | Auswahl für den automatischen Wechsel | alle |
 | Sekunden | ein oder aus, nicht bei der Wortuhr | aus |
 | Wochentag | ein oder aus, nicht bei LED und Wortuhr | ein |
 | Datum | ein oder aus, nicht bei der Wortuhr | ein |
@@ -177,4 +181,4 @@ Eigener Code: [MIT](LICENSE).
 | Raleway | Schrift der Webseiten | SIL OFL 1.1 |
 | [pool.ntp.org](https://www.ntppool.org/) | Uhrzeit | – |
 
-Nur als Idee, ohne Code zu übernehmen: [TDisplayS3-FlipClock](https://github.com/southsko/TDisplayS3-FlipClock), [fakeNixie](https://github.com/owendrew/fakeNixie) (GPL 3.0).
+Nur als Idee, ohne Code zu übernehmen: [TDisplayS3-FlipClock](https://github.com/southsko/TDisplayS3-FlipClock), [fakeNixie](https://github.com/owendrew/fakeNixie) (GPL 3.0), [PCBClock](https://github.com/VolosR/PCBDesignClock) von VolosR (Aussehen der Platine).

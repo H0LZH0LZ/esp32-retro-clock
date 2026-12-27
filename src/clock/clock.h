@@ -58,6 +58,7 @@ public:
   bool  dateShown() const { return dateOn_; } // KEY kurz: Datum groß
 
 private:
+  int  nextStyle() const;                    // nächster eingeschalteter Stil
   void toast(const char* text, int bar, uint32_t now);
   void startRing(Ring what, uint32_t now);
   void drawRing(Canvas& c);

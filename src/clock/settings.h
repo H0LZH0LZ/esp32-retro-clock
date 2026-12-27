@@ -10,10 +10,11 @@ enum Param : uint8_t {
   P_STYLE, P_AUTO, P_SECONDS, P_WEEKDAY, P_DATE, P_SEG16, P_DOT_R, P_DOT_G, P_DOT_B,
   P_H24, P_ZERO, P_BLINK, P_DATEFMT, P_LANG,
   P_BRIGHT, P_NIGHT, P_NFROM, P_NTO, P_NBRIGHT, P_ROT, P_TZ,
-  P_AUTOSET, P_FLIP, P_NIXRUN, P_NFADE, P_ALARM, P_ALTIME, P_ALDAYS, P_TIMER, PARAM_COUNT   // höchstens 32 (app::changed)
+  P_STYLES, P_FLIP, P_NIXRUN, P_NFADE, P_ALARM, P_ALTIME, P_ALDAYS, P_TIMER,
+  P_PCB_R, P_PCB_G, P_PCB_B, PARAM_COUNT   // höchstens 32 (app::changed)
 };
 
-enum StyleId : uint8_t { STYLE_FLAP, STYLE_NIXIE, STYLE_VFD, STYLE_LED, STYLE_LCD, STYLE_MATRIX, STYLE_WORDS, STYLE_METER, STYLE_COUNT };
+enum StyleId : uint8_t { STYLE_FLAP, STYLE_NIXIE, STYLE_VFD, STYLE_LED, STYLE_LCD, STYLE_MATRIX, STYLE_WORDS, STYLE_METER, STYLE_PCB, STYLE_COUNT };
 enum Auto    : uint8_t { AUTO_OFF, AUTO_HOURLY, AUTO_DAILY };
 enum DateFmt : uint8_t { DATE_AUTO, DATE_DMY_DOT, DATE_DMY_SLASH, DATE_MDY, DATE_ISO };
 
@@ -43,7 +44,8 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"nbright",  0, 100, 10},            // ... Helligkeit, %; 0 = Display aus
   {"rot",      0, 1, 0},               // 1 = um 180° gedreht
   {"tz",       0, TZ_COUNT - 1, 0},
-  {"autoset",  1, (1 << STYLE_COUNT) - 1, (1 << STYLE_COUNT) - 1},   // Stile für den automatischen Wechsel, ein Bit je StyleId
+  // Eingeschaltete Stile für BOOT und den automatischen Wechsel, ein Bit je StyleId
+  {"styles",   1, (1 << STYLE_COUNT) - 1, 1 << STYLE_FLAP | 1 << STYLE_NIXIE | 1 << STYLE_LCD},
   {"flip",     0, 1, 1},               // Klappen blättern durch die Zwischenwerte
   {"nixrun",   0, 1, 1},               // Nixie: zur vollen Stunde laufen alle Ziffern durch
   {"nfade",    0, 120, 30},            // Übergang der Nachtabsenkung, Minuten
@@ -51,6 +53,9 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"altime",   0, 1439, 7 * 60},       // ... Uhrzeit, Minuten seit Mitternacht
   {"aldays",   0, 127, 127},           // ... Wochentage, Bit 0 = Montag; 0 = nur einmal
   {"timer",    1, 599, 10},            // Timer, Minuten
+  {"pcbr",     0, 255, 0},             // Platine: Farbe, Standard Blau
+  {"pcbg",     0, 255, 90},
+  {"pcbb",     0, 255, 220},
 };
 
 struct Settings {

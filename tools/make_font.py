@@ -16,6 +16,7 @@ SETS = [  # Name, Schriftdatei, Größe, Zeichen
     ("FONT_S", "BarlowSemiCondensed-Medium", 17, TEXT),
     ("FONT_M", "BarlowSemiCondensed-Medium", 25, TEXT),
     ("FONT_W", "BarlowSemiCondensed-Medium", 20, list("ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ")),   # Wortuhr
+    ("FONT_P", "BarlowSemiCondensed-Medium", 10, list("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")),   # Platine
     ("FLAP_L", "BarlowCondensed-SemiBold", 138, list("0123456789")),
     ("METER_L", "BarlowSemiCondensed-Medium", 74, list("0123456789")),
     ("METER_M", "BarlowSemiCondensed-Medium", 62, list("0123456789")),

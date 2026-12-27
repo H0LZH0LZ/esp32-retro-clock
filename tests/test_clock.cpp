@@ -231,6 +231,35 @@ static void testMeter() {
   }
 }
 
+// Platine: in jeder Farbe lesbar, Teilbilder ergeben dasselbe wie ein frisches Bild, der Impuls läuft
+static void testPcb() {
+  auto light = [](uint16_t p) { const Rgb c = unpack(p); return .3f * c.r + .59f * c.g + .11f * c.b; };
+  static const uint8_t COLORS[9][3] = {{0, 90, 220}, {220, 0, 160}, {0, 150, 60}, {210, 30, 30}, {40, 40, 40}, {255, 255, 0}, {255, 255, 255}, {0, 0, 0}, {0, 255, 255}};
+  for (const auto& k : COLORS) {
+    Clock c;
+    std::vector<uint16_t> f(W * H);
+    c.set.set(P_STYLE, STYLE_PCB); c.set.set(P_PCB_R, k[0]); c.set.set(P_PCB_G, k[1]); c.set.set(P_PCB_B, k[2]);
+    c.setTime(at(12, 34, 0)); c.render(f.data(), 1000);
+    CHECK(light(f[60 * W + 9]) < 60 && light(f[118 * W + 95]) < 100);   // Grund und Datenfeld dunkel genug für weiße Schrift
+    CHECK(light(f[118 * W + 95]) > light(f[60 * W + 9]) + 8);
+  }
+  for (int seconds = 0; seconds < 2; seconds++) {
+    Clock c, d;
+    std::vector<uint16_t> f(W * H), g(W * H), h;
+    for (Clock* k : {&c, &d}) { k->set.set(P_STYLE, STYLE_PCB); k->set.set(P_SECONDS, seconds); }
+    int moved = 0;
+    for (int s = 55; s < 125; s++) for (int ms = 0; ms < 1000; ms += 100) {
+      Time t = at(s < 120 ? 19 : 20, (58 + s / 60) % 60, s % 60); t.ms = int16_t(ms);
+      h = f;
+      c.setTime(t); c.render(f.data(), 1000 + s * 1000 + ms);
+      moved += f != h;
+    }
+    CHECK(moved > 500);
+    d.setTime([] { Time t = at(20, 0, 4); t.ms = 900; return t; }()); d.render(g.data(), 1000);
+    CHECK(f == g);
+  }
+}
+
 // Ziffernlauf: läuft wirklich und endet genau auf der richtigen Uhrzeit
 static void testRun() {
   Clock c;
@@ -245,6 +274,7 @@ static void testRun() {
 
 static void testAuto() {
   Clock c;
+  c.set.set(P_STYLES, (1 << STYLE_COUNT) - 1);
   c.setTime(at(11, 59, 59));
   c.setTime(at(12, 0, 0));  CHECK(c.set[P_STYLE] == 0);
   c.set.set(P_AUTO, AUTO_HOURLY);
@@ -255,14 +285,14 @@ static void testAuto() {
   c.setTime(at(17, 59, 59)); c.setTime(at(18, 0, 0)); CHECK(c.set[P_STYLE] == STYLE_NIXIE);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_VFD);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_LED);
-  c.set.set(P_AUTOSET, 1 << STYLE_FLAP | 1 << STYLE_LCD);     // nur ausgewählte Stile
+  c.set.set(P_STYLES, 1 << STYLE_FLAP | 1 << STYLE_LCD);     // nur ausgewählte Stile
   c.set.set(P_STYLE, STYLE_FLAP);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_LCD);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_FLAP);
-  c.set.set(P_AUTOSET, 1 << STYLE_FLAP);
+  c.set.set(P_STYLES, 1 << STYLE_FLAP);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_FLAP);
-  c.set.set(P_AUTOSET, (1 << STYLE_COUNT) - 1);
-  c.set.set(P_STYLE, STYLE_METER);
+  c.set.set(P_STYLES, (1 << STYLE_COUNT) - 1);
+  c.set.set(P_STYLE, STYLE_PCB);
   c.setTime(at(23, 59, 59)); c.setTime(at(0, 0, 0));  CHECK(c.set[P_STYLE] == STYLE_FLAP);
 }
 
@@ -270,12 +300,21 @@ static void testKeys() {
   int seen = 0;                                            // BOOT zeigt jeden Stil einmal, Klappen zuerst
   Clock order;
   CHECK(order.set[P_STYLE] == STYLE_FLAP);
+  // Ab Werk nur Klappen, Nixie und LCD
+  order.press(Key::Boot, false, 0); CHECK(order.set[P_STYLE] == STYLE_NIXIE);
+  order.press(Key::Boot, false, 0); CHECK(order.set[P_STYLE] == STYLE_LCD);
+  order.press(Key::Boot, false, 0); CHECK(order.set[P_STYLE] == STYLE_FLAP);
+  order.set.set(P_STYLES, 1 << STYLE_FLAP);                 // nur einer: bleibt
+  order.press(Key::Boot, false, 0); CHECK(order.set[P_STYLE] == STYLE_FLAP);
+  order.set.set(P_STYLE, STYLE_PCB);                       // abgeschalteter Stil: weiter zum nächsten eingeschalteten
+  order.press(Key::Boot, false, 0); CHECK(order.set[P_STYLE] == STYLE_FLAP);
+  order.set.set(P_STYLES, (1 << STYLE_COUNT) - 1);
   for (int i = 0; i < STYLE_COUNT; i++) { seen |= 1 << order.set[P_STYLE]; order.press(Key::Boot, false, 0); }
   CHECK(seen == (1 << STYLE_COUNT) - 1 && order.set[P_STYLE] == STYLE_FLAP);
   {                                                        // BOOT: kein Schild, sofort nur der neue Stil
     Clock a, b;
     std::vector<uint16_t> f(W * H), g(W * H);
-    a.set.set(P_STYLE, STYLE_VFD); b.set.set(P_STYLE, STYLE_LED);
+    a.set.set(P_STYLES, (1 << STYLE_COUNT) - 1); a.set.set(P_STYLE, STYLE_VFD); b.set.set(P_STYLE, STYLE_LED);
     a.setTime(at(12, 34, 0)); b.setTime(at(12, 34, 0));
     a.render(f.data(), 1000); a.press(Key::Key, true, 1010); a.render(f.data(), 1020);
     b.press(Key::Key, true, 1010); b.render(g.data(), 5000);   // gleiche Helligkeit, Schild schon weg
@@ -387,7 +426,7 @@ static void testCentered() {
 }
 
 int main() {
-  testContent(); testNight(); testFade(); testAlarm(); testRun(); testWords(); testMeter(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
+  testContent(); testNight(); testFade(); testAlarm(); testRun(); testWords(); testMeter(); testPcb(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
   for (int i = 0; i < TZ_COUNT; i++) CHECK(TIMEZONES[i].name && TIMEZONES[i].posix && strlen(TIMEZONES[i].posix) < 48);
   printf("%d Prüfungen, %d Fehler\n", checks, failed);
   return failed ? 1 : 0;
