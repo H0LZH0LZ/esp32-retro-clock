@@ -9,7 +9,17 @@ namespace rc {
 namespace {
 
 struct Colors { Rgb topA, topB, botA, botB, ink; };
-const Colors COLOR = {{54, 54, 58}, {38, 38, 41}, {31, 31, 34}, {44, 44, 48}, {244, 244, 240}};
+// Aus einer Farbe: oben heller, unter dem Spalt am dunkelsten. Helle Klappen bekommen schwarze Schrift
+Colors shades(Rgb c) {
+  float l = .3f * c.r + .59f * c.g + .11f * c.b, up = 0;
+  if (l < 40) { up = 40 - l; l = 40; }                          // sonst verschwinden die Klappen im Hintergrund
+  const float k = clampf((l - 54) / 176, 0, 1);
+  auto dim = [&](float dark, float light) {
+    const float f = dark + (light - dark) * k;
+    return Rgb{uint8_t(clampf((c.r + up) * f + .5f, 0, 255)), uint8_t(clampf((c.g + up) * f + .5f, 0, 255)), uint8_t(clampf((c.b + up) * f + .5f, 0, 255))};
+  };
+  return {dim(1, 1), dim(.704f, .93f), dim(.58f, .87f), dim(.82f, .95f), l > 125 ? Rgb{26, 25, 24} : Rgb{244, 244, 240}};
+}
 const Rgb BACK_TOP = {17, 17, 20}, BACK_BOTTOM = {8, 8, 10};
 
 constexpr float FALL_MS = 380, BOUNCE_MS = 260, STAGGER_MS = 45, QUICK_MS = 95, PI_F = 3.14159265f;
@@ -52,6 +62,7 @@ public:
       place(c, s, roles, parts);
       full = true;
     }
+    if (full || s.flap.r != last_.flap.r || s.flap.g != last_.flap.g || s.flap.b != last_.flap.b) { color_ = shades(s.flap); full = true; }
     full |= s.sep != last_.sep || (!line_ && s.ampm != last_.ampm);
     last_ = s;
     if (full) background(c, s);
@@ -240,7 +251,7 @@ private:
   // Eine Tafelhälfte, um das Scharnier auf den Anteil k gestaucht. stand 0..1: wie weit sie dem
   // Betrachter entgegensteht (dann wirkt sie etwas breiter)
   void half(Canvas& c, const Tile& t, bool upper, float k, float stand, float light) {
-    const Colors& col = COLOR;
+    const Colors& col = color_;
     const int h2 = t.h / 2, w = t.w, x0 = t.x, mid = t.top + h2;
     const int slit = t.mask ? 0 : 1;          // Spalt: bei Ziffern zwei Punkte, bei Text nur einer
     const float len = (h2 - slit) * k;
@@ -339,6 +350,7 @@ private:
       c.roundRect(side ? x0 + w - hw : x0, mid - hh / 2, hw, hh, 1, {112, 112, 118}, {60, 60, 66});
   }
 
+  Colors color_ = {};
   int   count_ = 0;
   bool  line_ = false;
   Scene last_;

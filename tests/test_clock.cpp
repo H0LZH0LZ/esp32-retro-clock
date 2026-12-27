@@ -260,6 +260,25 @@ static void testPcb() {
   }
 }
 
+// Klappen: jede Farbe hebt sich vom Hintergrund ab, die Schrift von der Klappe
+static void testFlapColor() {
+  auto light = [](uint16_t p) { const Rgb c = unpack(p); return .3f * c.r + .59f * c.g + .11f * c.b; };
+  static const uint8_t COLORS[9][3] = {{54, 54, 58}, {238, 230, 208}, {246, 246, 246}, {176, 34, 30}, {34, 74, 142}, {30, 100, 66}, {0, 0, 0}, {255, 255, 0}, {128, 128, 128}};
+  for (const auto& k : COLORS) {
+    Clock c;
+    std::vector<uint16_t> f(W * H);
+    c.set.set(P_WEEKDAY, 0); c.set.set(P_DATE, 0);
+    c.setTime(at(11, 11, 11));
+    for (int i = 0; i < 80; i++) c.render(f.data(), 1000 + i * 50);
+    c.set.set(P_FLAP_R, k[0]); c.set.set(P_FLAP_G, k[1]); c.set.set(P_FLAP_B, k[2]);
+    c.render(f.data(), 9000);                                // Farbwechsel wirkt sofort
+    float lo = 255, hi = 0;
+    for (int y = 40; y < 60; y++) for (int x = 24; x < 84; x++) { const float l = light(f[y * W + x]); if (l < lo) lo = l; if (l > hi) hi = l; }
+    CHECK(hi - lo > 80);
+    CHECK(light(f[50 * W + 26]) > 28);
+  }
+}
+
 // Ziffernlauf: läuft wirklich und endet genau auf der richtigen Uhrzeit
 static void testRun() {
   Clock c;
@@ -426,7 +445,7 @@ static void testCentered() {
 }
 
 int main() {
-  testContent(); testNight(); testFade(); testAlarm(); testRun(); testWords(); testMeter(); testPcb(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
+  testContent(); testNight(); testFade(); testAlarm(); testRun(); testWords(); testMeter(); testPcb(); testFlapColor(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
   for (int i = 0; i < TZ_COUNT; i++) CHECK(TIMEZONES[i].name && TIMEZONES[i].posix && strlen(TIMEZONES[i].posix) < 48);
   printf("%d Prüfungen, %d Fehler\n", checks, failed);
   return failed ? 1 : 0;

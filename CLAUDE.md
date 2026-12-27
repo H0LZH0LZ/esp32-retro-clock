@@ -9,7 +9,7 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 ## Dieses Projekt
 
 ### Entscheidungen nach dem Startauftrag
-- Je Stil **eine feste Farbe**, keine Farbauswahl (Ausnahmen Punktmatrix und Platine): Klappen schwarz mit weißen Ziffern, Nixie dunkelorange, VFD blaugrün,
+- Je Stil **eine feste Farbe**, keine Farbauswahl (Ausnahmen Klappen, Punktmatrix und Platine): Klappen ab Werk schwarz mit weißen Ziffern, auf hellen Klappen schwarze Schrift (`shades()`), Nixie dunkelorange, VFD blaugrün,
   LED rot, LCD graugrün, Punktmatrix frei wählbar, Standard Bernstein.
 - Akzentfarbe von Projektseite, Demo, Einstellungsseite, Schnellstart (immer schwarz) und der Kachel auf der Übersichtsseite: schwarz im hellen, weiß im dunklen Modus.
 - Nixie **ohne Glasröhren**.
@@ -31,7 +31,7 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 - Beim Stilwechsel **kein Name** auf dem Display (Wunsch vom 2026-12-26).
 - **Stile per Haken ein- und ausschaltbar** (`P_STYLES`, Wunsch vom 2026-12-27): gilt für BOOT und den automatischen Wechsel, ab Werk Klappen, Nixie und LCD. „Anzeige wie“ ist eine Dropdown-Liste und enthält nur die eingeschalteten. Farben ebenso als Dropdown mit „Eigene Farbe“ (`PRESET` in `web/index.html`).
 - Platine (`style_pcb.cpp`): Aussehen nach PCBClock von VolosR, aber selbst gezeichnet, nichts daraus übernehmen (keine Lizenz angegeben). Farbe wählbar (`P_PCB_*`), der Grund bleibt immer dunkel (`testPcb()`).
-- `PARAM_COUNT` ist mit 32 am Limit (`unsaved` in `main.cpp` ist eine 32-Bit-Maske).
+- Höchstens 64 Einstellungen (`unsaved` in `main.cpp` ist eine 64-Bit-Maske).
 - Keine Zeigeruhr, die gibt es in der Oszi-Uhr.
 - **Kein Flip-Dot** (war kurz in 1.3.0, sah der Punktmatrix zu ähnlich) und keine Binäruhr (Entscheidungen vom 2026-12-26).
 

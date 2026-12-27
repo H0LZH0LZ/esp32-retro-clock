@@ -13,7 +13,7 @@ Uhr für das **LILYGO T-Display-S3**, deren Anzeige sich zwischen neun Stilen um
 ## Funktionen
 
 - Uhrzeit mit oder ohne Sekunden, 12 oder 24 Stunden, Wochentag und Datum einzeln schaltbar
-- Stil per Taste, im Browser oder von selbst (stündlich, täglich), per Haken wählst du, welche mitmachen, LED mit 7 oder 16 Segmenten, Punktmatrix und Platine in beliebiger Farbe
+- Stil per Taste, im Browser oder von selbst (stündlich, täglich), per Haken wählst du, welche mitmachen, LED mit 7 oder 16 Segmenten, Klappen, Punktmatrix und Platine in beliebiger Farbe
 - stellt sich über das Internet, samt Sommerzeit; ohne Internet übernimmt sie die Uhrzeit vom Handy
 - Helligkeit mit sanftem Übergang in die Nacht, auf Wunsch ganz aus
 - Wecker und Timer mit blinkendem Display
@@ -74,6 +74,7 @@ Im Heimnetz unter `http://retro-clock.local`, im Setup-WLAN unter `http://192.16
 | Stil | Klappen, Nixie, VFD, LED, LCD, Punktmatrix, Wortuhr, Stromzähler oder Platine | Klappen |
 | Eingeschaltete Stile | Haken je Stil, nur diese zeigen BOOT und der automatische Wechsel | Klappen, Nixie, LCD |
 | Segmente je Ziffer | nur LED: 7 oder 16 | 7 |
+| Farbe der Klappen | nur Klappen: Schwarz, Creme, Weiß, Rot, Blau, Grün oder eigene Farbe | Schwarz |
 | Farbe der Leuchtpunkte | nur Punktmatrix: Bernstein, Rot, Grün, Blau, Weiß oder eigene Farbe | Bernstein |
 | Farbe der Platine | nur Platine: Blau, Magenta, Grün, Rot, Schwarz oder eigene Farbe | Blau |
 | Durch die Zwischenwerte blättern | nur Klappen: von 5 über 6, 7, 8, 9 auf 0, wie am Bahnhof | ein |

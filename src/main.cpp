@@ -28,7 +28,9 @@ static Button            bootButton(board::BTN_BOOT), keyButton(board::BTN_KEY);
 static SemaphoreHandle_t mutex;
 static uint16_t*         picture = nullptr;
 static uint32_t          pictureNumber = 1;
-static uint32_t          unsaved = 0, changedAt = 0;      // ein Bit je Param
+static uint64_t          unsaved = 0;                     // ein Bit je Param
+static uint32_t          changedAt = 0;
+static_assert(rc::PARAM_COUNT <= 64, "unsaved reicht nicht");
 static float             rate = 0;
 static String            ntpServer;             // nur vom Netzwerk-Kern benutzt
 static char              ntpBuffer[64];                   // SNTP merkt sich nur den Zeiger
@@ -45,7 +47,7 @@ uint32_t   frameNumber() { return pictureNumber; }
 float      fps()         { return rate; }
 
 void changed(int param) {
-  unsaved |= 1u << param;
+  unsaved |= uint64_t(1) << param;
   changedAt = millis();
 }
 void set(int param, int value) {
@@ -56,7 +58,7 @@ void set(int param, int value) {
 
 // Erst speichern, wenn 1,5 s Ruhe ist: beim Schieben eines Reglers kommen viele Werte
 void saveSoon(uint32_t now) {
-  uint32_t mask;
+  uint64_t mask;
   rc::Settings copy;
   {
     Lock lock;

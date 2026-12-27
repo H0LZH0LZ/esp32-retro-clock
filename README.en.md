@@ -13,7 +13,7 @@ Clock for the **LILYGO T-Display-S3** that switches between nine styles.
 ## Features
 
 - time with or without seconds, 12 or 24 hours, weekday and date switchable separately
-- style by button, in the browser or automatically (hourly, daily), tick the ones that take part, LED with 7 or 16 segments, dot matrix and circuit board in any colour
+- style by button, in the browser or automatically (hourly, daily), tick the ones that take part, LED with 7 or 16 segments, split-flap, dot matrix and circuit board in any colour
 - sets itself over the internet, including daylight saving time; without internet it takes the time from your phone
 - brightness with a soft transition into the night, completely off if you like
 - alarm and timer with a flashing display
@@ -74,6 +74,7 @@ In your home network at `http://retro-clock.local`, in the setup Wi-Fi at `http:
 | Look like | split-flap, Nixie, VFD, LED, LCD, dot matrix, word clock, power meter or circuit board | split-flap |
 | Styles switched on | tick each style, only these are shown by BOOT and the automatic change | split-flap, Nixie, LCD |
 | Segments per digit | LED only: 7 or 16 | 7 |
+| Colour of the flaps | split-flap only: black, cream, white, red, blue, green or your own colour | black |
 | Colour of the dots | dot matrix only: amber, red, green, blue, white or your own colour | amber |
 | Colour of the board | circuit board only: blue, magenta, green, red, black or your own colour | blue |
 | Flip through the values in between | split-flap only: from 5 through 6, 7, 8, 9 to 0, like at the station | on |

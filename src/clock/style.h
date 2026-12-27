@@ -31,6 +31,7 @@ struct Scene {                 // was gerade anzuzeigen ist, ohne jede Gestaltun
   int8_t  hour = -1, minute = 0;   // für die Wortuhr, -1 = unbekannt
   int16_t tick = -1;           // Platine: 40 Schritte je Sekunde, 0 bis 2399; -1 = Uhrzeit unbekannt
   Rgb     pcb = {0, 90, 220};  // Platine: Farbe
+  Rgb     flap = {54, 54, 58};  // Klappen: Farbe
   int16_t spin = 0;            // Stromzähler: Stellung der Scheibe, 1200 = eine Umdrehung je Minute
   bool    run = false;         // Ziffernlauf: schnell überblenden
 };

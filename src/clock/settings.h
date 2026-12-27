@@ -11,7 +11,7 @@ enum Param : uint8_t {
   P_H24, P_ZERO, P_BLINK, P_DATEFMT, P_LANG,
   P_BRIGHT, P_NIGHT, P_NFROM, P_NTO, P_NBRIGHT, P_ROT, P_TZ,
   P_STYLES, P_FLIP, P_NIXRUN, P_NFADE, P_ALARM, P_ALTIME, P_ALDAYS, P_TIMER,
-  P_PCB_R, P_PCB_G, P_PCB_B, PARAM_COUNT   // höchstens 32 (app::changed)
+  P_PCB_R, P_PCB_G, P_PCB_B, P_FLAP_R, P_FLAP_G, P_FLAP_B, PARAM_COUNT   // höchstens 64 (app::changed)
 };
 
 enum StyleId : uint8_t { STYLE_FLAP, STYLE_NIXIE, STYLE_VFD, STYLE_LED, STYLE_LCD, STYLE_MATRIX, STYLE_WORDS, STYLE_METER, STYLE_PCB, STYLE_COUNT };
@@ -56,6 +56,9 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"pcbr",     0, 255, 0},             // Platine: Farbe, Standard Blau
   {"pcbg",     0, 255, 90},
   {"pcbb",     0, 255, 220},
+  {"flapr",    0, 255, 54},            // Klappen: Farbe, Standard Schwarz
+  {"flapg",    0, 255, 54},
+  {"flapb",    0, 255, 58},
 };
 
 struct Settings {
