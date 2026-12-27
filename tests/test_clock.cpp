@@ -240,8 +240,9 @@ static void testPcb() {
     std::vector<uint16_t> f(W * H);
     c.set.set(P_STYLE, STYLE_PCB); c.set.set(P_PCB_R, k[0]); c.set.set(P_PCB_G, k[1]); c.set.set(P_PCB_B, k[2]);
     c.setTime(at(12, 34, 0)); c.render(f.data(), 1000);
-    CHECK(light(f[60 * W + 9]) < 60 && light(f[118 * W + 95]) < 100);   // Grund und Datenfeld dunkel genug für weiße Schrift
-    CHECK(light(f[118 * W + 95]) > light(f[60 * W + 9]) + 8);
+    const float ink = light(f[31 * W + 13]);                 // Punkt an Bein 1, gleiche Farbe wie die Schrift
+    CHECK(fabsf(light(f[60 * W + 9]) - ink) > 130 && fabsf(light(f[118 * W + 95]) - ink) > 120);
+    CHECK(fabsf(light(f[118 * W + 95]) - light(f[60 * W + 9])) > 8);
   }
   for (int seconds = 0; seconds < 2; seconds++) {
     Clock c, d;
@@ -276,6 +277,28 @@ static void testFlapColor() {
     for (int y = 40; y < 60; y++) for (int x = 24; x < 84; x++) { const float l = light(f[y * W + x]); if (l < lo) lo = l; if (l > hi) hi = l; }
     CHECK(hi - lo > 80);
     CHECK(light(f[50 * W + 26]) > 28);
+  }
+}
+
+// Primär- und Sekundärfarbe: bei jeder Kombination bleibt die Uhrzeit lesbar
+static void testColors() {
+  static const uint8_t C[9][3] = {{20, 20, 22}, {246, 246, 246}, {238, 230, 208}, {255, 166, 26}, {210, 30, 30}, {0, 150, 60}, {0, 90, 220}, {220, 0, 160}, {128, 128, 128}};
+  static const int STYLES[3][2] = {{STYLE_FLAP, P_FLAP_R}, {STYLE_MATRIX, P_DOT_R}, {STYLE_PCB, P_PCB_R}};
+  std::vector<uint16_t> f(W * H), g(W * H);
+  for (const auto& st : STYLES) {
+    Clock c;
+    uint32_t now = 1000;
+    c.set.set(P_STYLE, st[0]); c.set.set(P_WEEKDAY, 0); c.set.set(P_DATE, 0); c.set.set(P_BLINK, 0);
+    c.setTime(at(18, 18, 18));
+    for (int i = 0; i < 80; i++) c.render(f.data(), now += 50);
+    for (int a = 0; a < 9; a++) for (int b = -1; b < 9; b++) {
+      for (int k = 0; k < 3; k++) { c.set.set(st[1] + k, C[a][k]); c.set.set(st[1] + 3 + k, b < 0 ? -1 : C[b][k]); }
+      c.setTime(at(18, 18, 18)); c.render(f.data(), now += 50);
+      float lo = 255, hi = 0;                                // hellster und dunkelster Punkt in der Mitte der ersten 8
+      for (int y = 45; y < 125; y++) for (int x = 95; x < 150; x++) { if (st[0] == STYLE_PCB && (y > 86 || x < 58)) continue; const float l = luma(unpack(f[y * W + x])); if (l < lo) lo = l; if (l > hi) hi = l; }
+      if (hi - lo < 55) printf("Stil %d, Farben %d und %d: Unterschied nur %.0f\n", st[0], a, b, hi - lo);
+      CHECK(hi - lo >= 55);
+    }
   }
 }
 
@@ -445,7 +468,7 @@ static void testCentered() {
 }
 
 int main() {
-  testContent(); testNight(); testFade(); testAlarm(); testRun(); testWords(); testMeter(); testPcb(); testFlapColor(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
+  testContent(); testNight(); testFade(); testAlarm(); testRun(); testWords(); testMeter(); testPcb(); testFlapColor(); testColors(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
   for (int i = 0; i < TZ_COUNT; i++) CHECK(TIMEZONES[i].name && TIMEZONES[i].posix && strlen(TIMEZONES[i].posix) < 48);
   printf("%d Prüfungen, %d Fehler\n", checks, failed);
   return failed ? 1 : 0;

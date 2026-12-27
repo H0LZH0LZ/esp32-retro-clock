@@ -17,7 +17,8 @@ struct Scene {                 // was gerade anzuzeigen ist, ohne jede Gestaltun
   int8_t  weekday = -1;        // 0 = Montag, -1 unbekannt
   bool    showDay = false;     // Wochentag gewünscht (auch wenn er noch unbekannt ist)
   bool    seg16 = false;       // LED: 16 statt 7 Segmente
-  Rgb     dots = {255, 166, 26};   // Punktmatrix: Farbe der Leuchtpunkte
+  Rgb     primary = {0, 0, 0}, secondary = {0, 0, 0};   // Klappen, Punktmatrix, Platine
+  bool    autoSecond = true;   // Sekundärfarbe sucht der Stil selbst aus
   bool    showDate = false;    // Datum gewünscht
   bool    line = false;        // Platz für die Zeile mit Wochentag und Datum
   bool    english = false;
@@ -30,8 +31,6 @@ struct Scene {                 // was gerade anzuzeigen ist, ohne jede Gestaltun
   bool    flip = true;         // Klappen blättern durch die Zwischenwerte
   int8_t  hour = -1, minute = 0;   // für die Wortuhr, -1 = unbekannt
   int16_t tick = -1;           // Platine: 40 Schritte je Sekunde, 0 bis 2399; -1 = Uhrzeit unbekannt
-  Rgb     pcb = {0, 90, 220};  // Platine: Farbe
-  Rgb     flap = {54, 54, 58};  // Klappen: Farbe
   int16_t spin = 0;            // Stromzähler: Stellung der Scheibe, 1200 = eine Umdrehung je Minute
   bool    run = false;         // Ziffernlauf: schnell überblenden
 };
@@ -53,6 +52,11 @@ extern const char* const DAYS[2][7];
 extern const char* const MONTHS[2][12];
 // Wochentage kurz, 0 = Montag, [0] deutsch, [1] englisch
 extern const char* const SHORT_DAYS[2][7];
+
+inline bool sameColors(const Scene& a, const Scene& b) {
+  auto same = [](Rgb p, Rgb q) { return p.r == q.r && p.g == q.g && p.b == q.b; };
+  return same(a.primary, b.primary) && same(a.secondary, b.secondary) && a.autoSecond == b.autoSecond;
+}
 
 struct Layout {                // Lage der Ziffern, paarweise mit Trennzeichen dazwischen
   int count, cellW;

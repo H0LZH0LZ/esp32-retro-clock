@@ -73,10 +73,13 @@ Scene Clock::scene() const {
   const char dateSep = fmt == DATE_DMY_DOT ? '.' : fmt == DATE_ISO ? '-' : '/';
   s.english = en;
   s.seg16 = set[P_SEG16] && set[P_STYLE] == STYLE_LED;
-  s.dots = {uint8_t(set[P_DOT_R]), uint8_t(set[P_DOT_G]), uint8_t(set[P_DOT_B])};
+  const int color = set[P_STYLE] == STYLE_FLAP ? P_FLAP_R : set[P_STYLE] == STYLE_MATRIX ? P_DOT_R : set[P_STYLE] == STYLE_PCB ? P_PCB_R : -1;
+  if (color >= 0) {                                      // je sechs Werte: Primär- und Sekundärfarbe
+    s.primary = {uint8_t(set[color]), uint8_t(set[color + 1]), uint8_t(set[color + 2])};
+    s.autoSecond = set[color + 3] < 0;
+    if (!s.autoSecond) s.secondary = {uint8_t(set[color + 3]), uint8_t(set[color + 4]), uint8_t(set[color + 5])};
+  }
   if (time_.valid) { s.hour = time_.hour; s.minute = time_.minute; s.spin = int16_t(time_.second * 20 + time_.ms / 50); s.tick = int16_t(time_.second * 40 + time_.ms / 25); }
-  s.pcb = {uint8_t(set[P_PCB_R]), uint8_t(set[P_PCB_G]), uint8_t(set[P_PCB_B])};
-  s.flap = {uint8_t(set[P_FLAP_R]), uint8_t(set[P_FLAP_G]), uint8_t(set[P_FLAP_B])};
   s.count = set[P_SECONDS] || dateOn_ ? 6 : 4;
   s.weekday = time_.valid ? time_.weekday : -1;
   s.showDay = (set[P_WEEKDAY] || dateOn_) && set[P_STYLE] != STYLE_LED;   // LED zeigt nur Ziffern

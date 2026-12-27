@@ -2,7 +2,7 @@
 #pragma once
 #include <stdint.h>
 
-#define FIRMWARE_VERSION "1.5.0"
+#define FIRMWARE_VERSION "1.6.0"
 // Grundversion, die letzte Stelle zählt der Bau selbst hoch: tools/version.py
 #ifdef BUILD_VERSION
 #define VERSION_TEXT_(x) #x

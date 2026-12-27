@@ -151,17 +151,16 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <section class="card">
 <label for="style" data-i="style">Anzeige wie</label>
 <select id="style"></select>
-<div id="flipbox"><label for="flapSel" data-i="flap">Farbe der Klappen</label>
-<select id="flapSel"></select>
-<input type="color" id="flap" class="own" title="Eigene Farbe" aria-label="Eigene Farbe">
-<div class="chk"><input type="checkbox" id="flip"><label for="flip" data-i="flip">Durch die Zwischenwerte blättern</label></div></div>
+<div id="colorbox">
+<label for="c1Sel" data-i="c1">Primärfarbe</label>
+<select id="c1Sel"></select>
+<input type="color" id="c1" class="own" title="Eigene Farbe" aria-label="Eigene Farbe">
+<label for="c2Sel" data-i="c2">Sekundärfarbe</label>
+<select id="c2Sel"></select>
+<input type="color" id="c2" class="own" title="Eigene Farbe" aria-label="Eigene Farbe">
+<small id="h_color"></small></div>
+<div id="flipbox"><div class="chk"><input type="checkbox" id="flip"><label for="flip" data-i="flip">Durch die Zwischenwerte blättern</label></div></div>
 <div id="runbox"><div class="chk"><input type="checkbox" id="nixrun"><label for="nixrun" data-i="nixrun">Zur vollen Stunde alle Ziffern durchlaufen</label></div></div>
-<div id="dotsbox"><label for="dotsSel" data-i="dots">Farbe der Leuchtpunkte</label>
-<select id="dotsSel"></select>
-<input type="color" id="dots" class="own" title="Eigene Farbe" aria-label="Eigene Farbe"></div>
-<div id="pcbbox"><label for="pcbSel" data-i="pcb">Farbe der Platine</label>
-<select id="pcbSel"></select>
-<input type="color" id="pcb" class="own" title="Eigene Farbe" aria-label="Eigene Farbe"></div>
 <div id="segbox"><span class="lbl" data-i="seg16">Segmente je Ziffer</span>
 <div class="seg" id="seg16"><input type="radio" name="seg16" id="seg160" value="0"><label for="seg160">7</label><input type="radio" name="seg16" id="seg161" value="1"><label for="seg161">16</label></div></div>
 <span class="lbl" data-i="auto">Stil von selbst wechseln</span>
@@ -299,7 +298,7 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 const EN={title:'Retro Clock',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',
 s_style:'Style',s_show:'Display',s_light:'Brightness',s_time:'Time',s_alarm:'Alarm and timer',s_access:'Access',s_wifi:'Wi-Fi',s_status:'Status',s_logt:'Log',s_reset:'Reset',
 kboot:'short: style · long: Wi-Fi',kkey:'short: date · long: brightness',cap:'Live picture of the display. The buttons work like those on the board.',
-style:'Look like',st0:'Split-flap',st5:'Dot matrix',st6:'Word clock',st7:'Power meter',st8:'Circuit board',styles:'Styles switched on',h_styles:'Only these styles are shown by BOOT and the automatic change.',pcb:'Colour of the board',flap:'Colour of the flaps',seg16:'Segments per digit',dots:'Colour of the dots',flip:'Flip through the values in between',nixrun:'Run through all digits on the hour',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
+style:'Look like',st0:'Split-flap',st5:'Dot matrix',st6:'Word clock',st7:'Power meter',st8:'Circuit board',styles:'Styles switched on',h_styles:'Only these styles are shown by BOOT and the automatic change.',c1:'Primary colour',c2:'Secondary colour',seg16:'Segments per digit',flip:'Flip through the values in between',nixrun:'Run through all digits on the hour',auto:'Change style automatically',au0:'Off',au1:'Hourly',au2:'Daily',
 seconds:'Seconds',weekday:'Weekday',h_weekday:'Not with the LED, it only shows digits. The word clock only shows the time in 5-minute steps.',date:'Date',h24:'Hours',h1:'24 hours',h0:'12 hours',zero:'Leading zero (08:15 instead of 8:15)',blink:'Blinking colon',h_blink:'Not with split-flap and power meter, there it is painted on.',
 datefmt:'Date format',lang:'Language on the display',rot:'Turn the display by 180°',
 bright:'Brightness',night:'Dim at night',nfrom:'From',nto:'To',nbright:'Brightness at night',h_nbright:'Far left turns the display off. A button press then switches it on for 10 seconds.',nfade:'Soft transition',h_nfade:'This is how long the brightness glides down from the start and up again from the end.',
@@ -389,11 +388,17 @@ if(!window.DEMO)live();
  b.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();up()}})});
 // ---- Einstellungen ----
 const RANGES=['bright','nbright','nfade'],MULTI=['styles','aldays'],CHECKS=['flip','nixrun','alarm','seconds','weekday','date','zero','blink','night','rot'],SEGS=['seg16','auto','h24','lang'],TIMES=['nfrom','nto','altime'];
-const COLORS={dots:['dotr','dotg','dotb'],pcb:['pcbr','pcbg','pcbb'],flap:['flapr','flapg','flapb']},ORDER=[...$('styles').querySelectorAll('input')].map(e=>+e.id.slice(-1));
-const PRESET={dots:[['Bernstein','Amber','#ffa61a'],['Rot','Red','#ff2818'],['Grün','Green','#4cff3c'],['Blau','Blue','#3c8cff'],['Weiß','White','#fff4e0']],pcb:[['Blau','Blue','#005adc'],['Magenta','Magenta','#dc00a0'],['Grün','Green','#00963c'],['Rot','Red','#d21e1e'],['Schwarz','Black','#282828']],flap:[['Schwarz','Black','#36363a'],['Creme','Cream','#eee6d0'],['Weiß','White','#f6f6f6'],['Rot','Red','#b0221e'],['Blau','Blue','#224a8e'],['Grün','Green','#1e6442']]},own={};
+const ORDER=[...$('styles').querySelectorAll('input')].map(e=>+e.id.slice(-1));
+// Farben: Kürzel der Einstellungen je Stil und was die beiden Farben dort bedeuten. Rot = -1 heißt automatisch
+const COLORS={0:['flap','Primär: die Klappen. Sekundär: Ziffern und Schrift.','Primary: the flaps. Secondary: digits and text.'],
+ 5:['dot','Primär: die leuchtenden Punkte. Sekundär: der Hintergrund.','Primary: the lit dots. Secondary: the background.'],
+ 8:['pcb','Primär: die Platine. Sekundär: alles, was aufleuchtet.','Primary: the board. Secondary: everything that lights up.']};
+const PALETTE=[['Schwarz','Black','#141416'],['Weiß','White','#f6f6f6'],['Creme','Cream','#eee6d0'],['Bernstein','Amber','#ffa61a'],['Rot','Red','#d21e1e'],['Grün','Green','#00963c'],['Blau','Blue','#005adc'],['Magenta','Magenta','#dc00a0']],own={};
+const cname=e=>(COLORS[cfg.p.style[0]]||['dot'])[0]+(e==='c2'?'2':''),rgb=(n,h)=>Object.fromEntries(['r','g','b'].map((k,i)=>[n+k,parseInt(h.substr(1+2*i,2),16)])),hex=n=>cfg.p[n+'r'][0]<0?'auto':'#'+['r','g','b'].map(k=>cfg.p[n+k][0].toString(16).padStart(2,'0')).join('');
 function fill(e,list,v){const k=JSON.stringify(list);if(e.dataset.k!==k){e.dataset.k=k;e.replaceChildren(...list.map(([a,b])=>new Option(a,b)))}e.value=v}   // Liste nur bei Änderungen neu aufbauen, sonst klappt sie beim Auswählen zu
-function color(n,v){const at=PRESET[n].some(p=>p[2]===v)&&!own[n];$(n).value=v;fill($(n+'Sel'),PRESET[n].map(p=>[T(p[0],p[1]),p[2]]).concat([[T('Eigene Farbe','Your own colour'),'own']]),at?v:'own');$(n).hidden=at}
-const rgb=(n,h)=>Object.fromEntries(COLORS[n].map((k,i)=>[k,parseInt(h.substr(1+2*i,2),16)])),hex=(c,n)=>'#'+COLORS[n].map(k=>c.p[k][0].toString(16).padStart(2,'0')).join('');
+function color(e){const n=cname(e),v=hex(n),mine=own[n]||v!=='auto'&&!PALETTE.some(p=>p[2]===v);
+ if(v!=='auto')$(e).value=v;
+ fill($(e+'Sel'),(e==='c2'?[[T('Automatisch','Automatic'),'auto']]:[]).concat(PALETTE.map(p=>[T(p[0],p[1]),p[2]]),[[T('Eigene Farbe','Your own colour'),'own']]),mine?'own':v);$(e).hidden=!mine}
 let picking=false;   // solange die Farbauswahl offen ist, nicht dazwischenfunken
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function label(k){const v=$(k).value;$('v_'+k).textContent=k==='nfade'?(+v?v+' min':T('aus','off')):k==='nbright'&&!+v?T('aus','off'):v+' %'}
@@ -401,11 +406,11 @@ function show(c){cfg=c;const act=document.activeElement;
  RANGES.forEach(k=>{const e=$(k),[v,min,max]=c.p[k];e.min=min;e.max=max;if(act!==e||!busy)e.value=v;label(k)});
  CHECKS.forEach(k=>$(k).checked=!!c.p[k][0]);SEGS.forEach(k=>$(k+c.p[k][0]).checked=true);
  MULTI.forEach(k=>$(k).querySelectorAll('input').forEach(e=>e.checked=!!(c.p[k][0]>>e.id.slice(-1)&1)));
- $('flipbox').hidden=c.p.style[0]!==0;$('runbox').hidden=c.p.style[0]!==1;fill($('style'),ORDER.filter(i=>c.p.styles[0]>>i&1||c.p.style[0]===i).map(i=>[document.querySelector('label[for=styles'+i+']').textContent,String(i)]),String(c.p.style[0]));$('pcbbox').hidden=c.p.style[0]!==8;$('alarmbox').hidden=!c.p.alarm[0];
+ $('flipbox').hidden=c.p.style[0]!==0;$('runbox').hidden=c.p.style[0]!==1;fill($('style'),ORDER.filter(i=>c.p.styles[0]>>i&1||c.p.style[0]===i).map(i=>[document.querySelector('label[for=styles'+i+']').textContent,String(i)]),String(c.p.style[0]));const col=COLORS[c.p.style[0]];$('colorbox').hidden=!col;if(col)$('h_color').textContent=T(col[1],col[2]);$('alarmbox').hidden=!c.p.alarm[0];
  $('aldays').querySelectorAll('label').forEach((e,i)=>e.textContent=T('Mo,Di,Mi,Do,Fr,Sa,So','Mo,Tu,We,Th,Fr,Sa,Su').split(',')[i]);
  if(act!==$('timer'))$('timer').value=c.p.timer[0];
  TIMES.forEach(k=>{if(act!==$(k))$(k).value=hm(c.p[k][0])});
- $('nightbox').hidden=!c.p.night[0];$('dotsbox').hidden=c.p.style[0]!==5;if(!busy&&!picking){color('dots',hex(c,'dots'));color('pcb',hex(c,'pcb'));color('flap',hex(c,'flap'))}$('segbox').hidden=c.p.style[0]!==3;$('datefmt').value=c.p.datefmt[0];
+ $('nightbox').hidden=!c.p.night[0];if(!busy&&!picking){color('c1');color('c2')}$('segbox').hidden=c.p.style[0]!==3;$('datefmt').value=c.p.datefmt[0];
  if($('tz').options.length!==c.zones.length)$('tz').replaceChildren(...c.zones.map((z,i)=>new Option(z.replace(/_/g,' '),i)));
  $('tz').value=c.p.tz[0];['ntp','host'].forEach(k=>{if(act!==$(k))$(k).value=c[k]});
  $('h_wifi').textContent=T('Im Heimnetz erreichst du diese Seite unter http://'+c.host+'.local. Das WLAN braucht die Uhr nur, um sich zu stellen.','In your home network this page is at http://'+c.host+'.local. The clock only needs Wi-Fi to set itself.')}
@@ -423,8 +428,9 @@ async function send(d,quiet){
  if(c.bad)note(false,c.bad==='host'?T('Nur Buchstaben, Ziffern und Bindestrich','Letters, digits and hyphens only'):T('Kein gültiger Servername','Not a valid server name'));
  else if(!quiet)note(true,T('Gespeichert ✓','Saved ✓'))}
 RANGES.forEach(k=>{const e=$(k);e.addEventListener('input',()=>{label(k);send({[k]:e.value},true)});e.addEventListener('change',()=>send({[k]:e.value}))});
-Object.keys(COLORS).forEach(n=>{$(n).addEventListener('input',()=>{picking=true;send(rgb(n,$(n).value),true)});$(n).addEventListener('change',()=>{picking=false;send(rgb(n,$(n).value))})});
-Object.keys(COLORS).forEach(n=>$(n+'Sel').addEventListener('change',()=>{const v=$(n+'Sel').value;own[n]=v==='own';if(own[n])color(n,$(n).value);else send(rgb(n,v))}));
+['c1','c2'].forEach(e=>{const n=()=>cname(e);
+ $(e).addEventListener('input',()=>{picking=true;send(rgb(n(),$(e).value),true)});$(e).addEventListener('change',()=>{picking=false;send(rgb(n(),$(e).value))});
+ $(e+'Sel').addEventListener('change',()=>{const v=$(e+'Sel').value;own[n()]=v==='own';if(v==='own')color(e);else send(v==='auto'?{[n()+'r']:-1}:rgb(n(),v))})});
 $('style').addEventListener('change',()=>send({style:$('style').value}));
 CHECKS.forEach(k=>$(k).addEventListener('change',()=>send({[k]:$(k).checked?1:0})));
 SEGS.forEach(k=>$(k).querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>send({[k]:r.value}))));

@@ -83,7 +83,7 @@ class MatrixStyle : public Style {
 public:
   bool draw(Canvas& c, const Scene& s, uint32_t now, bool full) override {
     if (!count_ || !sameGeometry(s, last_) || (s.ampm < 0) != (last_.ampm < 0)) for (Cell& k : cell_) k = Cell();
-    if (!count_ || s.dots.r != last_.dots.r || s.dots.g != last_.dots.g || s.dots.b != last_.dots.b) { colors(s.dots); full = true; }
+    if (!count_ || !sameColors(s, last_)) { colors(s.primary, s.autoSecond, s.secondary); full = true; }
     count_ = s.count;
     last_ = s;
     for (auto& row : next_) for (bool& p : row) p = false;
@@ -184,14 +184,21 @@ private:
     }
   }
 
-  // Farbstufen eines Punktes vom Rand zur Mitte; ausgeschaltet schimmert die Farbe nur schwach durch
-  void colors(Rgb c) {
-    static const float LIT[6] = {.13f, .36f, 0, .92f, 1, 1}, DIM[6] = {.01f, .02f, 0, .07f, .09f, .11f};
+  // Farbstufen eines Punktes vom Rand zur Mitte. Ohne eigenen Hintergrund schimmert die Farbe
+  // ausgeschalteter Punkte schwach durch; dunkle Punkte stehen dann auf hellem Grund, wie bei einem LCD.
+  void colors(Rgb c, bool automatic, Rgb back) {
+    static const float LIT[6] = {.13f, .36f, 0, .92f, 1, 1}, DIM[6] = {.01f, .02f, 0, .07f, .09f, .11f}, REST[6] = {.6f, .7f, 0, .9f, 1, 1};
+    const int top = c.r > c.g ? (c.r > c.b ? c.r : c.b) : (c.g > c.b ? c.g : c.b);
+    const bool dark = top < 100 || (!automatic && luma(back) > luma(c) + 30);   // dunkle Punkte auf hellem Grund leuchten nicht
+    if (!dark) c = {uint8_t(c.r * 255 / top), uint8_t(c.g * 255 / top), uint8_t(c.b * 255 / top)};   // leuchtet mit voller Kraft
+    const bool tinted = automatic && !dark;
+    if (automatic) back = {206, 206, 200};
+    else back = readable(back, c, 60);
     for (int i = 0; i < 6; i++) {
-      on_[i]  = mix({0, 0, 0}, c, LIT[i]);
-      off_[i] = mix({6, 6, 6}, c, DIM[i]);
+      off_[i] = tinted ? mix({6, 6, 6}, c, DIM[i]) : mix({0, 0, 0}, back, dark ? .85f + .15f * REST[i] : REST[i]);
+      on_[i]  = mix(tinted ? Rgb{0, 0, 0} : off_[i], c, LIT[i]);
     }
-    on_[5] = mix(c, {255, 255, 255}, .3f);                // heller Kern
+    on_[5] = dark ? c : mix(c, {255, 255, 255}, .3f);     // heller Kern
   }
 
   void lamp(Canvas& c, int q, int r, bool on) {

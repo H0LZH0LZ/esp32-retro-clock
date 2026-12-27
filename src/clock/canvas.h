@@ -29,6 +29,19 @@ inline Rgb mix(Rgb a, Rgb b, float t) {
   return {uint8_t(a.r + (b.r - a.r) * t), uint8_t(a.g + (b.g - a.g) * t), uint8_t(a.b + (b.b - a.b) * t)};
 }
 
+// Helligkeit, wie das Auge sie sieht (0 bis 255)
+inline float luma(Rgb c) { return .3f * c.r + .59f * c.g + .11f * c.b; }
+// c, notfalls heller oder dunkler, damit es sich von back abhebt
+inline Rgb readable(Rgb c, Rgb back, float distance) {
+  const float b = luma(back);
+  const Rgb away = b > 127 ? Rgb{0, 0, 0} : Rgb{255, 255, 255};
+  for (float t = 0; t < 1; t += .1f) {
+    const Rgb m = mix(c, away, t);
+    if (fabsf(luma(m) - b) >= distance) return m;
+  }
+  return away;
+}
+
 struct Glyph { uint16_t code; uint8_t w, h; int8_t x, y; uint8_t advance; uint32_t offset; };
 struct Font {                       // 4 Bit Deckung je Punkt, erzeugt von tools/make_font.py
   const Glyph* glyphs; uint16_t count; uint8_t height, ascent; const uint8_t* bits;

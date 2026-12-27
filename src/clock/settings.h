@@ -7,11 +7,11 @@
 namespace rc {
 
 enum Param : uint8_t {
-  P_STYLE, P_AUTO, P_SECONDS, P_WEEKDAY, P_DATE, P_SEG16, P_DOT_R, P_DOT_G, P_DOT_B,
+  P_STYLE, P_AUTO, P_SECONDS, P_WEEKDAY, P_DATE, P_SEG16, P_DOT_R, P_DOT_G, P_DOT_B, P_DOT2_R, P_DOT2_G, P_DOT2_B,
   P_H24, P_ZERO, P_BLINK, P_DATEFMT, P_LANG,
   P_BRIGHT, P_NIGHT, P_NFROM, P_NTO, P_NBRIGHT, P_ROT, P_TZ,
   P_STYLES, P_FLIP, P_NIXRUN, P_NFADE, P_ALARM, P_ALTIME, P_ALDAYS, P_TIMER,
-  P_PCB_R, P_PCB_G, P_PCB_B, P_FLAP_R, P_FLAP_G, P_FLAP_B, PARAM_COUNT   // höchstens 64 (app::changed)
+  P_PCB_R, P_PCB_G, P_PCB_B, P_PCB2_R, P_PCB2_G, P_PCB2_B, P_FLAP_R, P_FLAP_G, P_FLAP_B, P_FLAP2_R, P_FLAP2_G, P_FLAP2_B, PARAM_COUNT   // höchstens 64 (app::changed)
 };
 
 enum StyleId : uint8_t { STYLE_FLAP, STYLE_NIXIE, STYLE_VFD, STYLE_LED, STYLE_LCD, STYLE_MATRIX, STYLE_WORDS, STYLE_METER, STYLE_PCB, STYLE_COUNT };
@@ -29,9 +29,12 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"weekday",  0, 1, 1},
   {"date",     0, 1, 1},
   {"seg16",    0, 1, 0},               // LED: 1 = 16 Segmente, 0 = 7
-  {"dotr",     0, 255, 255},           // Punktmatrix: Farbe der Leuchtpunkte, Standard Bernstein
+  {"dotr",     0, 255, 255},           // Punktmatrix, Primärfarbe: Leuchtpunkte, Standard Bernstein
   {"dotg",     0, 255, 166},
   {"dotb",     0, 255, 26},
+  {"dot2r",   -1, 255, -1},           // ... Sekundärfarbe: Hintergrund; Rot = -1: automatisch
+  {"dot2g",    0, 255, 0},
+  {"dot2b",    0, 255, 0},
   {"h24",      0, 1, 1},
   {"zero",     0, 1, 1},               // führende Null bei der Stunde
   {"blink",    0, 1, 1},               // Doppelpunkt blinkt (nicht bei den Klappen)
@@ -53,12 +56,18 @@ static const ParamInfo PARAMS[PARAM_COUNT] = {
   {"altime",   0, 1439, 7 * 60},       // ... Uhrzeit, Minuten seit Mitternacht
   {"aldays",   0, 127, 127},           // ... Wochentage, Bit 0 = Montag; 0 = nur einmal
   {"timer",    1, 599, 10},            // Timer, Minuten
-  {"pcbr",     0, 255, 0},             // Platine: Farbe, Standard Blau
+  {"pcbr",     0, 255, 0},             // Platine, Primärfarbe: Platine, Standard Blau
   {"pcbg",     0, 255, 90},
   {"pcbb",     0, 255, 220},
-  {"flapr",    0, 255, 54},            // Klappen: Farbe, Standard Schwarz
-  {"flapg",    0, 255, 54},
-  {"flapb",    0, 255, 58},
+  {"pcb2r",   -1, 255, -1},           // ... Sekundärfarbe: Leuchten; Rot = -1: automatisch
+  {"pcb2g",    0, 255, 0},
+  {"pcb2b",    0, 255, 0},
+  {"flapr",    0, 255, 20},            // Klappen, Primärfarbe: Klappen, Standard Schwarz
+  {"flapg",    0, 255, 20},
+  {"flapb",    0, 255, 22},
+  {"flap2r",   -1, 255, -1},           // ... Sekundärfarbe: Schrift; Rot = -1: automatisch
+  {"flap2g",    0, 255, 0},
+  {"flap2b",    0, 255, 0},
 };
 
 struct Settings {

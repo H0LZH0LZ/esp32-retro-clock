@@ -2,14 +2,14 @@
 
 Uhr für das LILYGO T-Display-S3 mit umschaltbarem Retro-Stil: Klappen, Nixie, VFD und weitere.
 
-**Stand (2026-12-26):** Version 1.5 mit sanfter Nachtabsenkung, Stilauswahl, blätternden Klappen, Nixie-Ziffernlauf, Wecker, Timer, Seitenpasswort, Wortuhr, Stromzähler, Platine und einschaltbaren Stilen. Tests, Demo und Seiten am PC
+**Stand (2026-12-26):** Version 1.6 mit sanfter Nachtabsenkung, Stilauswahl, blätternden Klappen, Nixie-Ziffernlauf, Wecker, Timer, Seitenpasswort, Wortuhr, Stromzähler, Platine und einschaltbaren Stilen. Tests, Demo und Seiten am PC
 geprüft, **noch nicht am Board getestet**. Der Auftrag steht in [`STARTAUFTRAG.md`](STARTAUFTRAG.md), spätere
 Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 
 ## Dieses Projekt
 
 ### Entscheidungen nach dem Startauftrag
-- Je Stil **eine feste Farbe**, keine Farbauswahl (Ausnahmen Klappen, Punktmatrix und Platine): Klappen ab Werk schwarz mit weißen Ziffern, auf hellen Klappen schwarze Schrift (`shades()`), Nixie dunkelorange, VFD blaugrün,
+- Je Stil **eine feste Farbe**, keine Farbauswahl (Ausnahmen Klappen, Punktmatrix und Platine): Klappen ab Werk schwarz mit weißen Ziffern, Schrift automatisch passend (`shades()`), Nixie dunkelorange, VFD blaugrün,
   LED rot, LCD graugrün, Punktmatrix frei wählbar, Standard Bernstein.
 - Akzentfarbe von Projektseite, Demo, Einstellungsseite, Schnellstart (immer schwarz) und der Kachel auf der Übersichtsseite: schwarz im hellen, weiß im dunklen Modus.
 - Nixie **ohne Glasröhren**.
@@ -29,8 +29,8 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 - Stromzähler (`style_meter.cpp`) nach Fotos echter Zähler (vom Nutzer): weiße Ziffern auf schwarzen Walzen, Sekunden im roten Feld, Läuferscheibe dreht einmal je Minute, Datum und AM/PM auf dem Typenschild. Keine Markennamen.
 - **Reihenfolge der Stile** überall gleich: Klappen (immer zuerst), Nixie, VFD, LED, LCD, Punktmatrix, am Ende Wortuhr, Stromzähler und Platine, weil sie nicht so realistisch sind (Wunsch des Nutzers). Sie steht in `STYLE_ORDER` (`clock.cpp`), die Nummern (`StyleId`) sind auf Boards gespeichert und werden nie umsortiert.
 - Beim Stilwechsel **kein Name** auf dem Display (Wunsch vom 2026-12-26).
-- **Stile per Haken ein- und ausschaltbar** (`P_STYLES`, Wunsch vom 2026-12-27): gilt für BOOT und den automatischen Wechsel, ab Werk Klappen, Nixie und LCD. „Anzeige wie“ ist eine Dropdown-Liste und enthält nur die eingeschalteten. Farben ebenso als Dropdown mit „Eigene Farbe“ (`PRESET` in `web/index.html`).
-- Platine (`style_pcb.cpp`): Aussehen nach PCBClock von VolosR, aber selbst gezeichnet, nichts daraus übernehmen (keine Lizenz angegeben). Farbe wählbar (`P_PCB_*`), der Grund bleibt immer dunkel (`testPcb()`).
+- **Stile per Haken ein- und ausschaltbar** (`P_STYLES`, Wunsch vom 2026-12-27): gilt für BOOT und den automatischen Wechsel, ab Werk Klappen, Nixie und LCD. „Anzeige wie“ ist eine Dropdown-Liste und enthält nur die eingeschalteten. **Primär- und Sekundärfarbe** (Wunsch vom 2026-12-27) statt eigener Namen je Stil, Dropdown mit denselben acht Farben und „Eigene Farbe“ (`PALETTE`, `COLORS` in `web/index.html`), Sekundärfarbe ab Werk „Automatisch“ (Rot = -1). `readable()` hält die Uhrzeit lesbar, `testColors()` prüft alle Kombinationen.
+- Platine (`style_pcb.cpp`): Aussehen nach PCBClock von VolosR, aber selbst gezeichnet, nichts daraus übernehmen (keine Lizenz angegeben). Der Grund bleibt dunkel, nur eine weiße oder cremefarbene Platine ist hell und bekommt dunkle Beschriftung.
 - Höchstens 64 Einstellungen (`unsaved` in `main.cpp` ist eine 64-Bit-Maske).
 - Keine Zeigeruhr, die gibt es in der Oszi-Uhr.
 - **Kein Flip-Dot** (war kurz in 1.3.0, sah der Punktmatrix zu ähnlich) und keine Binäruhr (Entscheidungen vom 2026-12-26).

@@ -10,7 +10,7 @@
 namespace rc {
 namespace {
 
-const Rgb GOLD = {218, 168, 38}, WHITE = {246, 248, 250}, DRILL = {12, 12, 14};
+const Rgb GOLD = {218, 168, 38}, DRILL = {12, 12, 14};
 constexpr float SLOPE = .09f;                                  // Neigung der Ziffern
 
 // Leiterbahnen: Anzahl der Punkte, dann x, y. Die ersten sechs laufen zur CPU und leuchten.
@@ -45,6 +45,8 @@ enum Lamp : uint8_t { RESISTOR = LIVE, QUARTZ = LIVE + 3, LAMPS };
 struct Dot { uint16_t at, base; uint8_t lamp, way, cover; };   // Bildpunkt, der leuchten kann; way: Weg entlang der Bahn
 struct Cell { int x, y, w, h; float t; };                      // Ziffer: Lage, Größe, Strichstärke
 
+Rgb plain(Rgb c) { return {uint8_t(c.r & ~7), uint8_t(c.g & ~3), uint8_t(c.b & ~7)}; }   // ohne Rasterung darstellbar
+
 // Gleicher Farbton, eigene Sättigung und Helligkeit. limit: höchstens so hell, damit Weiß lesbar bleibt
 Rgb tone(Rgb c, float saturation, float value, float gray, float limit) {
   const float hi = c.r > c.g ? (c.r > c.b ? c.r : c.b) : (c.g > c.b ? c.g : c.b);
@@ -53,7 +55,7 @@ Rgb tone(Rgb c, float saturation, float value, float gray, float limit) {
   const float span = hi > lo ? hi - lo : 1, top = 255 * (gray + (value - gray) * k), s = saturation * k;
   const float r = top * (1 - s * (hi - c.r) / span), g = top * (1 - s * (hi - c.g) / span), b = top * (1 - s * (hi - c.b) / span);
   const float light = .3f * r + .59f * g + .11f * b, f = light > limit ? limit / light : 1;
-  return {uint8_t(int(r * f) & ~7), uint8_t(int(g * f) & ~3), uint8_t(int(b * f) & ~7)};   // ohne Rasterung darstellbar
+  return plain({uint8_t(r * f), uint8_t(g * f), uint8_t(b * f)});
 }
 
 class PcbStyle : public Style {
@@ -67,8 +69,7 @@ public:
 
   bool draw(Canvas& c, const Scene& s, uint32_t, bool full) override {
     if (!ok()) return false;
-    if (!ready_ || !sameBase(s, last_) || s.ampm != last_.ampm || strcmp(s.label, last_.label) || s.monthFirst != last_.monthFirst ||
-        s.pcb.r != last_.pcb.r || s.pcb.g != last_.pcb.g || s.pcb.b != last_.pcb.b) {
+    if (!ready_ || !sameBase(s, last_) || s.ampm != last_.ampm || strcmp(s.label, last_.label) || s.monthFirst != last_.monthFirst || !sameColors(s, last_)) {
       ready_ = true;
       place(s);
       face(s);
@@ -113,7 +114,7 @@ private:
     for (int j = 0; j < k.h; j++)
       for (int i = 0; i < wide; i++) {
         const float y = j + .5f - k.h / 2.f, x = i + .5f - k.w / 2.f - (k.h / 2.f - y) * SLOPE;
-        c.blend(k.x + i, k.y + j, WHITE, clampf(.5f - shape.distance(DIGITS7[value], x, y, false), 0, 1));
+        c.blend(k.x + i, k.y + j, ink_, clampf(.5f - shape.distance(DIGITS7[value], x, y, false), 0, 1));
       }
   }
 
@@ -121,15 +122,15 @@ private:
     if (s.sep == ':') {
       restore(c, 97, 48, 13, 30);
       if (!s.sepOn) return;
-      c.roundRect(101, 50, 6, 6, 0, WHITE, WHITE);
-      c.roundRect(99, 70, 6, 6, 0, WHITE, WHITE);
+      c.roundRect(101, 50, 6, 6, 0, ink_, ink_);
+      c.roundRect(99, 70, 6, 6, 0, ink_, ink_);
       return;
     }
     for (int i = 1; i < 3; i++) {
       const float x = cell_[i * 2].x - 5;
-      if (s.sep == '.') c.disc(x, 79, 2.3f, WHITE);
-      else if (s.sep == '-') c.line(x - 2, 63, x + 3, 63, 3, WHITE);
-      else c.line(x - 2, 81, x + 3, 45, 2, WHITE);
+      if (s.sep == '.') c.disc(x, 79, 2.3f, ink_);
+      else if (s.sep == '-') c.line(x - 2, 63, x + 3, 63, 3, ink_);
+      else c.line(x - 2, 81, x + 3, 45, 2, ink_);
     }
   }
 
@@ -188,8 +189,8 @@ private:
   }
 
   // ---- Platine ----
-  static void box(Canvas& c, float x, float y, float w, float h, float radius, Rgb inside, float edge = 1.2f) {
-    c.roundRect(x, y, w, h, radius, WHITE, WHITE);
+  void box(Canvas& c, float x, float y, float w, float h, float radius, Rgb inside, float edge = 1.2f) const {
+    c.roundRect(x, y, w, h, radius, ink_, ink_);
     c.roundRect(x + edge, y + edge, w - 2 * edge, h - 2 * edge, radius > edge ? radius - edge : 0, inside, inside);
   }
   static void ring(Canvas& c, float x, float y, float r = 2.9f) { c.disc(x, y, r, GOLD); c.disc(x, y, r * .42f, DRILL); }
@@ -201,8 +202,19 @@ private:
 
   void face(const Scene& s) {
     Canvas c(base_);
-    const Rgb back = tone(s.pcb, .95f, .34f, .08f, 52), trace = tone(s.pcb, .9f, .6f, .25f, 92), panel = tone(s.pcb, .92f, .68f, .28f, 88);
-    lit_ = tone(s.pcb, .55f, 1, .92f, 255);
+    const Rgb p1 = s.primary;
+    const int hi = p1.r > p1.g ? (p1.r > p1.b ? p1.r : p1.b) : (p1.g > p1.b ? p1.g : p1.b), lo = p1.r < p1.g ? (p1.r < p1.b ? p1.r : p1.b) : (p1.g < p1.b ? p1.g : p1.b);
+    Rgb back, trace, panel;
+    if (luma(p1) > 150 && (hi - lo) * 10 < hi * 3) {           // weiße Platine: Beschriftung und Leuchten dunkel
+      back = plain(mix({0, 0, 0}, p1, .94f)); trace = plain(mix({0, 0, 0}, p1, .74f)); panel = plain(mix({0, 0, 0}, p1, .8f));
+      ink_ = {24, 24, 26};
+      lit_ = {0, 110, 235};
+    } else {
+      back = tone(p1, .95f, .34f, .08f, 52); trace = tone(p1, .9f, .6f, .25f, 92); panel = tone(p1, .92f, .68f, .28f, 88);
+      ink_ = {246, 248, 250};
+      lit_ = tone(p1, .55f, 1, .92f, 255);
+    }
+    if (!s.autoSecond) lit_ = readable(s.secondary, back, 60);
     c.fill(0, 0, W, H, back);
     dots_ = 0;
     const int16_t* p = TRACES;
@@ -216,13 +228,13 @@ private:
     }
     // U1: Uhrzeit
     box(c, 6, 24, 192, 78, 0, back, 1.8f);
-    c.disc(13, 31, 2, WHITE);
+    c.disc(13, 31, 2, ink_);
     static const uint8_t PINS[8] = {24, 38, 52, 144, 158, 172, 186, 100};
     for (int i = 0; i < 8; i++) { if (i < 7) ring(c, PINS[i], 30); ring(c, PINS[i], 96); }
-    label(c, FONT_P, 100, 31, "U1", WHITE);
+    label(c, FONT_P, 100, 31, "U1", ink_);
     // U2: Wochentag
     box(c, 212, 23, 98, 38, 0, back);
-    c.disc(212.5f, 42, 4, WHITE);
+    c.disc(212.5f, 42, 4, ink_);
     c.disc(212.5f, 42, 2.8f, back);
     c.fill(206, 36, 6, 12, back);
     for (int i = 0; i < 7; i++) { ring(c, 219 + i * 14, 20); ring(c, 219 + i * 14, 64); }
@@ -233,7 +245,7 @@ private:
       snprintf(text, sizeof(text), "%s", DAYS[s.english][s.weekday]);
       for (char* q = text; *q; q++) if (*q >= 'a' && *q <= 'z') *q = char(*q - 32);
     }
-    label(c, s.showDay && s.weekday >= 0 ? FONT_S : FONT_P, 262.5f, 42, text, WHITE);
+    label(c, s.showDay && s.weekday >= 0 ? FONT_S : FONT_P, 262.5f, 42, text, ink_);
     // Quarz, U3
     box(c, 222, 75, 56, 17, 8.5f, back);
     for (int y = 77; y < 90; y++) for (int x = 223; x < 277; x++)
@@ -242,7 +254,7 @@ private:
     ring(c, 264, 83.5f, 3.6f);
     for (int i = 0; i < 3; i++) { pad(c, 298 + i * 6, 84, 3, 5); pad(c, 298 + i * 6, 105, 3, 5); }
     box(c, 294, 87, 20, 15, 0, back, 1);
-    c.disc(297.5f, 98.5f, 1, WHITE);
+    c.disc(297.5f, 98.5f, 1, ink_);
     // Datenfeld: Datum
     c.fill(92, 115, 118, 25, panel);
     label(c, FONT_P, 151, 108.5f, "DATA", trace);
@@ -252,12 +264,12 @@ private:
     else if (!s.english) snprintf(text, sizeof(text), "%d. %s", s.day, MONTHS[0][s.month]);
     else if (s.monthFirst) snprintf(text, sizeof(text), "%s %d", MONTHS[1][s.month], s.day);
     else snprintf(text, sizeof(text), "%d %s", s.day, MONTHS[1][s.month]);
-    label(c, FONT_S, 151, 127.5f, text, WHITE);
+    label(c, FONT_S, 151, 127.5f, text, ink_);
     // CPU: Sekunden
     for (int i = 0; i < 8; i++) { pad(c, 233, 108 + i * 6.3f, 8, 3); pad(c, 285, 108 + i * 6.3f, 8, 3); }
     box(c, 237, 101, 44, 58, 0, back);
-    c.disc(242, 154, 2, WHITE);
-    label(c, FONT_P, 259, 110, "CPU", WHITE);
+    c.disc(242, 154, 2, ink_);
+    label(c, FONT_P, 259, 110, "CPU", ink_);
     // Widerstände und Kondensatoren
     for (int i = 0; i < 3; i++) {
       const int x = 30 + i * 18;
@@ -266,21 +278,21 @@ private:
       ring(c, x, 114.5f);
       ring(c, x, 145.5f);
     }
-    c.disc(81, 113, 7, WHITE);
+    c.disc(81, 113, 7, ink_);
     c.disc(81, 113, 6, back);
     pad(c, 78.5f, 113, 3.4f, 4.5f);
     pad(c, 83.5f, 113, 3.4f, 4.5f);
-    label(c, FONT_P, 81, 126, "C1", WHITE);
+    label(c, FONT_P, 81, 126, "C1", ink_);
     box(c, 5, 112, 8, 16, 0, back, .8f);
     pad(c, 9, 116, 5.6f, 5);
     pad(c, 9, 124, 5.6f, 5);
     // Zwei Leuchtdioden: AM und PM
     for (int i = 0; i < 2; i++) {
       const int x = 8 + i * 13;
-      c.disc(x, 145, 3.2f, WHITE);
+      c.disc(x, 145, 3.2f, ink_);
       if (s.ampm >= 0) {
         if (i != s.ampm) c.disc(x, 145, 2.3f, back);
-        label(c, FONT_P, x, 155, i ? "PM" : "AM", i == s.ampm ? WHITE : trace);
+        label(c, FONT_P, x, 155, i ? "PM" : "AM", i == s.ampm ? ink_ : trace);
       }
     }
     ring(c, 8, 10, 4);
@@ -296,7 +308,7 @@ private:
   Dot*      dot_ = nullptr;
   int       dots_ = 0;
   bool      ready_ = false;
-  Rgb       lit_ = {};
+  Rgb       lit_ = {}, ink_ = {};             // Leuchten; Beschriftung und Ziffern
   Cell      cell_[6];
   Scene     last_;
 };
