@@ -29,7 +29,7 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 - Stromzähler (`style_meter.cpp`) nach Fotos echter Zähler (vom Nutzer): weiße Ziffern auf schwarzen Walzen, Sekunden im roten Feld, Läuferscheibe dreht einmal je Minute, Datum und AM/PM auf dem Typenschild. Keine Markennamen.
 - **Reihenfolge der Stile** überall gleich: Klappen (immer zuerst), Nixie, VFD, LED, LCD, Punktmatrix, am Ende Wortuhr, Stromzähler und Platine, weil sie nicht so realistisch sind (Wunsch des Nutzers). Sie steht in `STYLE_ORDER` (`clock.cpp`), die Nummern (`StyleId`) sind auf Boards gespeichert und werden nie umsortiert.
 - Beim Stilwechsel **kein Name** auf dem Display (Wunsch vom 2026-12-26).
-- **Stile per Haken ein- und ausschaltbar** (`P_STYLES`, Wunsch vom 2026-12-27): gilt für BOOT und den automatischen Wechsel, ab Werk Klappen, Nixie und LCD. „Anzeige wie“ zeigt nur die eingeschalteten.
+- **Stile per Haken ein- und ausschaltbar** (`P_STYLES`, Wunsch vom 2026-12-27): gilt für BOOT und den automatischen Wechsel, ab Werk Klappen, Nixie und LCD. „Anzeige wie“ ist eine Dropdown-Liste und enthält nur die eingeschalteten. Farben ebenso als Dropdown mit „Eigene Farbe“ (`PRESET` in `web/index.html`).
 - Platine (`style_pcb.cpp`): Aussehen nach PCBClock von VolosR, aber selbst gezeichnet, nichts daraus übernehmen (keine Lizenz angegeben). Farbe wählbar (`P_PCB_*`), der Grund bleibt immer dunkel (`testPcb()`).
 - `PARAM_COUNT` ist mit 32 am Limit (`unsaved` in `main.cpp` ist eine 32-Bit-Maske).
 - Keine Zeigeruhr, die gibt es in der Oszi-Uhr.

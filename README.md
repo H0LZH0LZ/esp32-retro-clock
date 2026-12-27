@@ -74,7 +74,7 @@ Im Heimnetz unter `http://retro-clock.local`, im Setup-WLAN unter `http://192.16
 | Stil | Klappen, Nixie, VFD, LED, LCD, Punktmatrix, Wortuhr, Stromzähler oder Platine | Klappen |
 | Eingeschaltete Stile | Haken je Stil, nur diese zeigen BOOT und der automatische Wechsel | Klappen, Nixie, LCD |
 | Segmente je Ziffer | nur LED: 7 oder 16 | 7 |
-| Farbe der Leuchtpunkte | nur Punktmatrix: beliebige Farbe | Bernstein |
+| Farbe der Leuchtpunkte | nur Punktmatrix: Bernstein, Rot, Grün, Blau, Weiß oder eigene Farbe | Bernstein |
 | Farbe der Platine | nur Platine: Blau, Magenta, Grün, Rot, Schwarz oder eigene Farbe | Blau |
 | Durch die Zwischenwerte blättern | nur Klappen: von 5 über 6, 7, 8, 9 auf 0, wie am Bahnhof | ein |
 | Ziffern durchlaufen | nur Nixie: einmal kurz nach der vollen Stunde | ein |
