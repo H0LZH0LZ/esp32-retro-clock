@@ -15,7 +15,7 @@ OUT="${1:-site}"
 mkdir -p "$OUT"
 
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-$ZIG c++ -target wasm32-wasi -O2 -std=c++17 -fno-exceptions -fno-rtti -mexec-model=reactor \
+$ZIG c++ -target wasm32-wasi -O2 -DBUILD_VERSION="$(python3 tools/version.py)" -std=c++17 -fno-exceptions -fno-rtti -mexec-model=reactor \
   -Wall -Wl,--strip-all -o "$tmp/clock.wasm" emu/emu.cpp src/clock/*.cpp
 python3 tools/gen_pages.py site "$OUT" "$tmp/clock.wasm"
 

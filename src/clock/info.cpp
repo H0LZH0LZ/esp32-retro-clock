@@ -1,5 +1,6 @@
 #include "info.h"
 #include <stdio.h>
+#include "../config.h"
 
 namespace rc {
 
@@ -24,7 +25,7 @@ void setNetInfo(Clock& clock, const NetInfo& n) {
     add("Seite", "Page", "http://", n.apIp);
   }
   if (!k) add("WLAN", "Wi-Fi", en ? "connecting …" : "verbinde …");
-  clock.setInfo(en ? "Retro clock" : "Retro-Uhr", l, k);
+  clock.setInfo(en ? "Retro clock " FIRMWARE_VERSION : "Retro-Uhr " FIRMWARE_VERSION, l, k);
 }
 
 }  // namespace rc
