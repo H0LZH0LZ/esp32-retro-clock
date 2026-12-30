@@ -177,8 +177,8 @@ Own code: [MIT](LICENSE).
 | [LovyanGFX](https://github.com/lovyan03/LovyanGFX) | display driver | FreeBSD |
 | [Arduino-ESP32](https://github.com/espressif/arduino-esp32) | basis of the firmware | LGPL 2.1 |
 | [ESP Web Tools](https://github.com/esphome/esp-web-tools) | browser installation, translated | Apache 2.0 |
-| [Barlow](https://github.com/jpt/barlow) | font on the display | SIL OFL 1.1 |
-| Raleway | font of the web pages | SIL OFL 1.1 |
+| [Barlow](https://github.com/jpt/barlow) | font of the clocks on the display | SIL OFL 1.1 |
+| Raleway | font of the web pages and of the texts on the display (Wi-Fi info, alarm, timer) | SIL OFL 1.1 |
 | [pool.ntp.org](https://www.ntppool.org/) | time | – |
 
 Ideas only, no code taken: [TDisplayS3-FlipClock](https://github.com/southsko/TDisplayS3-FlipClock), [fakeNixie](https://github.com/owendrew/fakeNixie) (GPL 3.0), [PCBClock](https://github.com/VolosR/PCBDesignClock) by VolosR (look of the circuit board).

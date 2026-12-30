@@ -283,11 +283,11 @@ void Clock::showInfo(uint32_t now, uint32_t ms) {
 }
 
 void Clock::drawToast(Canvas& c) {
-  const int w = c.textWidth(FONT_M, toast_), bw = (w > 120 || toastBar_ < 0 ? w : 120) + 36, h = toastBar_ < 0 ? 40 : 54;
+  const int w = c.textWidth(TEXT_M, toast_), bw = (w > 120 || toastBar_ < 0 ? w : 120) + (w > 270 ? 20 : 36), h = toastBar_ < 0 ? 40 : 54;
   const int x = (W - bw) / 2, y = (H - h) / 2;
   c.roundRect(x - 1, y - 1, bw + 2, h + 2, 9, {90, 90, 96}, {70, 70, 76});
   c.roundRect(x, y, bw, h, 8, {24, 24, 28}, {16, 16, 19});
-  c.text(FONT_M, (W - w) / 2, y + 20 - FONT_M.height / 2, toast_, {255, 255, 255});
+  c.text(TEXT_M, (W - w) / 2, y + 20 - TEXT_M.height / 2, toast_, {255, 255, 255});
   if (toastBar_ < 0) return;
   c.roundRect(x + 18, y + 38, bw - 36, 6, 3, {60, 60, 66}, {60, 60, 66});
   const float f = (bw - 36) * toastBar_ / 100.f;
@@ -303,18 +303,33 @@ void Clock::drawRing(Canvas& c) {
   const int bw = 264, bh = 70, x = (W - bw) / 2, y = (H - bh) / 2;
   c.roundRect(x - 2, y - 2, bw + 4, bh + 4, 10, {255, 255, 255}, {255, 255, 255});
   c.roundRect(x, y, bw, bh, 8, {20, 20, 24}, {12, 12, 15});
-  c.text(FONT_M, (W - c.textWidth(FONT_M, title)) / 2, y + 7, title, {255, 255, 255});
-  c.text(FONT_S, (W - c.textWidth(FONT_S, hint)) / 2, y + 41, hint, {255, 176, 64});
+  c.text(TEXT_M, (W - c.textWidth(TEXT_M, title)) / 2, y + 7, title, {255, 255, 255});
+  c.text(TEXT_S, (W - c.textWidth(TEXT_S, hint)) / 2, y + 41, hint, {255, 176, 64});
 }
 
 void Clock::drawInfo(Canvas& c) {
   c.fill(0, 0, W, H, {10, 10, 12});
-  c.text(FONT_M, 16, 8, title_, {255, 255, 255});
+  c.text(TEXT_M, 16, 8, title_, {255, 255, 255});
   c.fill(16, 40, W - 32, 1, {70, 70, 76});
-  int y = 48;
-  for (int i = 0; i < infoCount_; i++, y += 23) {
-    c.text(FONT_S, 16, y, info_[i].label, {170, 170, 178});
-    c.text(FONT_S, 118, y, info_[i].value, {255, 176, 64});
+  int x = 0, y = 48;                                     // Werte rechts neben der breitesten Bezeichnung
+  for (int i = 0; i < infoCount_; i++) { const int w = c.textWidth(TEXT_S, info_[i].label); if (w > x) x = w; }
+  x += 28;
+  int spare = INFO_LINES - infoCount_;                   // freie Zeilen für lange Werte, etwa das Passwort
+  for (int i = 0; i < infoCount_; i++) {
+    c.text(TEXT_S, 16, y, info_[i].label, {170, 170, 178});
+    for (const char* rest = info_[i].value; rest; y += 23) {
+      char part[sizeof(info_[i].value) + 4];
+      copy(part, sizeof(part), rest);
+      size_t n = strlen(part);
+      const bool wrap = spare > 0;
+      while (n && c.textWidth(TEXT_S, part) > W - 8 - x) {
+        while (n && (part[--n] & 0xC0) == 0x80) {}        // Umlaute nicht zerschneiden
+        copy(part + n, sizeof(part) - n, wrap ? "" : "…");
+      }
+      c.text(TEXT_S, x, y, part, {255, 176, 64});
+      rest = wrap && rest[n] ? rest + n : nullptr;
+      if (rest) spare--;
+    }
   }
 }
 

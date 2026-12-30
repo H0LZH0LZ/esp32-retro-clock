@@ -2,7 +2,7 @@
 
 Uhr für das LILYGO T-Display-S3 mit umschaltbarem Retro-Stil: Klappen, Nixie, VFD und weitere.
 
-**Stand (2026-12-26):** Version 1.6 mit sanfter Nachtabsenkung, Stilauswahl, blätternden Klappen, Nixie-Ziffernlauf, Wecker, Timer, Seitenpasswort, Wortuhr, Stromzähler, Platine und einschaltbaren Stilen. Tests, Demo und Seiten am PC
+**Stand (2026-12-30):** Version 0.6 (nach alter Zählung 1.6) mit sanfter Nachtabsenkung, Stilauswahl, blätternden Klappen, Nixie-Ziffernlauf, Wecker, Timer, Seitenpasswort, Wortuhr, Stromzähler, Platine und einschaltbaren Stilen. Tests, Demo und Seiten am PC
 geprüft, **noch nicht am Board getestet**. Der Auftrag steht in [`STARTAUFTRAG.md`](STARTAUFTRAG.md), spätere
 Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 
@@ -32,6 +32,7 @@ Entscheidungen unten gehen vor. Diesen Stand nach jedem Schritt aktualisieren.
 - **Stile per Haken ein- und ausschaltbar** (`P_STYLES`, Wunsch vom 2026-12-27): gilt für BOOT und den automatischen Wechsel, ab Werk Klappen, Nixie und LCD. „Anzeige wie“ ist eine Dropdown-Liste und enthält nur die eingeschalteten. **Primär- und Sekundärfarbe** (Wunsch vom 2026-12-27) statt eigener Namen je Stil, Dropdown mit denselben acht Farben und „Eigene Farbe“ (`PALETTE`, `COLORS` in `web/index.html`), Sekundärfarbe ab Werk „Automatisch“ (Rot = -1). `readable()` hält die Uhrzeit lesbar, `testColors()` prüft alle Kombinationen.
 - Platine (`style_pcb.cpp`): Aussehen nach PCBClock von VolosR, aber selbst gezeichnet, nichts daraus übernehmen (keine Lizenz angegeben). Der Grund bleibt dunkel, nur eine weiße oder cremefarbene Platine ist hell und bekommt dunkle Beschriftung.
 - Höchstens 64 Einstellungen (`unsaved` in `main.cpp` ist eine 64-Bit-Maske).
+- **Schrift auf dem Display** (Wunsch vom 2026-12-30): normale Texte (WLAN-Info, Wecker, Timer, Helligkeit, Datumsschild) in Raleway (`TEXT_S`, `TEXT_M`), die Uhren selbst behalten Barlow bzw. ihre gezeichneten Ziffern.
 - Keine Zeigeruhr, die gibt es in der Oszi-Uhr.
 - **Kein Flip-Dot** (war kurz in 1.3.0, sah der Punktmatrix zu ähnlich) und keine Binäruhr (Entscheidungen vom 2026-12-26).
 

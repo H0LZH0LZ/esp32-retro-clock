@@ -314,6 +314,23 @@ static void testRun() {
   c.setTime(at(20, 0, 1, 100));  CHECK(digits(c) == "20:00");
 }
 
+// WLAN-Info: Überlange Werte brechen um oder werden gekürzt, der rechte Rand bleibt frei
+static void testInfo() {
+  for (int count = 1; count <= Clock::INFO_LINES; count++) {
+    Clock c;
+    std::vector<uint16_t> f(W * H);
+    InfoLine l[Clock::INFO_LINES] = {};
+    for (int i = 0; i < count; i++) { snprintf(l[i].label, sizeof(l[i].label), "Home network"); for (int k = 0; k < 62; k++) l[i].value[k] = 'W'; }
+    snprintf(l[0].value, sizeof(l[0].value), "ÄÖÜÄÖÜÄÖÜÄÖÜÄÖÜÄÖÜÄÖÜÄÖÜÄÖÜÄÖ");
+    c.setInfo("Test", l, count);
+    c.showInfo(0, 1000);
+    c.render(f.data(), 10);
+    bool text = false, edge = false;
+    for (int y = 48; y < H; y++) for (int x = 0; x < W; x++) if (luma(unpack(f[y * W + x])) > 60) { text = true; edge |= x >= W - 7; }
+    CHECK(text && !edge);
+  }
+}
+
 static void testAuto() {
   Clock c;
   c.set.set(P_STYLES, (1 << STYLE_COUNT) - 1);
@@ -468,7 +485,7 @@ static void testCentered() {
 }
 
 int main() {
-  testContent(); testNight(); testFade(); testAlarm(); testRun(); testWords(); testMeter(); testPcb(); testFlapColor(); testColors(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
+  testContent(); testNight(); testFade(); testAlarm(); testRun(); testWords(); testMeter(); testPcb(); testFlapColor(); testColors(); testInfo(); testAuto(); testKeys(); testDraw(); testOnlyChanged(); testDotColor(); testCentered();
   for (int i = 0; i < TZ_COUNT; i++) CHECK(TIMEZONES[i].name && TIMEZONES[i].posix && strlen(TIMEZONES[i].posix) < 48);
   printf("%d Prüfungen, %d Fehler\n", checks, failed);
   return failed ? 1 : 0;

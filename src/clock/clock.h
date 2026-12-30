@@ -16,7 +16,7 @@ struct Time {
 
 enum class Key : uint8_t { Boot, Key };
 
-struct InfoLine { char label[24]; char value[48]; };
+struct InfoLine { char label[24]; char value[64]; };   // WLAN-Passwörter haben bis zu 63 Zeichen
 
 class Clock {
 public:
